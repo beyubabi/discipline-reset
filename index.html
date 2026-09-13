@@ -1,1382 +1,695 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="theme-color" content="#0D1117"/>
-<title>ARISE - Discipline Reset</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{width:100%;min-height:100dvh;overflow-x:hidden;font-family:'Inter',sans-serif;background:#0D1117;color:#e8edf5;-webkit-text-size-adjust:100%}
-:root{
-  --bg:#0D1117;--bg2:#111820;--bg3:#161d27;--card:#1a2232;--card2:#1f2a3c;
-  --amber:#F5A623;--amber2:#e8971a;--aglow:rgba(245,166,35,0.15);
-  --green:#2ecc71;--gdim:rgba(46,204,113,0.08);--gmid:rgba(46,204,113,0.22);
-  --red:#e74c3c;--rdim:rgba(231,76,60,0.09);
-  --t:#e8edf5;--t2:#8899aa;--t3:#55667a;
-  --br:rgba(255,255,255,0.07);--br2:rgba(255,255,255,0.12);
-  --r:16px;--rs:10px;--sh:0 2px 12px rgba(0,0,0,0.4);--shl:0 8px 40px rgba(0,0,0,0.55);
-}
-::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--card2);border-radius:2px}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:52px 16px 12px;max-width:480px;margin:0 auto;position:sticky;top:0;background:linear-gradient(180deg,rgba(9,13,18,0.99) 80%,transparent);z-index:100;border-bottom:1px solid var(--br)}
-.t-day{font-family:'DM Mono',monospace;font-size:9px;color:var(--amber);letter-spacing:.2em;text-transform:uppercase;margin-bottom:2px}
-.t-date{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--t)}
-.spill{display:flex;align-items:center;gap:6px;background:var(--aglow);border:1px solid rgba(245,166,35,0.3);border-radius:50px;padding:7px 14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--amber);letter-spacing:.06em;position:relative;overflow:hidden;white-space:nowrap}
-.spill::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(245,166,35,0.1),transparent);transform:translateX(-100%);animation:sh2 3s infinite}
-@keyframes sh2{100%{transform:translateX(200%)}}
-.flame{animation:fl 1.6s ease-in-out infinite alternate;display:inline-block}
-@keyframes fl{0%{transform:scale(1) rotate(-2deg)}100%{transform:scale(1.15) rotate(2deg)}}
-.tabs{display:flex;gap:3px;padding:8px 14px 0;max-width:480px;margin:0 auto;overflow-x:auto;scrollbar-width:none;background:rgba(13,17,23,0.98);border-bottom:1px solid var(--br);position:sticky;top:87px;z-index:99}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex-shrink:0;padding:8px 13px;border-radius:8px 8px 0 0;background:none;border:1px solid transparent;border-bottom:none;margin-bottom:-1px;font-size:10px;font-weight:600;color:var(--t3);cursor:pointer;transition:all .18s;font-family:'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
-.tab.on{color:var(--amber);background:var(--card);border-color:var(--br)}
-.tab:active{transform:scale(0.95)}
-.tab-emergency{background:linear-gradient(135deg,#e74c3c,#c0392b)!important;color:#fff!important;border-radius:50px!important;font-weight:800!important;border:none!important;padding:8px 14px!important;box-shadow:0 2px 14px rgba(231,76,60,0.45);animation:tabalarm 1.8s ease-in-out infinite}
-.tab-emergency.on{background:linear-gradient(135deg,#e74c3c,#c0392b)!important;color:#fff!important}
-@keyframes tabalarm{0%,100%{box-shadow:0 2px 14px rgba(231,76,60,0.45)}50%{box-shadow:0 2px 22px rgba(231,76,60,0.85)}}
-.page{display:none}.page.on{display:block}
-.wrap{max-width:480px;margin:0 auto;padding:16px 14px 100px}
-.hero{background:linear-gradient(135deg,#0f1c2e,#0a1118);border:1px solid rgba(245,166,35,0.13);border-radius:var(--r);padding:22px;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:var(--shl)}
-.hero::before{content:'';position:absolute;top:-70px;right:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(245,166,35,0.09) 0%,transparent 70%);pointer-events:none}
-.h-eye{font-family:'DM Mono',monospace;font-size:8px;color:var(--amber);letter-spacing:.2em;margin-bottom:10px;text-transform:uppercase;position:relative}
-.h-title{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:var(--t);line-height:1.15;margin-bottom:18px;position:relative}
-.h-title em{color:var(--amber);font-style:italic}
-.h-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,0.04);border-radius:10px;overflow:hidden;position:relative}
-.hcell{background:rgba(0,0,0,0.38);padding:14px 6px;text-align:center}
-.hcell-n{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--amber);line-height:1}
-.hcell-l{font-family:'DM Mono',monospace;font-size:7px;color:var(--t3);letter-spacing:.14em;margin-top:4px;text-transform:uppercase}
-.qcard{background:linear-gradient(135deg,#1a3d2a,#0f2318);border:1px solid var(--gmid);border-radius:var(--r);padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
-.qcard::before{content:'"';position:absolute;top:-12px;left:8px;font-size:110px;color:rgba(46,204,113,0.06);font-family:'Space Grotesk',sans-serif;line-height:1;pointer-events:none}
-.q-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-.q-eye{font-family:'DM Mono',monospace;font-size:8px;color:var(--green);letter-spacing:.2em;text-transform:uppercase}
-.q-refresh{background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.2);border-radius:6px;color:var(--green);cursor:pointer;padding:4px 10px;font-size:11px;font-family:'Space Grotesk',sans-serif;font-weight:600;transition:all .2s}
-.q-text{font-size:14px;color:#b8f0d0;line-height:1.65;font-style:italic;min-height:48px;position:relative}
-.q-meta{margin-top:10px;font-size:10px;color:rgba(46,204,113,0.4);letter-spacing:.06em}
-.pbox{background:var(--gdim);border:1px solid var(--gmid);border-left:3px solid var(--green);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
-.p-eye{font-family:'DM Mono',monospace;font-size:8px;color:var(--green);letter-spacing:.2em;margin-bottom:7px;text-transform:uppercase}
-.p-q{font-size:14px;color:#b8f0d0;line-height:1.65;font-style:italic}
-.sec{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px}
-.sec-l{font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.18em;color:var(--t3);text-transform:uppercase}
-.sec-r{font-size:12px;color:var(--amber);font-weight:600;font-family:'Space Grotesk',sans-serif}
-.dsum{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--card);border:1px solid var(--br);border-radius:var(--rs);margin-bottom:10px;box-shadow:var(--sh)}
-.dsum-bg{flex:1;height:4px;background:var(--bg3);border-radius:99px;overflow:hidden}
-.dsum-f{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
-.dsum-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--t2);white-space:nowrap;min-width:34px;text-align:right}
-.dsum-l{font-size:11px;color:var(--t3);white-space:nowrap}
-.gcrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);overflow:hidden;margin-bottom:14px;box-shadow:var(--sh)}
-.gh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer;user-select:none}
-.gt{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--t3);text-transform:uppercase}
-.gtog{font-size:11px;color:var(--amber);background:none;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600}
-.gbody{padding:0 14px;overflow:hidden;max-height:0;opacity:0;transition:max-height .4s ease,opacity .3s,padding .3s}
-.gbody.exp{max-height:180px;opacity:1;padding-bottom:14px}
-.gbars{display:flex;align-items:flex-end;gap:4px;height:100px}
-.bwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
-.bar{width:100%;background:linear-gradient(180deg,var(--amber),var(--amber2));border-radius:4px 4px 0 0;min-height:3px;transition:height .5s ease}
-.bar.tb{box-shadow:0 0 12px rgba(245,166,35,0.4)}
-.blbl{font-size:8px;color:var(--t3);text-align:center;font-family:'DM Mono',monospace}
-.bpct{font-size:8px;color:var(--t3);font-family:'DM Mono',monospace}
-.hlist{display:flex;flex-direction:column;gap:7px}
-.tblabel{font-family:'DM Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.16em;color:var(--t3);text-transform:uppercase;margin:14px 0 7px;display:flex;align-items:center;gap:8px}
-.tblabel:first-child{margin-top:0}
-.tbdot{width:6px;height:6px;border-radius:50%}
-.habit{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:13px 15px;cursor:pointer;transition:all .18s;user-select:none;box-shadow:var(--sh)}
-.habit:active{transform:scale(0.985)}
-.habit.done{background:rgba(46,204,113,0.07);border-color:var(--gmid)}
-.habit.missed{background:var(--rdim);border-color:rgba(231,76,60,0.2);opacity:.8}
-.hck{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--t3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .18s}
-.habit.done .hck{background:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(46,204,113,0.3)}
-.habit.missed .hck{background:var(--rdim);border-color:var(--red)}
-.tick{width:11px;height:11px;opacity:0;transition:opacity .15s}
-.habit.done .tick{opacity:1}
-.mx{font-size:11px;color:var(--red);opacity:0;font-weight:700}
-.habit.missed .mx{opacity:1}
-.hb{flex:1;min-width:0}
-.hn{font-size:14px;font-weight:600;color:var(--t);font-family:'Space Grotesk',sans-serif;transition:color .18s}
-.habit.done .hn{color:var(--green)}
-.habit.missed .hn{color:var(--red);text-decoration:line-through;opacity:.7}
-.hsub{font-size:11px;color:var(--t3);margin-top:2px}
-.hnum{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);flex-shrink:0}
-.habit.done .hnum{color:var(--green)}
-.movly{position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}
-.movly.open{display:flex}
-.mbox{background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--br);padding:26px 20px 44px;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;box-shadow:0 -8px 60px rgba(0,0,0,0.5)}
-.mhand{width:36px;height:3px;background:var(--br2);border-radius:99px;margin:0 auto 20px}
-.mtitle{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--t);margin-bottom:6px}
-.msub{font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:16px}
-.mq{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);margin:14px 0 6px;letter-spacing:.12em;text-transform:uppercase}
-.mta{width:100%;min-height:68px;border:1px solid var(--br2);border-radius:var(--rs);padding:12px 14px;font-size:13px;font-family:'Inter',sans-serif;background:var(--bg3);color:var(--t);outline:none;resize:vertical;line-height:1.6;transition:border-color .2s}
-.mta:focus{border-color:var(--red)}
-.mrow{display:flex;gap:10px;margin-top:18px}
-.mcancel{flex:1;padding:13px;background:var(--bg3);color:var(--t2);border:none;border-radius:var(--rs);font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer}
-.mconfirm{flex:2;padding:13px;background:var(--red);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer}
-.rbtn{display:block;width:100%;padding:14px;background:rgba(231,76,60,0.06);color:var(--red);border:1.5px dashed rgba(231,76,60,0.35);border-radius:var(--r);font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;text-align:center;margin-top:8px;transition:all .2s}
-.rlogged{display:none;background:rgba(231,76,60,0.05);border:1px solid rgba(231,76,60,0.2);border-radius:var(--r);padding:14px 16px;margin-bottom:8px}
-.rlogged.show{display:block}
-.rl-l{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.18em;color:var(--red);margin-bottom:6px;text-transform:uppercase}
-.rl-t{font-size:13px;color:var(--t2);line-height:1.55}
-.logbtn{display:block;width:100%;padding:17px;background:var(--card2);color:var(--t);border:1px solid var(--br);border-radius:var(--r);font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer;margin-top:18px;transition:all .25s;letter-spacing:.04em;box-shadow:var(--shl)}
-.logbtn.won{background:linear-gradient(135deg,#1a4a2e,#1e5c36);color:var(--green);border-color:rgba(46,204,113,0.3)}
-.logbtn:disabled{opacity:.4;cursor:not-allowed}
-.ccrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:18px;margin-top:14px;box-shadow:var(--sh)}
-.cc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.cc-t{font-size:13px;font-weight:600;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.cc-pct{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--green)}
-.bb{height:4px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:14px}
-.bf{height:100%;background:linear-gradient(90deg,var(--green),#00dea8);border-radius:99px;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
-.crow{display:flex;gap:8px}
-.cinp{flex:1;height:42px;border:1px solid var(--br2);border-radius:var(--rs);padding:0 14px;font-size:14px;font-family:'Inter',sans-serif;background:var(--bg3);color:var(--t);outline:none;transition:border-color .2s}
-.cinp:focus{border-color:var(--green)}
-.cbtn{height:42px;padding:0 18px;background:var(--green);color:#0a0a0a;border:none;border-radius:var(--rs);font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer}
-.cmeta{font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);margin-top:10px;letter-spacing:.04em}
-.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
-.cd{aspect-ratio:1;border-radius:7px;background:var(--card2);transition:all .2s}
-.cd.win{background:var(--green);box-shadow:0 2px 8px rgba(46,204,113,0.28)}
-.cd.partial{background:rgba(46,204,113,0.28)}
-.cd.relapsed{background:var(--red);box-shadow:0 2px 8px rgba(231,76,60,0.28)}
-.cd.cur{background:transparent;border:2px solid var(--amber)}
-.leg-row{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
-.leg-i{display:flex;align-items:center;gap:5px;font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.06em}
-.leg-d{width:9px;height:9px;border-radius:3px;flex-shrink:0}
-.gwrap{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--sh)}
-.gwtitle{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--t3);margin-bottom:14px;text-transform:uppercase}
-.chart-box{position:relative;width:100%;height:150px}
-.chart-box canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important}
-.hbrow{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--br);border-radius:12px;margin-bottom:6px;box-shadow:var(--sh)}
-.tblock{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:16px;margin-bottom:8px;box-shadow:var(--sh)}
-.tbh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.tbd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.tbl{font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.18em;color:var(--t2);text-transform:uppercase}
-.tbc{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);margin-left:auto}
-.todos{display:flex;flex-direction:column;gap:5px}
-.tdrow{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg3);border-radius:9px}
-.tdcb{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--br2);background:var(--card);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
-.tdcb.chk{background:var(--green);border-color:var(--green)}
-.tdtxt{flex:1;font-size:12px;color:var(--t);font-family:'Space Grotesk',sans-serif;font-weight:500}
-.tddel{font-size:11px;color:var(--t3);cursor:pointer;padding:0 4px;background:none;border:none;transition:color .2s}
-.tddel:hover{color:var(--red)}
-.addrow{display:flex;gap:6px;margin-top:10px}
-.addinp{flex:1;height:38px;border:1px solid var(--br2);border-radius:9px;padding:0 12px;font-size:12px;font-family:'Inter',sans-serif;background:var(--bg3);color:var(--t);outline:none;transition:border-color .2s}
-.addinp:focus{border-color:var(--green)}
-.addbtn{height:38px;width:38px;background:var(--green);color:#0a0a0a;border:none;border-radius:9px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
-.addbtn:active{opacity:.8;transform:scale(0.92)}
-.tcrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:18px;margin-bottom:10px;box-shadow:var(--sh)}
-.thead2{display:flex;align-items:flex-start;gap:14px}
-.tico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
-.tttl{font-size:14px;font-weight:700;color:var(--t);margin-bottom:4px;font-family:'Space Grotesk',sans-serif}
-.tsub{font-size:12px;color:var(--t2);line-height:1.6}
-.tact{margin-top:12px;padding:12px 14px;background:var(--gdim);border-radius:9px;border-left:2.5px solid var(--green)}
-.tactl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.16em;color:var(--green);margin-bottom:5px;text-transform:uppercase}
-.tactt{font-size:12px;color:var(--t);line-height:1.55}
-.ubtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:20px;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-family:'Space Grotesk',sans-serif;font-weight:800;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;margin-bottom:12px;transition:all .2s;box-shadow:0 4px 24px rgba(231,76,60,0.4);animation:alarmpulse 2s ease-in-out infinite}
-.ubtn.open{animation:none;background:var(--card2);color:var(--t);box-shadow:var(--sh)}
-.ubtn:active{opacity:.85;transform:scale(0.97)}
-.ubtn .abell{font-size:18px;flex-shrink:0;animation:alarmshake 1.4s ease-in-out infinite}
-.ubtn.open .abell{animation:none}
-@keyframes alarmpulse{0%,100%{box-shadow:0 4px 24px rgba(231,76,60,0.4)}50%{box-shadow:0 4px 34px rgba(231,76,60,0.75)}}
-@keyframes alarmshake{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(-8deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0)}}
-.usteps{display:none;flex-direction:column;gap:6px;margin-bottom:14px}
-.usteps.open{display:flex}
-.ustep{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
-.unum{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-family:'DM Mono',monospace;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-.utitle{font-size:13px;font-weight:700;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.usub{font-size:11px;color:var(--t3);margin-top:2px}
-.timerbtn{width:100%;padding:14px;background:var(--card);border:1.5px solid var(--green);border-radius:12px;color:var(--green);font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer;transition:all .2s}
-.timerbtn.running{background:var(--green);color:#0a0a0a}
-.rvcrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:18px;margin-bottom:10px;box-shadow:var(--sh)}
-.rvlbl{font-size:14px;font-weight:700;color:var(--t);margin-bottom:12px;font-family:'Space Grotesk',sans-serif}
-.rvscore{display:flex;gap:5px;margin:0 0 14px;flex-wrap:wrap}
-.sdot{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--br2);background:var(--bg3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:600;color:var(--t3);transition:all .18s;flex-shrink:0}
-.sdot.sel{background:var(--green);border-color:var(--green);color:#0a0a0a;box-shadow:0 0 10px rgba(46,204,113,0.3)}
-.rvq{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);margin:12px 0 6px;letter-spacing:.12em;text-transform:uppercase}
-.rvta{width:100%;min-height:72px;border:1px solid var(--br2);border-radius:var(--rs);padding:12px 14px;font-size:13px;font-family:'Inter',sans-serif;background:var(--bg3);color:var(--t);outline:none;resize:vertical;line-height:1.6;transition:border-color .2s}
-.rvta:focus{border-color:var(--green)}
-.rvsave{width:100%;padding:13px;background:var(--green);color:#0a0a0a;border:none;border-radius:var(--rs);font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer;margin-top:12px}
-.sunbanner{background:var(--gdim);border:1px solid var(--gmid);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;display:none}
-.sunbanner.show{display:block}
-.sb-eye{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.2em;color:var(--green);margin-bottom:4px;text-transform:uppercase}
-.sb-txt{font-size:13px;color:var(--t2);line-height:1.6}
-.prvcrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:14px 16px;margin-bottom:6px;box-shadow:var(--sh)}
-.prvh{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.prvw{font-size:13px;font-weight:600;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.prvs{font-family:'DM Mono',monospace;font-size:11px;color:var(--green)}
-.prvb{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--br)}
-.prvb.open{display:block}
-.prvaq{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.16em;color:var(--t3);margin-bottom:4px;text-transform:uppercase}
-.prvaa{font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px}
-.rtsec{background:var(--card);border:1px solid rgba(231,76,60,0.2);border-radius:var(--r);padding:18px;margin-bottom:10px;box-shadow:var(--sh)}
-.rth{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.rttl{font-size:13px;font-weight:700;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.rtempty{font-size:14px;color:var(--t3);font-style:italic}
-.relentry{border-left:2.5px solid rgba(231,76,60,0.5);padding:10px 14px;background:rgba(231,76,60,0.04);border-radius:0 10px 10px 0;margin-bottom:8px}
-.red-dt{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.18em;color:var(--red);margin-bottom:5px;text-transform:uppercase}
-.red-n{font-size:12px;color:var(--t2);line-height:1.55}
-.red-r{font-size:13px;color:var(--green);font-style:italic;margin-top:5px;line-height:1.4}
-.red-h{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);margin-top:5px}
-.sp-intro{font-size:13px;color:var(--t2);line-height:1.7;padding:14px 16px;background:var(--gdim);border-radius:12px;margin-bottom:12px;border-left:3px solid var(--green)}
-.sp-phase{background:var(--card);border:1px solid var(--br);border-radius:var(--r);margin-bottom:8px;box-shadow:var(--sh);overflow:hidden}
-.sp-ph{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;user-select:none}
-.sp-pi{font-size:20px;flex-shrink:0}
-.sp-pinfo{flex:1;min-width:0}
-.sp-ptitle{font-size:14px;font-weight:700;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.sp-psub{font-size:11px;color:var(--t3);margin-top:2px}
-.sp-ppct{font-family:'DM Mono',monospace;font-size:10px;color:var(--green);white-space:nowrap}
-.sp-chev{font-size:11px;color:var(--t3);transition:transform .2s;flex-shrink:0}
-.sp-phase.open .sp-chev{transform:rotate(180deg)}
-.sp-pbody{display:none;padding:0 16px 16px}
-.sp-phase.open .sp-pbody{display:block}
-.sp-fix{font-size:13px;color:var(--t2);font-style:italic;line-height:1.6;margin-bottom:12px;padding:10px 12px;background:var(--bg3);border-radius:9px}
-.sp-passes{display:flex;flex-direction:column;gap:6px}
-.sp-pass{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--bg3);border-radius:10px;cursor:pointer;transition:all .18s}
-.sp-pass.read{background:var(--gdim);border:1px solid var(--gmid)}
-.sp-pass:active{transform:scale(0.98)}
-.sp-cb{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--br2);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .18s}
-.sp-pass.read .sp-cb{background:var(--green);border-color:var(--green)}
-.sp-ref{font-size:13px;font-weight:700;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.sp-pass.read .sp-ref{color:var(--green)}
-.sp-note{font-size:11px;color:var(--t3);margin-top:3px;line-height:1.4}
-.sp-how{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:16px;margin-top:10px;margin-bottom:8px;box-shadow:var(--sh)}
-.sp-howt{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;color:var(--t3);margin-bottom:12px;text-transform:uppercase}
-.sp-howr{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px;font-size:13px;color:var(--t2);line-height:1.6}
-.sp-hown{width:22px;height:22px;border-radius:50%;background:var(--card2);color:var(--t);font-family:'DM Mono',monospace;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
-.bkcrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:18px;margin-bottom:10px;box-shadow:var(--sh)}
-.bkt{font-size:14px;font-weight:700;color:var(--t);margin-bottom:5px;font-family:'Space Grotesk',sans-serif}
-.bks{font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:14px}
-.bkrow{display:flex;gap:8px}
-.bkbtn{flex:1;padding:12px;border-radius:var(--rs);font-size:12px;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer;transition:all .18s;text-align:center;border:1px solid var(--br)}
-.bkbtn.exp{background:var(--amber);color:#0a0a0a;border-color:var(--amber)}
-.bkbtn.imp{background:var(--card2);color:var(--t)}
-.bkbtn:active{opacity:.8;transform:scale(0.97)}
-.bknote{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);margin-top:10px;line-height:1.7}
-.mhero{background:linear-gradient(135deg,#0f1c2e,#0a1118);border:1px solid rgba(46,204,113,0.14);border-radius:var(--r);padding:22px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shl)}
-.mhero::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(46,204,113,0.09) 0%,transparent 70%);pointer-events:none}
-.mh-eye{font-family:'DM Mono',monospace;font-size:8px;color:var(--green);letter-spacing:.2em;margin-bottom:10px;text-transform:uppercase}
-.mh-q{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;color:var(--t);line-height:1.35;margin-bottom:14px}
-.mh-tr{font-size:13px;color:var(--t2);line-height:1.75;margin-bottom:16px}
-.mh-abox{background:var(--gdim);border-left:2.5px solid var(--green);border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:18px}
-.mh-al{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.18em;color:var(--green);margin-bottom:5px;text-transform:uppercase}
-.mh-aq{font-size:13px;color:var(--t2);line-height:1.65;font-style:italic}
-.mh-nav{display:flex;align-items:center;gap:12px;justify-content:center}
-.mh-arr{background:rgba(255,255,255,0.05);border:1px solid var(--br);color:var(--t3);font-size:14px;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s}
-.mh-arr:active{background:rgba(255,255,255,0.1);transform:scale(0.9)}
-.mh-dots{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:180px}
-.mh-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.12);transition:all .25s;cursor:pointer}
-.mh-dot.on{background:var(--green);width:18px;border-radius:99px}
-.mfils{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.mfchip{padding:6px 12px;border-radius:99px;border:1px solid var(--br);background:var(--card);font-family:'DM Mono',monospace;font-size:9px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .18s;letter-spacing:.06em;text-transform:uppercase}
-.mfchip:active{transform:scale(0.94)}
-.mfchip.on{background:var(--card2);color:var(--t);border-color:var(--br2)}
-.mcrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:16px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer;transition:all .2s}
-.mcrd.expanded{border-color:var(--gmid)}
-.mcrd:active{transform:scale(0.99)}
-.mctop{display:flex;align-items:flex-start;gap:12px}
-.mc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:6px}
-.mc-body{flex:1;min-width:0}
-.mc-tag{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;margin-bottom:4px;text-transform:uppercase}
-.mc-title{font-size:14px;font-weight:700;color:var(--t);line-height:1.4;font-family:'Space Grotesk',sans-serif}
-.mc-rb{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--br2);background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .18s;cursor:pointer}
-.mc-rb.done{background:var(--green);border-color:var(--green);box-shadow:0 0 8px rgba(46,204,113,0.28)}
-.mc-exp{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--br)}
-.mcrd.expanded .mc-exp{display:block}
-.mc-tr{font-size:13px;color:var(--t2);line-height:1.75;margin-bottom:12px}
-.mc-ref{background:var(--gdim);border-left:2.5px solid var(--green);padding:12px 14px;border-radius:0 10px 10px 0}
-.mc-refl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.16em;color:var(--green);margin-bottom:5px;text-transform:uppercase}
-.mc-refq{font-size:14px;color:var(--t);font-style:italic;line-height:1.65}
-.pdentry{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:14px 16px;margin-bottom:6px;box-shadow:var(--sh)}
-.pdh{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.pdd{font-size:13px;font-weight:600;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.pds{display:flex;align-items:center;gap:8px}
-.pddots{display:flex;gap:3px}
-.pdot2{width:7px;height:7px;border-radius:50%}
-.pdbody{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--br)}
-.pdbody.open{display:block}
-.pdhrow{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:12px}
-.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--amber);color:var(--amber);padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;font-family:'Space Grotesk',sans-serif;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.ldots{display:inline-flex;gap:4px}
-.ldots span{width:5px;height:5px;background:var(--green);border-radius:50%;animation:db 1s ease-in-out infinite}
-.ldots span:nth-child(2){animation-delay:.15s}
-.ldots span:nth-child(3){animation-delay:.3s}
-@keyframes db{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
-.foot{text-align:center;padding:20px 0 6px}
-.foot button{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);background:none;border:none;cursor:pointer;letter-spacing:.12em;text-transform:uppercase;transition:color .2s}
-.foot button:hover{color:var(--red)}
-.pvcrd{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:16px;margin-bottom:10px;box-shadow:var(--sh)}
-.pvh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.pvt{font-size:14px;font-weight:700;color:var(--t);font-family:'Space Grotesk',sans-serif}
-.pvw{font-family:'DM Mono',monospace;font-size:10px;color:var(--green)}
-.pvbb{height:4px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:12px}
-.pvbf{height:100%;background:linear-gradient(90deg,var(--green),#00dea8);border-radius:99px;transition:width .5s}
-.pvnote{font-size:12px;color:var(--t3);line-height:1.6;margin-bottom:10px;font-style:italic}
-.pvbtn{width:100%;padding:11px;background:var(--gdim);border:1px solid var(--gmid);color:var(--green);border-radius:var(--rs);font-size:12px;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer}
-.pvbtn:disabled{opacity:.5;cursor:default}
-.loadwrap{display:flex;align-items:center;justify-content:center;gap:8px;padding:40px 0;color:var(--t3);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em}
-</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="theme-color" content="#070B12"/>
+  <meta name="description" content="ARISE - Daily Discipline Reset, Identity in Christ, Relapse Recovery & Habit Mastery"/>
+  <title>ARISE — Discipline Reset & Identity Engine</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
-<div class="movly" id="rmodal">
-  <div class="mbox">
-    <div class="mhand"></div>
-    <div class="mtitle">Log a slip</div>
-    <div class="msub">This is not failure — this is data. Logging it honestly is the first step back up.</div>
-    <div class="mq">What happened? (optional)</div>
-    <textarea class="mta" id="mwhat" placeholder="e.g. I was bored at night, phone in bed..."></textarea>
-    <div class="mq">What will you do differently next time?</div>
-    <textarea class="mta" id="mnext" placeholder="e.g. Put my phone in another room after 10pm..."></textarea>
-    <div class="mrow">
-      <button class="mcancel" onclick="closeRM()">Cancel</button>
-      <button class="mconfirm" onclick="confirmR()">Log it honestly</button>
+
+<div class="app-container">
+
+  <!-- Relapse / Slip Modal -->
+  <div class="modal-overlay" id="rmodal">
+    <div class="modal-box">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Log a Slip Honestly</div>
+      <div class="modal-subtitle">This is not failure — this is data. Logging it honestly without shame is the fastest path back up.</div>
+      
+      <div class="modal-label">What happened & what was the trigger?</div>
+      <textarea class="modal-textarea" id="mwhat" placeholder="e.g., Late night alone, bored, phone in bed, emotional fatigue..."></textarea>
+      
+      <div class="modal-label">What will you do differently next time?</div>
+      <textarea class="modal-textarea" id="mnext" placeholder="e.g., Leave phone outside bedroom by 10pm, do pushups immediately when triggered..."></textarea>
+      
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeRM()">Cancel</button>
+        <button class="btn-confirm-slip" onclick="confirmR()">Log & Arise</button>
+      </div>
     </div>
   </div>
-</div>
-<div class="topbar">
-  <div><div class="t-day" id="tday"></div><div class="t-date" id="tdate"></div></div>
-  <div class="spill"><span class="flame">&#x1F525;</span><span id="snum">0</span>&nbsp;day streak</div>
-</div>
-<div class="tabs">
-  <div class="tab on" onclick="nav('home',this)">Today</div>
-  <div class="tab" onclick="nav('plan',this)">Plan</div>
-  <div class="tab" onclick="nav('stats',this)">Stats</div>
-  <div class="tab" onclick="nav('mind',this)">Mind</div>
-  <div class="tab tab-emergency" id="alarmtab" onclick="nav('triggers',this)">&#x1F6A8; TRIGGER</div>
-  <div class="tab" onclick="nav('review',this)">Review</div>
-</div>
-<div class="page on" id="pg-home"><div class="wrap">
-  <div class="qcard" style="margin-top:4px">
-    <div class="q-head"><div class="q-eye">Daily wisdom &#x2014; for you</div><button class="q-refresh" onclick="fetchQ(true)">&#x21BB; New</button></div>
-    <div class="q-text" id="qtxt"><span class="ldots"><span></span><span></span><span></span></span></div>
-    <div class="q-meta" id="qmeta">Loading...</div>
-  </div>
-  <div class="qcard" style="margin-top:0;border-color:rgba(91,127,232,0.28);background:linear-gradient(135deg,#1a2440,#0f1424)">
-    <div class="q-head"><div class="q-eye" style="color:#8fa4f0">Words of wisdom &#x2014; from your recording</div><button class="q-refresh" style="background:rgba(91,127,232,0.12);border-color:rgba(91,127,232,0.25);color:#8fa4f0" onclick="nextRQ()">&#x21BB; Next</button></div>
-    <div class="q-text" id="rqtxt" style="color:#c3ceef"></div>
-    <div class="q-meta" id="rqmeta" style="color:rgba(143,164,240,0.55)"></div>
-  </div>
-  <div class="hero">
-    <div class="h-eye">ARISE &#xB7; JUN 2026 &#x2014; DEC 2026</div>
-    <div class="h-title">I am <em>built</em><br>for this.</div>
-    <div class="h-stats">
-      <div class="hcell"><div class="hcell-n" id="hns">0</div><div class="hcell-l">STREAK</div></div>
-      <div class="hcell"><div class="hcell-n" id="hnw">0</div><div class="hcell-l">WINS</div></div>
-      <div class="hcell"><div class="hcell-n" id="hnl">0</div><div class="hcell-l">DAYS LEFT</div></div>
+
+  <!-- Top Sticky Bar -->
+  <header class="topbar">
+    <div class="t-left">
+      <div class="t-day" id="tday">TODAY</div>
+      <div class="t-date" id="tdate">--</div>
     </div>
-  </div>
-  <div class="pbox" id="idbox" style="border-color:rgba(245,166,35,0.3);border-left-color:var(--amber);background:var(--aglow);cursor:pointer" onclick="nextIdentity()">
-    <div class="p-eye" style="color:var(--amber)">WHO YOU ARE TODAY &#x2014; TAP FOR ANOTHER ONE</div>
-    <div class="p-q" id="idtxt" style="color:#f5d6a0"></div>
-  </div>
-  <div class="pbox"><div class="p-eye">TODAY'S QUESTION</div><div class="p-q" id="pq"></div></div>
-  <div class="gcrd">
-    <div class="gh" onclick="toggleG()"><span class="gt">&#x1F4C8; 7-Day Performance</span><button class="gtog" id="gbtn">Expand &#x25BE;</button></div>
-    <div class="gbody" id="gbody"><div class="gbars" id="gbars"></div></div>
-  </div>
-  <div class="sec"><div class="sec-l">TODAY'S HABITS</div><div class="sec-r" id="hcount">0 / 0</div></div>
-  <div id="tdprog"></div>
-  <div class="hlist" id="hlist"></div>
-  <div class="sec" style="margin-top:18px"><div class="sec-l">ACCOUNTABILITY</div></div>
-  <div id="rstatus"></div>
-  <button class="rbtn" id="rbtn" onclick="openRM()">I watched porn / masturbated today</button>
-  <div class="ccrd">
-    <div class="cc-top"><div class="cc-t" id="cctitle">Shopify course progress</div><div class="cc-pct" id="cpct">0%</div></div>
-    <div class="bb"><div class="bf" id="barf" style="width:0%"></div></div>
-    <div class="crow"><input class="cinp" type="number" id="minsin" placeholder="Minutes watched today" min="1" max="180" inputmode="numeric"/><button class="cbtn" onclick="addMins()">Log</button></div>
-    <div class="cmeta" id="cmeta">0 / 1080 min</div>
-  </div>
-  <button class="logbtn" id="logbtn" onclick="logDay()">Mark today complete</button>
-  <div class="foot"><button onclick="resetAll()">reset all data</button></div>
-</div></div>
-<div class="page" id="pg-plan"><div class="wrap">
-  <div class="sec" style="margin-top:6px"><div class="sec-l">DAY PLANNER</div><div class="sec-r" id="pdate"></div></div>
-  <div id="bwrap"></div>
-  <div class="foot"><button onclick="clearDone()">clear completed tasks</button></div>
-</div></div>
-<div class="page" id="pg-stats"><div class="wrap">
-  <div class="sec" style="margin-top:6px"><div class="sec-l">LAST 28 DAYS</div><div class="sec-r" id="wrate">0% win rate</div></div>
-  <div class="cgrid" id="cgrid"></div>
-  <div class="leg-row">
-    <div class="leg-i"><div class="leg-d" style="background:var(--green)"></div>Full win</div>
-    <div class="leg-i"><div class="leg-d" style="background:rgba(46,204,113,0.3)"></div>Partial</div>
-    <div class="leg-i"><div class="leg-d" style="background:var(--red)"></div>Relapsed</div>
-    <div class="leg-i"><div class="leg-d" style="background:var(--card2)"></div>No data</div>
-  </div>
-  <div class="gwrap" style="margin-top:16px"><div class="gwtitle">Streak over time &#x2014; last 60 days</div><div class="chart-box"><canvas id="sc"></canvas></div></div>
-  <div class="sec"><div class="sec-l">HABIT BREAKDOWN</div><div class="sec-r" id="mtotal"></div></div>
-  <div id="hbreak"></div>
-  <div class="sec" style="margin-top:16px"><div class="sec-l">PAST DAYS</div><div class="sec-r" id="pdcount"></div></div>
-  <div id="pdlist"></div>
-</div></div>
-<div class="page" id="pg-mind"><div class="wrap">
-  <div class="mhero" style="margin-top:4px">
-    <div class="mh-eye" id="mhcat"></div>
-    <div class="mh-q" id="mhq"></div>
-    <div class="mh-tr" id="mhtr"></div>
-    <div class="mh-abox"><div class="mh-al">SIT WITH THIS TODAY</div><div class="mh-aq" id="mhref"></div></div>
-    <div class="mh-nav"><button class="mh-arr" onclick="mindNav(-1)">&#x2190;</button><div class="mh-dots" id="mhdots"></div><button class="mh-arr" onclick="mindNav(1)">&#x2192;</button></div>
-  </div>
-  <div class="sec"><div class="sec-l">ALL THOUGHTS</div><div class="sec-r" id="mrc"></div></div>
-  <div class="mfils" id="mfils"></div>
-  <div id="mcards"></div>
-</div></div>
-<div class="page" id="pg-triggers"><div class="wrap">
-  <div class="sec" style="margin-top:6px"><div class="sec-l">URGE RESPONSE</div></div>
-  <button class="ubtn" id="ubtn" onclick="toggleUrge()"><span class="abell">&#x1F6A8;</span><span id="ubtntxt">I'm feeling an urge</span></button>
-  <div class="usteps" id="usteps">
-    <div class="ustep"><div class="unum">1</div><div><div class="utitle">Stand up immediately</div><div class="usub">Get your body moving right now</div></div></div>
-    <div class="ustep"><div class="unum">2</div><div><div class="utitle">Leave the room &#x2014; change environment</div><div class="usub">Break the physical loop</div></div></div>
-    <div class="ustep"><div class="unum">3</div><div><div class="utitle">Cold water on your face</div><div class="usub">Activates your parasympathetic system</div></div></div>
-    <div class="ustep"><div class="unum">4</div><div><div class="utitle">Do 20 push-ups right now</div><div class="usub">Redirect the energy &#x2014; not later, now</div></div></div>
-    <div class="ustep"><div class="unum">5</div><div><div class="utitle">Wait 10 minutes &#x2014; urges are waves</div><div class="usub">Don't feed it. Let it pass.</div></div></div>
-    <button class="timerbtn" id="timerbtn" onclick="startTimer()">Start 10-minute timer</button>
-  </div>
-  <div class="sec"><div class="sec-l">YOUR TRIGGERS</div></div>
-  <div class="tcrd"><div class="thead2"><div class="tico" style="background:rgba(231,76,60,0.1)">&#x1F4F5;</div><div><div class="tttl">Sexual content online</div><div class="tsub">Unfollow accounts. No random feed at night.</div></div></div><div class="tact"><div class="tactl">WHEN THIS HITS</div><div class="tactt">Close the app immediately. Activate urge response above.</div></div></div>
-  <div class="tcrd"><div class="thead2"><div class="tico" style="background:rgba(245,166,35,0.1)">&#x1F636;</div><div><div class="tttl">Boredom and idle time</div><div class="tsub">Managed boredom is a weapon. Do not scroll when bored.</div></div></div><div class="tact"><div class="tactl">REDIRECT TO</div><div class="tactt">50 push-ups &#xB7; Read 10 pages &#xB7; Shopify course &#xB7; Moringa tea &#xB7; Clean something &#xB7; Chess</div></div></div>
-  <div class="tcrd"><div class="thead2"><div class="tico" style="background:rgba(91,127,232,0.1)">&#x1F3AE;</div><div><div class="tttl">Gaming emotional spikes</div><div class="tsub">Entertainment, not escape. Max 1-2 hours. Move after every session.</div></div></div><div class="tact"><div class="tactl">RULE</div><div class="tactt">Never game late at night. Set a timer before you start.</div></div></div>
-  <div class="tcrd"><div class="thead2"><div class="tico" style="background:rgba(46,204,113,0.1)">&#x1F319;</div><div><div class="tttl">Movies during/after meals into bed</div><div class="tsub">Eat &#x2192; movie &#x2192; falling asleep watching. This is the chain you're cutting.</div></div></div><div class="tact"><div class="tactl">BREAK THE CHAIN AT</div><div class="tactt">The plate. Eat, then walk away from the screen. Phone + remote out of the bedroom.</div></div></div>
-  <div class="foot"><div style="font-size:13px;color:var(--t2);padding:8px 0;font-style:italic">"If I control what I see, I control what my brain thinks about."</div></div>
-</div></div>
-<div class="page" id="pg-review"><div class="wrap">
-  <div class="sunbanner" id="sbanner"><div class="sb-eye">IT'S SUNDAY</div><div class="sb-txt">Time for your weekly review. Honesty now = growth next week.</div></div>
-  <div class="sec" style="margin-top:6px"><div class="sec-l">THIS WEEK'S REVIEW</div><div class="sec-r" id="rwlbl"></div></div>
-  <div class="rvcrd">
-    <div class="rvlbl">How consistent were you this week?</div>
-    <div class="rvscore" id="sdots"></div>
-    <div class="rvq">1. Did you follow your system?</div><textarea class="rvta" id="rvq1" placeholder="Be honest. What did you actually do?"></textarea>
-    <div class="rvq">2. What triggered urges or slips this week?</div><textarea class="rvta" id="rvq2" placeholder="Name the trigger. When? What happened?"></textarea>
-    <div class="rvq">3. What one change will you make next week?</div><textarea class="rvta" id="rvq3" placeholder="One specific, actionable change."></textarea>
-    <button class="rvsave" onclick="saveReview()">Save this week's review</button>
-  </div>
-  <div class="sec" style="margin-top:18px"><div class="sec-l">RELAPSE TRACKER</div><div class="sec-r" id="rwtotal"></div></div>
-  <div class="rtsec"><div class="rth"><div class="rttl">This week's accountability log</div><div id="rtlbl" style="font-family:'DM Mono',monospace;font-size:10px"></div></div><div id="rentries"></div><div id="rchart" style="margin-top:12px"></div></div>
-  <div class="sec" style="margin-top:18px"><div class="sec-l">PAST REVIEWS</div><div class="sec-r" id="rcount"></div></div>
-  <div id="prvwrap"></div>
-  <div class="sec" style="margin-top:18px"><div class="sec-l">PROGRAMS</div><div class="sec-r" id="progcount"></div></div>
-  <div class="sp-intro">Start something with a defined first day and last day. Track it day by day until it's done — then it's done, not another open-ended habit.</div>
-  <div id="progwrap"></div>
-  <div class="bkcrd"><div class="bkt">Start a new program</div><div class="crow" style="margin-top:0"><input class="cinp" type="text" id="pgname" placeholder="Program name" style="flex:2"/><input class="cinp" type="number" id="pgdays" placeholder="Days" min="1" max="365" style="flex:1" inputmode="numeric"/></div><button class="cbtn" style="width:100%;margin-top:8px;height:42px" onclick="addProgram()">Start program</button></div>
-  <div class="sec" style="margin-top:18px"><div class="sec-l">PROVERBS &#x2014; ONE CHAPTER A WEEK</div><div class="sec-r" id="pvprog"></div></div>
-  <div class="sp-intro">Three verses a day. Read them, ask what it says about God and what it says about you, one sentence takeaway. Don't rush — but don't let it go quiet again either.</div>
-  <div id="pvwrap"></div>
-  <div class="prvcrd" style="margin-bottom:14px">
-    <div class="prvh" onclick="document.getElementById('pvsetbody').classList.toggle('open')"><div class="prvw">Not at the right spot? Set it</div><div class="prvs">&#x25be;</div></div>
-    <div class="prvb" id="pvsetbody">
-      <div class="pvnote">Tell it the next chapter:verse you're actually reading today, and it'll pick up from there.</div>
-      <div class="crow"><input class="cinp" type="number" id="pvch" placeholder="Chapter (1-31)" min="1" max="31" style="flex:1" inputmode="numeric"/><input class="cinp" type="number" id="pvvs" placeholder="Verse" min="1" style="flex:1" inputmode="numeric"/><button class="cbtn" onclick="setProverbsPosition()">Set</button></div>
+    <div class="top-actions">
+      <div class="streak-badge">
+        <span class="flame">🔥</span>
+        <span id="snum">0</span> Day Streak
+      </div>
     </div>
-  </div>
-  <div class="sec" style="margin-top:18px"><div class="sec-l">SPIRITUAL GROWTH PLAN</div><div class="sec-r" id="spprog"></div></div>
-  <div class="sp-intro">Fix the foundation &#x2192; identity &#x2192; relationship &#x2192; mindset. Read small. Apply one thing daily.</div>
-  <div class="sp-phase" id="sp-phase-1"><div class="sp-ph" onclick="togglePhase('sp-phase-1')"><div class="sp-pi">&#x1F525;</div><div class="sp-pinfo"><div class="sp-ptitle">Phase 1 &#x2014; Identity</div><div class="sp-psub">Who you actually are</div></div><div class="sp-ppct" id="pct-1"></div><div class="sp-chev">&#x25BE;</div></div><div class="sp-pbody"><div class="sp-fix">Fixes: "I don't know who I am" and "I'm not enough."</div><div class="sp-passes" id="passages-1"></div></div></div>
-  <div class="sp-phase" id="sp-phase-2"><div class="sp-ph" onclick="togglePhase('sp-phase-2')"><div class="sp-pi">&#x1F9E0;</div><div class="sp-pinfo"><div class="sp-ptitle">Phase 2 &#x2014; Fear &amp; Anxiety</div><div class="sp-psub">Renew your thinking</div></div><div class="sp-ppct" id="pct-2"></div><div class="sp-chev">&#x25BE;</div></div><div class="sp-pbody"><div class="sp-fix">Truth: Fear doesn't leave because you're a Christian. It leaves when your mind is trained.</div><div class="sp-passes" id="passages-2"></div></div></div>
-  <div class="sp-phase" id="sp-phase-3"><div class="sp-ph" onclick="togglePhase('sp-phase-3')"><div class="sp-pi">&#x2764;&#xFE0F;</div><div class="sp-pinfo"><div class="sp-ptitle">Phase 3 &#x2014; Relationship</div><div class="sp-psub">Not religion &#x2014; knowing God</div></div><div class="sp-ppct" id="pct-3"></div><div class="sp-chev">&#x25BE;</div></div><div class="sp-pbody"><div class="sp-fix">Truth: You can do "God things" and still not know God. That's dangerous.</div><div class="sp-passes" id="passages-3"></div></div></div>
-  <div class="sp-phase" id="sp-phase-4"><div class="sp-ph" onclick="togglePhase('sp-phase-4')"><div class="sp-pi">&#x2694;&#xFE0F;</div><div class="sp-pinfo"><div class="sp-ptitle">Phase 4 &#x2014; Flesh vs Spirit</div><div class="sp-psub">Your real internal war</div></div><div class="sp-ppct" id="pct-4"></div><div class="sp-chev">&#x25BE;</div></div><div class="sp-pbody"><div class="sp-fix">Truth: The struggle doesn't mean you're failing. It means you're alive spiritually.</div><div class="sp-passes" id="passages-4"></div></div></div>
-  <div class="sp-how"><div class="sp-howt">How to actually read</div><div class="sp-howr"><span class="sp-hown">1</span><span>Read small &#x2014; 1 chapter max</span></div><div class="sp-howr"><span class="sp-hown">2</span><span>Ask: What does this say about God? What does this say about me?</span></div><div class="sp-howr"><span class="sp-hown">3</span><span>Write ONE sentence takeaway</span></div><div class="sp-howr"><span class="sp-hown">4</span><span>Apply ONE thing that day &#x2014; information without application is just noise</span></div></div>
-  <div class="sec" style="margin-top:18px"><div class="sec-l">DATA BACKUP</div></div>
-  <div class="bkcrd"><div class="bkt">Export your progress</div><div class="bks">Save all data &#x2014; streaks, wins, habits, reviews &#x2014; as JSON. Open on any device to restore.</div><div class="bkrow"><button class="bkbtn exp" onclick="exportD()">&#x2B07; Export backup</button><button class="bkbtn imp" onclick="document.getElementById('impfile').click()">&#x2B06; Restore backup</button></div><input type="file" id="impfile" accept=".json" style="display:none" onchange="importD(event)"/><div class="bknote" id="bknote">Last export: never &#xB7; Auto-saves on every tap.</div></div>
-  <div class="foot"><button onclick="resetAll()">reset all data</button></div>
-</div></div>
+  </header>
+
+  <!-- Navigation Dock / Tabs -->
+  <nav class="tabs-nav" id="main-nav">
+    <button class="nav-tab active" data-tab="home" onclick="nav('home', this)">⚡ Today</button>
+    <button class="nav-tab" data-tab="identity" onclick="nav('identity', this)">✝ Identity (140)</button>
+    <button class="nav-tab" data-tab="plan" onclick="nav('plan', this)">📋 Plan</button>
+    <button class="nav-tab" data-tab="stats" onclick="nav('stats', this)">📊 Analytics</button>
+    <button class="nav-tab" data-tab="mind" onclick="nav('mind', this)">🧠 Mind</button>
+    <button class="nav-tab tab-emergency" id="alarmtab" data-tab="triggers" onclick="nav('triggers', this)">🚨 Trigger</button>
+    <button class="nav-tab" data-tab="review" onclick="nav('review', this)">📖 Growth</button>
+  </nav>
+
+  <!-- =========================================================================
+       PAGE 1: TODAY (DASHBOARD)
+       ========================================================================= -->
+  <main class="page active" id="pg-home">
+    <div class="wrap">
+      
+      <!-- Daily Wisdom from AI/Journal -->
+      <div class="quote-card green-theme">
+        <div class="quote-header">
+          <div class="quote-tag">Daily Wisdom &bull; For You</div>
+          <button class="btn-icon-sm" onclick="fetchQ(true)">&#x21BB; New</button>
+        </div>
+        <div class="quote-body" id="qtxt"><span class="loading-dots"><span></span><span></span><span></span></span></div>
+        <div class="quote-meta" id="qmeta">Loading...</div>
+      </div>
+
+      <!-- Recording Quote Carousel -->
+      <div class="quote-card blue-theme">
+        <div class="quote-header">
+          <div class="quote-tag">Words of Wisdom &bull; Voice & Journal</div>
+          <button class="btn-icon-sm" onclick="nextRQ()">&#x21BB; Next</button>
+        </div>
+        <div class="quote-body" id="rqtxt"></div>
+        <div class="quote-meta" id="rqmeta"></div>
+      </div>
+
+      <!-- Main Hero -->
+      <section class="hero-card">
+        <div class="hero-eyebrow">ARISE &bull; JUN 2026 — DEC 2026</div>
+        <h1 class="hero-heading">I am <em>built</em><br>for this.</h1>
+        <div class="hero-stats-grid">
+          <div class="hero-stat-cell">
+            <div class="hero-stat-num" id="hns">0</div>
+            <div class="hero-stat-label">STREAK</div>
+          </div>
+          <div class="hero-stat-cell">
+            <div class="hero-stat-num" id="hnw">0</div>
+            <div class="hero-stat-label">TOTAL WINS</div>
+          </div>
+          <div class="hero-stat-cell">
+            <div class="hero-stat-num" id="hnl">0</div>
+            <div class="hero-stat-label">DAYS TO GO</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Identity Reminder Box -->
+      <div class="affirmation-box" id="idbox" onclick="nextIdentity()">
+        <div class="aff-tag">WHO YOU ARE TODAY &bull; TAP TO SHUFFLE</div>
+        <div class="aff-text" id="idtxt"></div>
+      </div>
+
+      <!-- Reflection Prompt Box -->
+      <div class="card" style="border-left: 3px solid var(--green); background: rgba(16, 185, 129, 0.05);">
+        <div class="aff-tag" style="color: var(--green);">TODAY'S HARD QUESTION</div>
+        <div class="aff-text" id="pq" style="color: #D1FAE5; font-style: italic;"></div>
+      </div>
+
+      <!-- 7-Day Performance Sparkline Bar -->
+      <div class="card" style="padding: 14px 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span class="section-title">📈 7-Day Performance</span>
+          <span class="font-mono" style="font-size: 10px; color: var(--text-muted);" id="week-summary-pct">--</span>
+        </div>
+        <div id="gbars" style="display: flex; align-items: flex-end; gap: 6px; height: 75px;"></div>
+      </div>
+
+      <!-- Today's Habits Section -->
+      <div class="section-header">
+        <div class="section-title">TODAY'S HABITS</div>
+        <div class="section-extra" id="hcount">0 / 0</div>
+      </div>
+      
+      <div id="tdprog"></div>
+      <div id="hlist"></div>
+
+      <!-- Accountability & Relapse Status -->
+      <div class="section-header" style="margin-top: 22px;">
+        <div class="section-title">ACCOUNTABILITY & RECOVERY</div>
+      </div>
+      <div id="rstatus"></div>
+      <button class="btn-slip-trigger" id="rbtn" onclick="openRM()">I watched porn / masturbated today</button>
+
+      <!-- Shopify & Skill Study Tracker -->
+      <div class="course-card">
+        <div class="course-header">
+          <div class="course-title" id="cctitle">Shopify Course Mastery</div>
+          <div class="course-pct" id="cpct">0%</div>
+        </div>
+        <div class="progress-track" style="height: 6px; margin-bottom: 12px;">
+          <div class="progress-fill" id="barf" style="width: 0%; background: linear-gradient(90deg, var(--green), #06B6D4);"></div>
+        </div>
+        <div class="input-row">
+          <input class="app-input" type="number" id="minsin" placeholder="Minutes watched / studied today" min="1" max="240" inputmode="numeric"/>
+          <button class="btn-primary" onclick="addMins()">Log</button>
+        </div>
+        <div class="font-mono" style="font-size: 10px; color: var(--text-muted); margin-top: 10px;" id="cmeta">0 / 1080 min</div>
+      </div>
+
+      <!-- Log Day Button -->
+      <button class="btn-complete-day" id="logbtn" onclick="logDay()">Mark Today Complete</button>
+
+      <div class="app-footer">
+        <button onclick="resetAll()">Reset All Data</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 2: WHO I AM IN CHRIST (140 NLT NEW TESTAMENT GUIDE)
+       ========================================================================= -->
+  <section class="page" id="pg-identity">
+    <div class="wrap">
+      
+      <!-- Compact Confession Card -->
+      <div class="identity-hero">
+        <div class="id-hero-tag">COMPACT CONFESSION &bull; WHO I AM IN CHRIST</div>
+        <div class="id-hero-verse" style="font-size: 14px; font-weight: 500; font-style: normal; color: #F1F5F9; line-height: 1.65;" id="confession-text">
+          "I belong to Jesus Christ. By faith, I am born of God, forgiven, reconciled, justified, adopted, and made new. I am united with Christ, indwelt and sealed by the Holy Spirit, and included in God’s people. I am not condemned, abandoned, or separated from God’s love. I am God’s workmanship, called to holiness, good works, loving service, and witness. Christ is my life, strength, wisdom, righteousness, peace, and hope. God is working in me, keeping me, transforming me, and bringing me toward final glory."
+        </div>
+        <div class="id-actions-row" style="margin-top: 12px;">
+          <button class="btn-primary" style="height: 38px; padding: 0 14px; font-size: 12px;" onclick="copyConfession()">📋 Copy Confession</button>
+          <button class="btn-icon-sm" style="padding: 0 14px; height: 38px;" onclick="shuffleDailyPassage()">⚡ Daily Passage &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Today's Highlighted Scripture -->
+      <div class="card" style="border-left: 3px solid var(--amber); background: var(--amber-glow); margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <div class="aff-tag" style="color: var(--amber);" id="daily-id-tag">TODAY'S DECLARATION (#1)</div>
+          <span class="font-mono" style="font-size: 10px; color: var(--amber);" id="daily-id-sec">1. New life</span>
+        </div>
+        <div style="font-size: 18px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; color: var(--text-main);" id="daily-id-ref">John 1:12–13</div>
+        <div style="font-size: 13px; color: #FEF3C7; line-height: 1.55; margin: 8px 0;" id="daily-id-summary">Those who receive Christ and believe in him become God’s children, born of God.</div>
+        <div style="background: rgba(0,0,0,0.3); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; color: #FFFFFF;" id="daily-id-decl">
+          "I have received Christ and believed in His name; I am born of God and am His beloved child."
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+          <a id="daily-nlt-link" href="https://www.biblegateway.com/passage/?search=John+1%3A12-13&version=NLT" target="_blank" rel="noopener noreferrer" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--amber);text-decoration:none;">Read in NLT ↗</a>
+          <button class="btn-icon-sm" onclick="markDailyMeditated()">✓ Mark Meditated</button>
+        </div>
+      </div>
+
+      <!-- How to use this guide Box -->
+      <div class="card" style="padding: 14px 16px; background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2);">
+        <div class="aff-tag" style="color: var(--green);">HOW TO USE THIS 140-PASSAGE GUIDE IN THE NLT</div>
+        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">
+          Read one section at a time in the NLT. For each passage, reflect on 3 things:
+          <br/><strong>1. What God has done</strong> &bull; <strong>2. Who the believer is</strong> &bull; <strong>3. How to respond today</strong>.
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div style="margin: 12px 0;">
+        <input class="app-input" type="text" id="verse-search" placeholder="Search 140 passages (e.g., Romans 8, conqueror, peace, spirit)..." oninput="filterVerses()"/>
+      </div>
+
+      <!-- 10 Section Category Filter Pills -->
+      <div class="filter-pills" id="verse-categories">
+        <button class="filter-chip active" data-sec="all" onclick="setVerseSection('all', this)">All (140)</button>
+        <button class="filter-chip" data-sec="sec1" onclick="setVerseSection('sec1', this)">1. New Life (1–14)</button>
+        <button class="filter-chip" data-sec="sec2" onclick="setVerseSection('sec2', this)">2. Justification (15–28)</button>
+        <button class="filter-chip" data-sec="sec3" onclick="setVerseSection('sec3', this)">3. Adoption & Family (29–42)</button>
+        <button class="filter-chip" data-sec="sec4" onclick="setVerseSection('sec4', this)">4. Union in Christ (43–56)</button>
+        <button class="filter-chip" data-sec="sec5" onclick="setVerseSection('sec5', this)">5. Love & Security (57–70)</button>
+        <button class="filter-chip" data-sec="sec6" onclick="setVerseSection('sec6', this)">6. Holy Spirit (71–84)</button>
+        <button class="filter-chip" data-sec="sec7" onclick="setVerseSection('sec7', this)">7. Calling & Works (85–98)</button>
+        <button class="filter-chip" data-sec="sec8" onclick="setVerseSection('sec8', this)">8. Authority & Victory (99–112)</button>
+        <button class="filter-chip" data-sec="sec9" onclick="setVerseSection('sec9', this)">9. Community & Love (113–126)</button>
+        <button class="filter-chip" data-sec="sec10" onclick="setVerseSection('sec10', this)">10. Holiness & Glory (127–140)</button>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">140 NEW TESTAMENT PASSAGES</div>
+        <div class="section-extra" id="verse-count-badge">0 / 140 Meditated</div>
+      </div>
+
+      <div id="verses-list"></div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 3: DAY PLANNER
+       ========================================================================= -->
+  <section class="page" id="pg-plan">
+    <div class="wrap">
+      <div class="section-header" style="margin-top: 4px;">
+        <div class="section-title">DAILY SCHEDULE & TIME BLOCKS</div>
+        <div class="section-extra" id="pdate"></div>
+      </div>
+      <div id="bwrap"></div>
+      <div class="app-footer">
+        <button onclick="clearDone()">Clear Completed Custom Tasks</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 4: DETAILED ANALYTICS & MONTHLY RELAPSE REPORTS
+       ========================================================================= -->
+  <section class="page" id="pg-stats">
+    <div class="wrap">
+      
+      <div class="section-header" style="margin-top: 4px;">
+        <div class="section-title">PERFORMANCE SCORECARD</div>
+        <div class="section-extra" id="wrate">0% Win Rate</div>
+      </div>
+
+      <!-- Top Summary Grid -->
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <div class="stat-box-title">CURRENT STREAK</div>
+          <div class="stat-box-num" style="color: var(--amber);" id="stat-streak">0</div>
+          <div class="stat-box-sub">Days Clean & Consistent</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-title">28-DAY WIN RATE</div>
+          <div class="stat-box-num" style="color: var(--green);" id="stat-win-rate">0%</div>
+          <div class="stat-box-sub">Full Days Completed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-title">RELAPSES THIS MONTH</div>
+          <div class="stat-box-num" style="color: #F87171;" id="stat-month-slips">0</div>
+          <div class="stat-box-sub" id="stat-month-slip-label">Clean Month</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-title">ALL-TIME CLEAN DAYS</div>
+          <div class="stat-box-num" style="color: #60A5FA;" id="stat-total-wins">0</div>
+          <div class="stat-box-sub">Days Logged Won</div>
+        </div>
+      </div>
+
+      <!-- 28-Day Heatmap Calendar -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="section-title">28-DAY DISCIPLINE CALENDAR</span>
+          <span class="font-mono" style="font-size: 10px; color: var(--text-muted);">Last 4 Weeks</span>
+        </div>
+        <div class="calendar-grid" id="cgrid"></div>
+        <div class="legend-row">
+          <div class="legend-item"><div class="legend-color" style="background: var(--green);"></div>Full Win</div>
+          <div class="legend-item"><div class="legend-color" style="background: rgba(16, 185, 129, 0.28);"></div>Partial</div>
+          <div class="legend-item"><div class="legend-color" style="background: var(--red);"></div>Relapsed</div>
+          <div class="legend-item"><div class="legend-color" style="background: var(--bg-surface); border: 1px solid var(--border-subtle);"></div>No Data</div>
+        </div>
+      </div>
+
+      <!-- Monthly Relapse Breakdown Chart -->
+      <div class="chart-card">
+        <div class="chart-title-row">
+          <span class="chart-title">MONTHLY RELAPSE REPORT (2026)</span>
+          <span class="font-mono" style="font-size: 10px; color: #F87171;" id="monthly-relapse-total">0 Total</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="monthlyRelapseChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 60-Day Streak Trend Line Chart -->
+      <div class="chart-card">
+        <div class="chart-title-row">
+          <span class="chart-title">STREAK TRAJECTORY &bull; LAST 60 DAYS</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="sc"></canvas>
+        </div>
+      </div>
+
+      <!-- Weekly Relapse Trend Bar Chart -->
+      <div class="chart-card">
+        <div class="chart-title-row">
+          <span class="chart-title">WEEKLY SLIPS &bull; LAST 8 WEEKS</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="rc"></canvas>
+        </div>
+      </div>
+
+      <!-- Habit Consistency Breakdown Matrix -->
+      <div class="section-header">
+        <div class="section-title">HABIT CONSISTENCY MATRIX</div>
+        <div class="section-extra" id="mtotal">0 Misses</div>
+      </div>
+      <div id="hbreak"></div>
+
+      <!-- Detailed Day-by-Day Log List -->
+      <div class="section-header" style="margin-top: 20px;">
+        <div class="section-title">HISTORICAL LOG BY DAY</div>
+        <div class="section-extra" id="pdcount"></div>
+      </div>
+      <div id="pdlist"></div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 5: MINDSET & COGNITIVE REWIRING
+       ========================================================================= -->
+  <section class="page" id="pg-mind">
+    <div class="wrap">
+      
+      <div class="hero-card" style="border-color: rgba(16, 185, 129, 0.25);">
+        <div class="hero-eyebrow" style="color: var(--green);" id="mhcat">FEAR & ANXIETY</div>
+        <h2 class="hero-heading" style="font-size: 22px; margin-bottom: 12px;" id="mhq"></h2>
+        <div style="font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 14px;" id="mhtr"></div>
+        <div style="background: var(--green-dim); border-left: 3px solid var(--green); padding: 12px 14px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 16px;">
+          <div class="aff-tag" style="color: var(--green);">SIT WITH THIS TODAY</div>
+          <div style="font-size: 13px; color: #D1FAE5; font-style: italic; line-height: 1.6;" id="mhref"></div>
+        </div>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 12px;">
+          <button class="btn-icon-sm" style="width: 36px; height: 36px; border-radius: 50%; padding: 0;" onclick="mindNav(-1)">&larr;</button>
+          <div id="mhdots" style="display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 180px;"></div>
+          <button class="btn-icon-sm" style="width: 36px; height: 36px; border-radius: 50%; padding: 0;" onclick="mindNav(1)">&rarr;</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">ALL COGNITIVE REWIRING CARDS</div>
+        <div class="section-extra" id="mrc"></div>
+      </div>
+      <div class="filter-pills" id="mfils"></div>
+      <div id="mcards"></div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 6: URGE SHIELD & EMERGENCY RESPONSE
+       ========================================================================= -->
+  <section class="page" id="pg-triggers">
+    <div class="wrap">
+      
+      <div class="section-header" style="margin-top: 4px;">
+        <div class="section-title">EMERGENCY PROTOCOL</div>
+      </div>
+
+      <button class="panic-button" id="ubtn" onclick="toggleUrge()">
+        <span>🚨</span>
+        <span id="ubtntxt">I'm Feeling an Urge &mdash; Protect Me</span>
+      </button>
+
+      <div class="panic-steps-container" id="usteps">
+        <div class="panic-step-card">
+          <div class="step-number">1</div>
+          <div>
+            <div class="step-title">Stand up immediately</div>
+            <div class="step-desc">Do not stay sitting or lying in bed. Get your body moving right now.</div>
+          </div>
+        </div>
+        <div class="panic-step-card">
+          <div class="step-number">2</div>
+          <div>
+            <div class="step-title">Leave the room & change environment</div>
+            <div class="step-desc">Break the physical isolation and visual cues.</div>
+          </div>
+        </div>
+        <div class="panic-step-card">
+          <div class="step-number">3</div>
+          <div>
+            <div class="step-title">Cold water on your face & wrists</div>
+            <div class="step-desc">Triggers mammalian dive reflex and slows down racing heart rate.</div>
+          </div>
+        </div>
+        <div class="panic-step-card">
+          <div class="step-number">4</div>
+          <div>
+            <div class="step-title">Drop & do 25 push-ups right now</div>
+            <div class="step-desc">Discharge the somatic spike into muscular output.</div>
+          </div>
+        </div>
+        <div class="panic-step-card">
+          <div class="step-number">5</div>
+          <div>
+            <div class="step-title">Urges are waves — wait 10 minutes</div>
+            <div class="step-desc">The brain's craving peak naturally subsides in 10 minutes if unassisted.</div>
+          </div>
+        </div>
+
+        <!-- 10 Minute Timer -->
+        <div class="timer-container">
+          <div class="section-title" style="justify-content: center; margin-bottom: 8px;">10-MINUTE WAVE PACER</div>
+          <div class="breathing-circle" id="bcircle">Breathe</div>
+          <button class="btn-timer" id="timerbtn" onclick="startTimer()">Start 10-Minute Timer</button>
+        </div>
+      </div>
+
+      <!-- Known Triggers & Action Plan -->
+      <div class="section-header">
+        <div class="section-title">YOUR KNOWN TRIGGERS & SHIELDS</div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="font-size: 24px; padding: 8px; background: rgba(239, 68, 68, 0.12); border-radius: var(--radius-md);">📵</div>
+          <div style="flex: 1;">
+            <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Sexual content / Random Feed at Night</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Unfollow triggers. Strict rule: Phone never in bedroom past 10 PM.</div>
+            <div style="margin-top: 10px; padding: 10px 12px; background: var(--green-dim); border-left: 2px solid var(--green); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 12px; color: #D1FAE5;">
+              <strong>IMMEDIATE ACTION:</strong> Close app immediately. Stand up, splash cold water, and recite an Identity Scripture.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="font-size: 24px; padding: 8px; background: rgba(245, 158, 11, 0.12); border-radius: var(--radius-md);">😶</div>
+          <div style="flex: 1;">
+            <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Boredom & Idle Isolation</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Boredom is energy waiting for direction. Do not mindlessly scroll.</div>
+            <div style="margin-top: 10px; padding: 10px 12px; background: var(--green-dim); border-left: 2px solid var(--green); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 12px; color: #D1FAE5;">
+              <strong>REDIRECT TO:</strong> 50 Push-ups &bull; Read 10 Pages &bull; Shopify Course &bull; Chess Puzzle &bull; Clean Room.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="font-size: 24px; padding: 8px; background: rgba(139, 92, 246, 0.12); border-radius: var(--radius-md);">🌙</div>
+          <div style="flex: 1;">
+            <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Eating &rarr; Movies &rarr; Sleeping with Screen</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">This is the habit chain you are permanently cutting.</div>
+            <div style="margin-top: 10px; padding: 10px 12px; background: var(--green-dim); border-left: 2px solid var(--green); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 12px; color: #D1FAE5;">
+              <strong>BREAK AT THE PLATE:</strong> When done eating, immediately put the plate in the sink, wash hands, and step away from all screens.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-footer">
+        <div style="font-size: 13px; color: var(--text-muted); font-style: italic;">
+          "If I control what enters my eyes, I master what my mind thinks about."
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 7: GROWTH, REVIEW, PROVERBS & BACKUPS
+       ========================================================================= -->
+  <section class="page" id="pg-review">
+    <div class="wrap">
+      
+      <!-- Sunday Banner -->
+      <div class="card" id="sbanner" style="display: none; border-color: var(--amber); background: var(--amber-glow);">
+        <div class="aff-tag">IT'S SUNDAY &bull; TIME FOR YOUR WEEKLY REVIEW</div>
+        <div style="font-size: 13px; color: #FEF3C7; line-height: 1.5;">Honest self-evaluation produces unshakable discipline for the week ahead.</div>
+      </div>
+
+      <!-- Weekly Review Card -->
+      <div class="section-header" style="margin-top: 4px;">
+        <div class="section-title">WEEKLY REVIEW</div>
+        <div class="section-extra" id="rwlbl">--</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; margin-bottom: 12px;">How consistent were you this week? (1-7)</div>
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;" id="sdots"></div>
+
+        <div class="modal-label">1. Did you follow your system & habits?</div>
+        <textarea class="modal-textarea" id="rvq1" placeholder="Be completely honest. What did you execute well?"></textarea>
+
+        <div class="modal-label">2. What triggered urges or slips this week?</div>
+        <textarea class="modal-textarea" id="rvq2" placeholder="Name the specific environment, mood, or trigger..."></textarea>
+
+        <div class="modal-label">3. What is ONE specific change you will make next week?</div>
+        <textarea class="modal-textarea" id="rvq3" placeholder="One clear, actionable adjustment..."></textarea>
+
+        <button class="btn-primary" style="width: 100%; margin-top: 14px; height: 44px;" onclick="saveReview()">Save Weekly Review</button>
+      </div>
+
+      <!-- Past Reviews List -->
+      <div class="section-header">
+        <div class="section-title">PAST REVIEWS ARCHIVE</div>
+        <div class="section-extra" id="rcount"></div>
+      </div>
+      <div id="prvwrap"></div>
+
+      <!-- Proverbs Daily 3-Verses Tracker -->
+      <div class="section-header" style="margin-top: 24px;">
+        <div class="section-title">PROVERBS &bull; DAILY 3 VERSES</div>
+        <div class="section-extra" id="pvprog">0 / 915</div>
+      </div>
+      <div id="pvwrap"></div>
+
+      <div class="card" style="padding: 12px 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="document.getElementById('pvsetbody').classList.toggle('open')">
+          <span style="font-size: 13px; font-weight: 600;">Need to jump to a specific Chapter & Verse?</span>
+          <span class="font-mono" style="color: var(--amber); font-size: 12px;">Set &#x25BE;</span>
+        </div>
+        <div style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);" id="pvsetbody">
+          <div class="input-row">
+            <input class="app-input" type="number" id="pvch" placeholder="Chapter (1-31)" min="1" max="31" inputmode="numeric"/>
+            <input class="app-input" type="number" id="pvvs" placeholder="Verse" min="1" inputmode="numeric"/>
+            <button class="btn-primary" onclick="setProverbsPosition()">Set</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spiritual Growth Plan (4 Phases) -->
+      <div class="section-header" style="margin-top: 24px;">
+        <div class="section-title">SPIRITUAL GROWTH 4-PHASE JOURNEY</div>
+        <div class="section-extra" id="spprog">0 / 19</div>
+      </div>
+      <div id="sp-phases-container">
+        <!-- Phase 1 -->
+        <div class="card" id="sp-phase-1" style="padding: 0; overflow: hidden; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 16px; cursor: pointer;" onclick="togglePhase('sp-phase-1')">
+            <div style="font-size: 20px;">🔥</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Phase 1 — Identity</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Who you actually are in Christ</div>
+            </div>
+            <div class="font-mono" style="font-size: 11px; color: var(--green);" id="pct-1">0/5</div>
+          </div>
+          <div class="sp-pbody" style="padding: 0 16px 16px; display: none;" id="sp-pbody-1">
+            <div style="font-size: 12px; color: var(--text-secondary); font-style: italic; margin-bottom: 10px;">Fixes: "I don't know who I am" and "I'm not enough."</div>
+            <div id="passages-1" style="display: flex; flex-direction: column; gap: 6px;"></div>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="card" id="sp-phase-2" style="padding: 0; overflow: hidden; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 16px; cursor: pointer;" onclick="togglePhase('sp-phase-2')">
+            <div style="font-size: 20px;">🧠</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Phase 2 — Fear & Anxiety</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Renewing thinking & emotional stability</div>
+            </div>
+            <div class="font-mono" style="font-size: 11px; color: var(--green);" id="pct-2">0/5</div>
+          </div>
+          <div class="sp-pbody" style="padding: 0 16px 16px; display: none;" id="sp-pbody-2">
+            <div style="font-size: 12px; color: var(--text-secondary); font-style: italic; margin-bottom: 10px;">Truth: Fear leaves when your mind is trained by God's promises.</div>
+            <div id="passages-2" style="display: flex; flex-direction: column; gap: 6px;"></div>
+          </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="card" id="sp-phase-3" style="padding: 0; overflow: hidden; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 16px; cursor: pointer;" onclick="togglePhase('sp-phase-3')">
+            <div style="font-size: 20px;">❤️</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Phase 3 — Intimate Relationship</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Not religion — knowing God personally</div>
+            </div>
+            <div class="font-mono" style="font-size: 11px; color: var(--green);" id="pct-3">0/5</div>
+          </div>
+          <div class="sp-pbody" style="padding: 0 16px 16px; display: none;" id="sp-pbody-3">
+            <div style="font-size: 12px; color: var(--text-secondary); font-style: italic; margin-bottom: 10px;">Truth: God desires true communion over performative religion.</div>
+            <div id="passages-3" style="display: flex; flex-direction: column; gap: 6px;"></div>
+          </div>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="card" id="sp-phase-4" style="padding: 0; overflow: hidden; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 16px; cursor: pointer;" onclick="togglePhase('sp-phase-4')">
+            <div style="font-size: 20px;">⚔️</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Phase 4 — Flesh vs Spirit</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Your real internal spiritual war</div>
+            </div>
+            <div class="font-mono" style="font-size: 11px; color: var(--green);" id="pct-4">0/4</div>
+          </div>
+          <div class="sp-pbody" style="padding: 0 16px 16px; display: none;" id="sp-pbody-4">
+            <div style="font-size: 12px; color: var(--text-secondary); font-style: italic; margin-bottom: 10px;">Truth: The struggle proves you are alive spiritually; victory is assured.</div>
+            <div id="passages-4" style="display: flex; flex-direction: column; gap: 6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Defined Programs -->
+      <div class="section-header" style="margin-top: 24px;">
+        <div class="section-title">CUSTOM DISCIPLINE PROGRAMS</div>
+        <div class="section-extra" id="progcount"></div>
+      </div>
+      <div id="progwrap"></div>
+
+      <div class="card">
+        <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; margin-bottom: 8px;">Launch a New Program / Challenge</div>
+        <div class="input-row">
+          <input class="app-input" type="text" id="pgname" placeholder="Program name (e.g. 30-Day Pushup Quest)" style="flex: 2;"/>
+          <input class="app-input" type="number" id="pgdays" placeholder="Days" min="1" max="365" style="flex: 1;" inputmode="numeric"/>
+        </div>
+        <button class="btn-primary" style="width: 100%; margin-top: 10px; height: 42px;" onclick="addProgram()">Start Program</button>
+      </div>
+
+      <!-- Data Backup & Sync -->
+      <div class="section-header" style="margin-top: 24px;">
+        <div class="section-title">DATA BACKUP & PORTABILITY</div>
+      </div>
+      <div class="card">
+        <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; margin-bottom: 4px;">Export & Sync Your Data</div>
+        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">Save your entire history — streaks, habits, reviews, scriptures meditated — as JSON. Easily restore on your phone, laptop, or new browser.</div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn-primary" style="flex: 1; height: 42px;" onclick="exportD()">📥 Export Backup</button>
+          <button class="btn-cancel" style="flex: 1; height: 42px;" onclick="document.getElementById('impfile').click()">📤 Restore Backup</button>
+        </div>
+        <input type="file" id="impfile" accept=".json" style="display:none" onchange="importD(event)"/>
+        <div class="font-mono" style="font-size: 10px; color: var(--text-muted); margin-top: 10px;" id="bknote">Last export: never &bull; Auto-saves on every tap.</div>
+      </div>
+
+      <div class="app-footer">
+        <button onclick="resetAll()">Reset All Data</button>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- Toast Container -->
 <div class="toast" id="toast"></div>
-<script>
-const JEND='2026-12-31';
-const KEY='arise_v5';
-const PROFILE={
-  age:23,
-  goals:['become a footballer (plays for church youth fellowship team)','build a web design/Shopify & WordPress business','pay off debt and become financially free','grow a home farm/garden: moringa, turmeric, soursop, miracle leaf, ginger, plantain','write books one day from his journals, for his family'],
-  struggles:['10 years recovering from pornography/masturbation','performance anxiety and shaking hands when watched or evaluated','past bullying (called vibrator) tied to nervous-system sensitivity','debt and financial pressure, trusting other people promises over diligence','eating, then watching movies, then falling asleep watching (habit he wants to cut)'],
-  practices:['50 push-ups daily','journaling, saved as documents toward future books','Bible study — Proverbs, Psalms, Romans, Ephesians','learning chess','HP EliteBook, builds Shopify/WordPress stores'],
-  faith:'Christian; believes courage is staying despite fear, not the absence of fear; believes confidence comes after repeated obedience, not before it.'
-};
-const IDENTITY=[
-  "You are not your shaking hands. You raised your grades from 2.90 to 3.70 after a bad first year. You already know how to rebuild.",
-  "SwiftGlamour pays you every month to build their store. That's not luck. That's years of patience paying off.",
-  "It's you versus you. No one else can win this for you. No one else can lose it for you either.",
-  "You saw a disabled man sing with full confidence. You wrote it yourself: disability starts in the mind. So does confidence.",
-  "The people you fear judging you are mostly in your head. You said it yourself — you feared being judged, not the task.",
-  "Being afraid is normal. Fear is what happens when you let being afraid control you. You already wrote this down once.",
-  "Debt made you feel like a slave. It did not make you one. You are still the man choosing to work and build.",
-  "Knowledge plus action equals power. You don't need to know more about who you are. You need to act like you already know.",
-  "You already changed once — from a boy who skipped class to play games, to a man who runs a real business. You can change again.",
-  "Some mornings you feel like a stranger to yourself. That's normal, not a warning sign. Go do one small thing and you'll find yourself again.",
-  "Your father wants a united family, not a divided one. Even wolves move in packs — strength shared, not carried alone. That's the house you come from.",
-  "You mapped your own path from being afraid, to standing anyway, to seeing your fears exposed as lies. You are further along that path than you give yourself credit for.",
-  "Confidence was never something you forced. It came from standing your ground again and again until your body stopped believing the lie.",
-  "Your first paid job online paid you $15. You didn't stop there — Fiverr, then Upwork, then Shopify, until it became a real business.",
-  "You blamed the laptop, then the PC, then the lack of money for tools. When you finally had all three, the real answer was patience — and you found that too.",
-  "You let go of a relationship because you didn't see a future in it and wanted to focus on what you were building. That kind of clarity is rare. You already have it.",
-  "You once believed everyone had to like you, and that failing meant you weren't enough. You wrote down that those are lies. Read that again until you believe it.",
-  "You picked Proverbs 1:33 for yourself — whoever listens to God lives without fear. That's a promise you chose, not one forced on you.",
-  "You already explained your own healing in plain terms — face the fear enough times and it loses its grip. You worked that out yourself, nobody handed it to you.",
-  "A client contact went quiet after you sent a real proposal. That stung. It didn't stop you from sending the next one. That's the difference between disappointment and defeat.",
-  "Shaking legs during a speech don't mean you have nothing to say. You already wrote that the fear was about being judged, not about the task. Naming it is already progress.",
-  "The past matters less than the next right step. You wrote that yourself. There is always one next step, no matter how stuck things feel.",
-  "You once wondered if wanting to play football was unrealistic. Today you play for your church team. Some 'unrealistic' dreams just take longer than you expect.",
-  "You replaced 'I'm waiting for my luck' with 'I'm preparing for opportunities when they come.' That's not just nicer wording. That's a different way of living.",
-  "You still hear whispers of judgment in your head sometimes. You already wrote that those whispers are lies, and that you're not fighting them by yourself.",
-  "You wrote that courage is showing up while still afraid, not waiting for the fear to disappear first. Do the thing while you're still shaking. That still counts.",
-  "Yesterday is gone. Tomorrow isn't guaranteed. You already know today is the only day you actually get to use.",
-  "The more you walk with God, the more the lies you believed get exposed. You wrote that yourself. It's still working, even on the days it doesn't feel like it.",
-  "You did the math yourself: at 23, you've only lived a quarter of a long life. There's no need to panic about being behind.",
-  "Confidence isn't pretending the fear isn't there. It's trusting what's true more than what you feel in the moment. You wrote that down once — read it again when you forget.",
-  "Some people live a hundred years far from God. Others live twenty years knowing Him deeply. You already believe length was never the real measure."
-];
-const PROMPTS=["Nobody in church is watching you. They're fighting their own silent war. What would you do today if you truly believed that?","You said you're full of surprises. Name one thing you've been hiding from yourself that you're actually capable of.","What's one fear you've been calling 'being realistic'?","If the version of you from 6 months ahead came back, what's the first thing he'd tell you to stop doing?","What does the man you want to become do at 2pm when he's bored and alone?","You've relapsed. You've restarted. What does that tell you about who you actually are?","Discipline isn't motivation. What's one thing you can do today that doesn't require feeling ready?","What are you escaping when you pick up your phone with no purpose?","A slip is not a slide. You logged it. You're back. What's the very next small action?","The man you're becoming doesn't need a perfect past. He just needs the next right move.","Paul said 'I do what I don't want to do.' He still wrote most of the New Testament. What does that tell you?","Shame wants you to hide. Accountability wants you to grow. Which one are you choosing today?","Your trembling hand held a pen in school. What did it draw? That was still you.","The moringa is growing in your yard. What else is right in front of you that you're not using?","When you are alone and calm, you are exactly who you want to be. What would it mean to bring that person into the world?","Fifty push-ups a day is not exercise. It is a man speaking to his own body: I am not done becoming.","What would change tomorrow if you slept before midnight every night for 30 days?","God said the fruit is for you. What else has He put in your environment that you haven't used yet?","You said the debt makes you feel like a slave. What's one thing today that's fully in your control, debt or not?","After eating tonight, what will you do instead of reaching for a movie?","You learned web design, Shopify, WordPress, football — none of that came easy at first. What does that prove about chess, or anything else you're starting now?"];
-const HABITS=[
-  {id:'ondo',n:'Learn Ondo language',s:'Priority — a few new words or phrases today',block:'morning'},
-  {id:'prayer',n:'Prayer / quiet reflection',s:'Set your mind before the day',block:'morning'},
-  {id:'pushups',n:'50 push-ups',s:"You've done 60. This is easy for you now.",block:'morning'},
-  {id:'water',n:'Drink 3 bottles of water',s:'Spread it through the day, not all at once',block:'midday'},
-  {id:'study',n:'Skill study',s:'30 min — anything that compounds',block:'midday'},
-  {id:'wisdombooks',n:'Daily dose of wisdom books',s:'A portion of Proverbs, Psalms, or wisdom literature',block:'evening'},
-  {id:'reading',n:'10 pages',s:'Any book that builds you',block:'evening'},
-  {id:'journal',n:'10 min journaling',s:"Write it, don't just think it",block:'evening'},
-  {id:'chess',n:'Chess practice',s:'A puzzle or a game — just keep learning',block:'evening'},
-  {id:'reflect',n:'10 min reflection',s:'Quiet. No phone. Just you.',block:'evening'},
-  {id:'nomovie',n:'No movie-into-sleep tonight',s:'Eat, then walk away from the screen',block:'night'},
-  {id:'noporn',n:'No porn · No M',s:'The one that matters most tonight',block:'night'}
-];
-const TBLOCKS={morning:{label:'MORNING',color:'#F5A623'},midday:{label:'MIDDAY',color:'#2ecc71'},evening:{label:'EVENING',color:'#5B7FE8'},night:{label:'NIGHT',color:'#8B5CF6'}};
-const BLOCKS=[{id:'morning',label:'MORNING',color:'#F5A623',tasks:['Wake up at same time','Prayer / quiet reflection','Cold shower or cold water on face','50 push-ups']},{id:'midday',label:'MIDDAY',color:'#2ecc71',tasks:['Work / learning session','Shopify course (30 min)']},{id:'evening',label:'EVENING',color:'#5B7FE8',tasks:['Reading (10 pages)','10 min journaling','10 min reflection','Chess puzzle']},{id:'night',label:'NIGHT',color:'#8B5CF6',tasks:['Wash face + moisturize','Eat, then walk away from screens — no movie into sleep','Phone out of the bedroom','Screens off 30 min before bed','Sleep before midnight']}];
-const SPIRITUAL=[{phase:1,passages:[{id:'gen1',ref:'Genesis 1-3',note:'Where you came from + why everything feels broken'},{id:'ps139',ref:'Psalm 139',note:'You are not random, you are designed'},{id:'jer1',ref:'Jeremiah 1:4-10',note:'Purpose before birth'},{id:'eph1',ref:'Ephesians 1',note:'Your identity in Christ — read slowly'},{id:'1pet2',ref:'1 Peter 2:9',note:'Who you are now'}]},{phase:2,passages:[{id:'2tim1',ref:'2 Timothy 1:7',note:'You quoted it — now understand it'},{id:'phil4',ref:'Philippians 4:4-9',note:'The practical system to kill anxiety'},{id:'isa41',ref:'Isaiah 41:10',note:"God's response to fear"},{id:'rom12',ref:'Romans 12:1-2',note:'Transformation happens in the mind'},{id:'ps23',ref:'Psalm 23',note:'Security, not hype'}]},{phase:3,passages:[{id:'mat6',ref:'Matthew 6:25-33',note:'Seek first... not results first'},{id:'luk10',ref:'Luke 10:38-42',note:'Martha vs Mary — doing vs being'},{id:'joh15',ref:'John 15',note:'Connection to the source'},{id:'hos6',ref:'Hosea 6:6',note:'God wants relationship, not empty actions'},{id:'mat7',ref:'Matthew 7:21-23',note:'The warning — read it carefully'}]},{phase:4,passages:[{id:'gal5',ref:'Galatians 5:16-26',note:'The war inside you'},{id:'rom7',ref:'Romans 7',note:"Paul himself struggled — you're not crazy"},{id:'rom8',ref:'Romans 8',note:'Victory over that struggle'},{id:'col3',ref:'Colossians 3',note:'Practical way to live it out'}]}];
-const MCATS={fear:{label:'Fear & Anxiety',color:'#5B7FE8',dot:'#5B7FE8'},identity:{label:'Identity',color:'#F5A623',dot:'#F5A623'},rewire:{label:'Body & Brain',color:'#2ecc71',dot:'#2ecc71'},bounce:{label:'Bounce Back',color:'#e74c3c',dot:'#e74c3c'},consistency:{label:'Consistency',color:'#8B5CF6',dot:'#8B5CF6'}};
-const MT=[{id:'m1',cat:'fear',title:"Your fear is not a personality flaw.",truth:"You didn't 'become weak.' Your nervous system was trained over years to associate being seen with danger. It learned: attention = threat, speaking = embarrassment. So it protects you by shutting you down. That shaking, that blank mind? Your system doing its job too well. It's not you failing. It's conditioning.",reflect:"What's one specific moment from the past that taught your body being seen is dangerous? Name it."},{id:'m2',cat:'fear',title:"You can't think your way out of a feeling your body learned.",truth:"The fear doesn't live in your logic. It lives in your nervous system. That's why 'I know I'm safe' doesn't stop the shaking. Your thinking brain can know you're fine. Your survival brain doesn't care — it fires before you can think. You don't fight it. You retrain it through repetition.",reflect:"Next time fear hits, instead of arguing with it — what if you just said: 'Yeah, I expected you.' How does that change things?"},{id:'m3',cat:'rewire',title:"Your brain has two systems. Only one listens to you.",truth:"Thinking brain: logic, intention — 'I'm safe.' Survival brain: automatic, faster than thought. When you're exposed, the survival system takes over. Heart races. Hands shake. Mind blanks. That system doesn't ask for permission. You don't beat it by willpower. You train it the same way it was trained against you — through repetition.",reflect:"What's one small daily action that would start feeding the survival brain new evidence that you're safe?"},{id:'m4',cat:'rewire',title:"Porn doesn't just affect your urges. It rewires your baseline.",truth:"Years of compulsive use trains the brain toward easy dopamine. Real-world effort becomes harder. Anxiety increases because the brain constantly expects a shortcut. Confidence erodes not from laziness — but from a nervous system accustomed to reward without discomfort. You can't fix confidence while feeding that loop daily.",reflect:"What's one thing in your real life that got harder to enjoy because the brain got used to something easier?"},{id:'m5',cat:'identity',title:"You are not the version of you that's been conditioned.",truth:"The version of you that hides, shakes, and goes quiet — that's a trained response, not your identity. The fact that you speak well in private, think clearly, and want change proves the real version is already there. It's just buried under conditioning and habits. You are not broken. You are untrained.",reflect:"Who were you before you learned to make yourself small? What do you remember about that version?"},{id:'m6',cat:'identity',title:"Being seen is not the same as being judged.",truth:"Your brain learned to treat visibility as a threat. Most people are too caught up in their own inner noise to scrutinize you the way you fear. The judgment you're hiding from mostly exists inside you, not outside. The audience isn't as large or as harsh as your nervous system believes.",reflect:"Think of the last time you judged someone harshly just for existing in a room. Did that actually happen?"},{id:'m7',cat:'bounce',title:"A slip is data, not a verdict.",truth:"Every relapse, every missed day — it's not proof that you're weak. It's information. What was happening before it? What time of day? What emotion? What trigger? The person who logs it honestly and asks those questions is further along than the person who pretends it didn't happen.",reflect:"What pattern do you notice about when you slip? Be specific — time, mood, what preceded it."},{id:'m8',cat:'bounce',title:"Paul said: I do what I don't want to do. He still wrote most of the New Testament.",truth:"Romans 7 is Paul describing his own internal war — doing the thing he hates, not doing the thing he loves. He didn't resolve it through willpower. He resolved it through identity shift. He named it. He got back up. He didn't let the struggle define his output.",reflect:"What would change if you stopped seeing your struggle as your identity and started seeing it as just the war — one you're still fighting?"},{id:'m9',cat:'bounce',title:"The man who falls and gets back up is stronger than the man who never fell.",truth:"Every reset builds resilience if you use it right. The fall is not the end of the story — the return is. What makes a man is not whether he stayed clean for 6 months straight. It's whether, after the slip at 3am, he woke up the next morning and did the first habit anyway. That's character.",reflect:"After your last slip, how fast did you get back up? What could you do to make that window shorter next time?"},{id:'m10',cat:'consistency',title:"Confidence comes after the reps. Not before.",truth:"You're waiting to feel ready before you act. That's the trap. Confidence is the result of doing the thing you were afraid of, enough times, and surviving it. The feeling follows the action — never the other way. The man waiting to feel ready will wait forever.",reflect:"Name one thing you've been postponing until you feel ready. What's the smallest possible version you could do today?"},{id:'m11',cat:'consistency',title:"Motivation is a guest. Discipline is the house.",truth:"You can't build anything on motivation because motivation leaves whenever it wants. It depends on mood, sleep, circumstances. Discipline is what runs the system when motivation is gone. The days you don't feel it and show up anyway are the ones that build the most.",reflect:"What's one habit you'd do today even if you felt terrible? That's where your real foundation is."},{id:'m12',cat:'rewire',title:"The wiring can be changed. Not by decision — by reps.",truth:"Exposure isn't about not feeling fear. It's about staying in the discomfort long enough for your brain to update: 'Nothing bad happened.' At first 100% fear. After reps: 70% to 40% to 10%. Eventually the trigger doesn't fire the same way. Not because you decided to be calm. Because your brain accumulated enough evidence.",reflect:"Think about one thing you're already not afraid of that you once were. How did that shift happen?"},{id:'m13',cat:'identity',title:"You can't hate yourself into becoming someone better.",truth:"Self-criticism feels productive because it's intense. But intensity is not the same as effectiveness. Self-compassion after failure leads to more effort and fewer future slips than self-punishment does. The internal voice that calls you weak is not your coach. It's the same system trying to keep you small.",reflect:"What would you tell a close friend who was going through exactly what you're going through right now?"},{id:'m14',cat:'consistency',title:"The reps you do when nobody is watching are the ones that change you.",truth:"Nobody will see you pray at 6am. Nobody will see you put the phone down and pick up a book. Nobody will see you do the 50 push-ups when you're exhausted. But your nervous system sees every rep. Your brain records every time you chose the harder thing. Character is built in private.",reflect:"What's one thing you do consistently in private that the best version of you would do? Build on that."},{id:'m15',cat:'fear',title:"Shame wants you to hide. Growth wants you to show up.",truth:"After a slip, shame says: stay quiet, disappear, you don't deserve to be here. That voice is a liar. Shame keeps the loop running by isolating you. Growth says: log it, name it, show up the next morning, do the first habit anyway. The antidote to shame isn't perfection. It's accountability followed by action.",reflect:"What does shame usually tell you to do after a hard day? What would accountability tell you to do instead?"},{id:'m16',cat:'rewire',title:"Your brain is not fixed. It is always updating.",truth:"Every time you avoid, the avoidance pathway gets stronger. Every time you stay in the discomfort, the 'nothing bad happened' pathway gets built. You are not locked into who you are today. You are building tomorrow's default responses right now with every decision you make.",reflect:"What is one thing you've already changed about yourself in the last few years — proof that your brain updates?"},{id:'m17',cat:'bounce',title:"You don't need a perfect past. You need the next right move.",truth:"The idea that you have to start clean to matter is a trap. The slate doesn't need to be blank for today to count. You relapsed yesterday and did 5 habits today? That is the story of a man becoming. Progress is not a straight line. It's a direction. Stay pointed the right way.",reflect:"If this week didn't count toward anything, what would you do differently? Now ask yourself why it actually does count."},{id:'m18',cat:'identity',title:"The trembling hand is not the whole story.",truth:"They called you 'vibrator.' Children mock what they don't understand. But biology is not morality. A nervous system more sensitive than average picks up more — more emotion, more awareness, more creativity. The same wiring that shakes in crowds is the wiring that makes you feel things deeply. That is not a defect. That is design.",reflect:"What has your sensitivity allowed you to notice, feel, or understand that others might have missed?"},{id:'m19',cat:'consistency',title:"Small and daily beats big and occasional every time.",truth:"Your brain changes through frequency, not intensity. One massive effort every two weeks builds less than one small rep every day. The body learns through repetition — not episodes. These habits aren't goals. They're reps on a machine that rewires you.",reflect:"What is one action so small that even on your worst day you could still do it? That's your non-negotiable."},{id:'m20',cat:'fear',title:"You are not escaping fear. You are training it.",truth:"The goal was never to become a person who feels no fear. The goal is to become a person who acts in spite of it, repeatedly, until the nervous system updates its threat assessment. Every time you show up shaking and do it anyway — you are not just surviving. You are training. The next rep will be 1% easier.",reflect:"What would it look like to treat your fear as a training partner, not an enemy?"}];
-const FQ=["A tree that survives a storm grows roots you cannot see. Your shaking hands are not weak. They have already survived a lot.","God put moringa and turmeric in your yard before you needed them. He gave you strength before you needed that too.","The boys who mocked you didn't understand you. You feel things deeply. That is not a flaw. That is how you were made.","Your hand shakes because you feel more than most people do. Don't ask God to remove that. Ask Him what it's for.","Fifty push-ups a day is not just exercise. It's you telling your body: I am still becoming a stronger man.","Soil doesn't rush the seed. It just holds it and waits. You are in that season now. It's not failure. It's growth happening quietly.","Six months from now, a different man will look back at you. Choose today who that man will be.","You called your debt a cage. Even in a cage, a man can still build the key out. Keep building.","You once dreamed with a broken pink laptop. Now you build with a real one. Keep going — the next win is already on its way.","Chess doesn't punish you for being new. It only punishes you for standing still. Make your next move."];
-const RECORDING_QUOTES=[
-{q:'Choose a partner.',t:'Relationships'},
-{q:'At first, at first, you choose a partner based on appearance and enjoy it until you realize that your children will be raised not based on appearance, but based on values.',t:'Relationships'},
-{q:'No amount of success can compensate for failure at home.',t:'Work and achievement'},
-{q:'If people took back the pain they caused you, you\'d lose the strength you gained.',t:'Relationships'},
-{q:'The average of five is real.',t:'Life wisdom'},
-{q:'If you really want to know someone, look at the five people they talk to the most and spend the most time with.',t:'Relationships'},
-{q:'Your friends\' problems become your problems.',t:'Relationships'},
-{q:'The smaller your social circle, the fewer problems you have.',t:'Life wisdom'},
-{q:'Once you realize your value, you will be greatly surprised at what you used to settle for.',t:'Life wisdom'},
-{q:'When you laugh, people laugh with you, and when you cry, you cry alone.',t:'Relationships'},
-{q:'Just because you miss someone doesn\'t mean you need them back in your life.',t:'Time and priorities'},
-{q:'Missing is a part of getting over.',t:'Life wisdom'},
-{q:'The magic you are looking for is in the work you\'re avoiding.',t:'Work and achievement'},
-{q:'You can always earn money.',t:'Work and achievement'},
-{q:'It\'s not a big deal.',t:'Life wisdom'},
-{q:'Your world is not going to end because you don\'t have a fixed income.',t:'Life wisdom'},
-{q:'Something else will work out.',t:'Work and achievement'},
-{q:'Every person has three faces.',t:'Life wisdom'},
-{q:'Firstly, the one we show to the world and strangers.',t:'Life wisdom'},
-{q:'Secondly, the one we show to family, spouses, and close friends.',t:'Relationships'},
-{q:'And thirdly, the one we show only to ourselves.',t:'Life wisdom'},
-{q:'Not everything in this world should be your problem.',t:'Life wisdom'},
-{q:'Some things are simply none of your business.',t:'Life wisdom'},
-{q:'Focus on the issues that affect you directly.',t:'Time and priorities'},
-{q:'You will be much happier that way.',t:'Life wisdom'},
-{q:'Rejection is important for self-development.',t:'Mindset and self-knowledge'},
-{q:'No one has the answer.',t:'Life wisdom'},
-{q:'You\'re going to spend a lot of time figuring things out.',t:'Time and priorities'},
-{q:'Most people stay in the same place for a reason.',t:'Relationships'},
-{q:'The things they hold dear are the anchors that hold them in place.',t:'Life wisdom'},
-{q:'Stop trying to make everyone love you.',t:'Relationships'},
-{q:'You need enemies to succeed.',t:'Life wisdom'},
-{q:'Sometimes when you\'re in a dark place, you think you\'ve been buried, but actually you\'ve been planted.',t:'Time and priorities'},
-{q:'The person who cares less has the most power in a relationship.',t:'Relationships'},
-{q:'Never sacrifice your progress for a friend.',t:'Relationships'},
-{q:'They might not do the same if the tables were turned.',t:'Life wisdom'},
-{q:'The world doesn\'t care about your potential.',t:'Life wisdom'},
-{q:'It cares about what you\'ve done.',t:'Life wisdom'},
-{q:'You spend all your health initially for wealth, and then you spend all your wealth for one day of good health.',t:'Work and achievement'},
-{q:'Never compare your life with others.',t:'Time and priorities'},
-{q:'They may seem better than you, but they have some problems which are never ever heard by you.',t:'Life wisdom'},
-{q:'Don\'t tell anyone what you think or what you know.',t:'Life wisdom'},
-{q:'Keep your secrets to yourself, because a friend of today could be an enemy by tomorrow.',t:'Relationships'},
-{q:'Embrace judgment.',t:'Mindset and self-knowledge'},
-{q:'No matter your outcome, you\'ll always be judged.',t:'Mindset and self-knowledge'},
-{q:'So don\'t live to impress others.',t:'Life wisdom'},
-{q:'Live to impress yourself.',t:'Mindset and self-knowledge'},
-{q:'Worry is the ultimate bully.',t:'Mindset and self-knowledge'},
-{q:'It takes everything and gives nothing.',t:'Life wisdom'},
-{q:'Wasting time and regretting, cribbing and crying won\'t fetch you results.',t:'Work and achievement'},
-{q:'You are right about all the things you think you need to do.',t:'Life wisdom'},
-{q:'Don\'t wait.',t:'Life wisdom'},
-{q:'Get started.',t:'Work and achievement'},
-{q:'If something bothers you, change it.',t:'Life wisdom'},
-{q:'If it is beyond your control, learn to live with it.',t:'Life wisdom'},
-{q:'Accept it.',t:'Life wisdom'},
-{q:'Change yourself.',t:'Mindset and self-knowledge'},
-{q:'That is the only thing you can influence.',t:'Life wisdom'},
-{q:'When you get up in the morning, remember what you promised yourself at night.',t:'Mindset and self-knowledge'},
-{q:'You spend your first twenty years worrying about what people think about you.',t:'Relationships'},
-{q:'You spend your next twenty years swearing that you don\'t care what people think about you.',t:'Relationships'},
-{q:'You spend the next twenty years realizing that they aren\'t thinking about you.',t:'Life wisdom'},
-{q:'To have what you never had, you have to do what you never did.',t:'Life wisdom'},
-{q:'People will say almost anything when they\'re happy.',t:'Relationships'},
-{q:'Be wise and careful of this one.',t:'Life wisdom'},
-{q:'The world will not treat you better just because you\'re a good person.',t:'Life wisdom'},
-{q:'Chasing the opposite sex and having temporary relationships, which means nothing but sex, is pointless.',t:'Relationships'},
-{q:'What people say when they are angry aren\'t things they mean.',t:'Relationships'},
-{q:'They regret it often.',t:'Resilience and healing'},
-{q:'Forgive angry people.',t:'Relationships'},
-{q:'It\'s okay.',t:'Life wisdom'},
-{q:'They are only human.',t:'Life wisdom'},
-{q:'The more people let you down, the easier you\'ll get back up and realize that life doesn\'t stop for anyone.',t:'Relationships'},
-{q:'You can\'t litter negativity everywhere and wonder why you have a trashy life.',t:'Time and priorities'},
-{q:'Not everyone will make it to your future.',t:'Time and priorities'},
-{q:'Some people are passing through to teach you life lessons.',t:'Relationships'},
-{q:'If you waste money, you can earn it again.',t:'Work and achievement'},
-{q:'If you miss the moment, it can never be returned.',t:'Time and priorities'},
-{q:'Life isn\'t fair, and sometimes good deeds aren\'t rewarded and bad deeds aren\'t punished.',t:'Time and priorities'},
-{q:'Things work out when you least expect them.',t:'Work and achievement'},
-{q:'Life has a funny way of surprising us when we\'re not looking for it.',t:'Time and priorities'},
-{q:'The ego is not a bad thing, and sometimes we need it in order to achieve our aims and feel vitality.',t:'Mindset and self-knowledge'},
-{q:'However, the ego is just a tool.',t:'Mindset and self-knowledge'},
-{q:'We shouldn\'t let it control us.',t:'Life wisdom'},
-{q:'There will always be someone who is better than you in something.',t:'Life wisdom'},
-{q:'You have to accept that fact and learn from them.',t:'Life wisdom'},
-{q:'That\'s something that will help you grow.',t:'Life wisdom'},
-{q:'Betrayal never comes from your enemies.',t:'Relationships'},
-{q:'The hardest part is at the beginning of the journey.',t:'Resilience and healing'},
-{q:'The rocket loses ninety percent of its fuel during takeoff.',t:'Life wisdom'},
-{q:'A moment of patience in a moment of anger saves from a thousand minutes of regret.',t:'Resilience and healing'},
-{q:'Success is a loner\'s journey.',t:'Work and achievement'},
-{q:'You must learn to accept loss and make compromises.',t:'Resilience and healing'},
-{q:'Putting off until tomorrow is your weakness.',t:'Time and priorities'},
-{q:'You can\'t always have a good day, but you can always face a bad day with a good attitude.',t:'Mindset and self-knowledge'},
-{q:'Don\'t compare yourself to others because no one can play your role better than you.',t:'Mindset and self-knowledge'},
-{q:'No work is beneath you.',t:'Work and achievement'},
-{q:'The only thing that should be beneath you is your big ego.',t:'Mindset and self-knowledge'},
-{q:'Work hard in silence and show your skills at the job you get rather than criticizing the job.',t:'Work and achievement'},
-{q:'No matter how hard you work, you can\'t have everything you want.',t:'Work and achievement'},
-{q:'Eventually, most of us end up settling in some part of our life.',t:'Time and priorities'},
-{q:'Owning your truth can be hard, but not nearly as hard as spending your life running away from it.',t:'Resilience and healing'},
-{q:'Many of the people you told your secret to have already told it to others.',t:'Relationships'},
-{q:'There is nothing more important to true growth than realizing that you are not the voice of the mind.',t:'Mindset and self-knowledge'},
-{q:'You are the one who hears it',t:'Life wisdom'},
-{q:'People only want to hear the good, not the bad.',t:'Relationships'},
-{q:'So if you have issues, it\'ll be hard to find people to com... you build to keep things out are also keeping things in.',t:'Relationships'},
-{q:'There are times when you see someone for the last time and don\'t even realize it.',t:'Time and priorities'},
-{q:'You\'ll never know the true value of the moment until it becomes a memory.',t:'Time and priorities'},
-{q:'Never expect too high.',t:'Life wisdom'},
-{q:'The more you expect when it doesn\'t meet your expectation, the more it\'s gonna hurt.',t:'Resilience and healing'},
-{q:'You might regret your speech, but you\'ll never regret your silence.',t:'Resilience and healing'},
-{q:'Learn to let go, even if you are right.',t:'Life wisdom'},
-{q:'Life is a boxing game.',t:'Time and priorities'},
-{q:'Defeat is not declared when you fall down.',t:'Resilience and healing'},
-{q:'It is declared when you refuse to get up.',t:'Resilience and healing'},
-{q:'It is indeed very hard to move on, but once you do, you\'ll realize it was your best decision.',t:'Resilience and healing'},
-{q:'Never make a promise you can\'t keep.',t:'Life wisdom'},
-{q:'Stop letting other people take advantage of you.',t:'Relationships'},
-{q:'Learn to say no and understand your rights.',t:'Life wisdom'},
-{q:'Saying no is important.',t:'Time and priorities'},
-{q:'People don\'t get offended as much as you think.',t:'Relationships'},
-{q:'Never awaken a woman\'s love with no intention of loving her.',t:'Relationships'},
-{q:'When talking to people, look them in the eye and on the face.',t:'Relationships'},
-{q:'This will make you more confident in front of others.',t:'Life wisdom'},
-{q:'Find something you love, something you can lean onto, something that would keep you going.',t:'Relationships'},
-{q:'You need something to fall back on when you get depressed.',t:'Resilience and healing'},
-{q:'Nothing is complicated, not as much as you assume.',t:'Life wisdom'},
-{q:'It\'s just your mind playing tricks with you.',t:'Mindset and self-knowledge'},
-{q:'If you get down to it, it\'s all really simple and clear.',t:'Life wisdom'},
-{q:'Time is your most valuable resource.',t:'Time and priorities'},
-{q:'There are no refunds or second chances for the time you waste.',t:'Time and priorities'},
-{q:'In order to love who you are, you cannot hate the experiences that shaped you.',t:'Relationships'},
-{q:'Be impatient with actions, but patient with results.',t:'Work and achievement'},
-{q:'If you\'re not happy with yourself, you\'ll never be happy in a relationship.',t:'Relationships'},
-{q:'Being lonely and being alone are different things.',t:'Relationships'},
-{q:'Overthinking ruins you.',t:'Mindset and self-knowledge'},
-{q:'It ruins the situation, twists things around, makes you worry about futile questions, and makes everything much worse than it actually is.',t:'Mindset and self-knowledge'},
-{q:'Most people are a complete waste of time.',t:'Relationships'},
-{q:'A lesson never, ever goes away until it has taught us what we need to know.',t:'Life wisdom'},
-{q:'Don\'t let people know too much about you.',t:'Relationships'},
-{q:'Just trust your instincts.',t:'Relationships'},
-{q:'Gut feelings can sometimes save you from big troubles.',t:'Time and priorities'},
-{q:'You don\'t get extra marks for putting up with people you dislike.',t:'Relationships'},
-{q:'Life is unfair.',t:'Time and priorities'},
-{q:'Don\'t moan.',t:'Life wisdom'},
-{q:'Don\'t complain.',t:'Life wisdom'},
-{q:'Learn to be thick-skinned.',t:'Life wisdom'},
-{q:'Make the most of what you can.',t:'Life wisdom'},
-{q:'You don\'t have to be great to start, but to become great, you just have to start.',t:'Work and achievement'},
-{q:'The moment poverty wins- Walks in through the door.',t:'Time and priorities'},
-{q:'Love and peace toss themselves out of the window.',t:'Relationships'},
-{q:'Don\'t be emotionally attached to anyone.',t:'Life wisdom'},
-{q:'People change.',t:'Relationships'},
-{q:'Even your best friends may probably turn into strangers one day.',t:'Relationships'},
-{q:'No one cares except you.',t:'Life wisdom'},
-{q:'Do what lifts you up in your eyes.',t:'Life wisdom'},
-{q:'What people say does not matter.',t:'Relationships'},
-{q:'Think before you act.',t:'Life wisdom'},
-{q:'You can take a second to do something you haven\'t properly considered.',t:'Life wisdom'},
-{q:'That isn\'t a true reflection of your character, and it can undo a lifetime of kindness and generosity.',t:'Time and priorities'},
-{q:'Life gives you lemons, pepper, salt, and sometimes cold water, but they don\'t come together or in a certain order.',t:'Time and priorities'},
-{q:'So, keep struggling until the lemonade is ready.',t:'Life wisdom'},
-{q:'If you can\'t do it now, you won\'t do it ever.',t:'Life wisdom'},
-{q:'Regretting won\'t change your past, and it will end up your future if you continue to do that.',t:'Resilience and healing'},
-{q:'Don\'t make hopes.',t:'Life wisdom'},
-{q:'Hopes will create expectation, and expectation makes you weaker.',t:'Life wisdom'},
-{q:'Some people just won\'t admit they\'re wrong.',t:'Relationships'},
-{q:'Don\'t waste time trying to get them to accept it.',t:'Time and priorities'},
-{q:'Passion is super awesome, but it doesn\'t cure all your problems.',t:'Life wisdom'},
-{q:'Passion can go a long way in your life, but it doesn\'t mean it\'s all unicorns and rainbows.',t:'Time and priorities'},
-{q:'You are not unique.',t:'Life wisdom'},
-{q:'There will always be someone else equally attractive, fun, and qualified to replace you.',t:'Life wisdom'},
-{q:'Sometimes you just have to let stupid people be stupid.',t:'Relationships'},
-{q:'Don\'t read a quote and say, "This is wise," but read a quote and say, "How can',t:'Life wisdom'},
-{q:'I relate this to my life?" People will disappoint you, so never put all your trust in anyone.',t:'Relationships'},
-{q:'Hard work doesn\'t always guarantee success, but laziness almost certainly guarantees failure.',t:'Work and achievement'},
-{q:'You\'ll never be truly happy if you constantly seek validation from others.',t:'Life wisdom'},
-{q:'Anything that you start to take a relaxed attitude towards stops controlling you.',t:'Mindset and self-knowledge'},
-{q:'The pursuit of perfection is futile.',t:'Life wisdom'},
-{q:'Aim for progress instead.',t:'Work and achievement'},
-{q:'Your self-worth is non-negotiable.',t:'Mindset and self-knowledge'},
-{q:'Never settle for anything or anyone that diminishes it.',t:'Life wisdom'},
-{q:'Be careful what you tolerate.',t:'Life wisdom'},
-{q:'You are teaching people how to treat you.',t:'Relationships'},
-{q:'You will never be one hundred percent sure about a decision, but always make a decision because it\'s better to go back and fix it than to never make it at all.',t:'Life wisdom'},
-{q:'Learn to say no without feeling guilty.',t:'Life wisdom'},
-{q:'It protects your time and priorities.',t:'Time and priorities'},
-{q:'Chasing happiness will lead you to misery until you realize that happiness is the way.',t:'Mindset and self-knowledge'},
-{q:'Maybe you are not healing because you\'re trying to be who you were before.',t:'Resilience and healing'},
-{q:'That person doesn\'t exist anymore because there\'s a new you trying to be born.',t:'Life wisdom'},
-{q:'Breathe life into that person.',t:'Time and priorities'},
-{q:'There will always be someone who can\'t see your worth.',t:'Life wisdom'},
-{q:'Don\'t let it be you.',t:'Life wisdom'},
-{q:'You learn nothing from life if you think you\'re right all the time.',t:'Time and priorities'},
-{q:'No one owes you anything.',t:'Life wisdom'},
-{q:'You have to work for what you want in life.',t:'Work and achievement'},
-{q:'There are things we don\'t want to happen, but have to accept; things we don\'t want to know, but have to learn; and people we can\'t live without, but have to let go.',t:'Relationships'},
-{q:'What you want requires consistency and discipline.',t:'Life wisdom'},
-{q:'Your entire life can change in an instant.',t:'Time and priorities'},
-{q:'So instead of passively taking what you have for granted, be grateful for it and do whatever good you can with it.',t:'Life wisdom'},
-{q:'The worst kinds of enemies are those who pretend to be your friends.',t:'Relationships'},
-{q:'The actions of men are the best interpreters of their thoughts.',t:'Mindset and self-knowledge'},
-{q:'Never decide what you can or cannot do based on your lowest points in life.',t:'Time and priorities'},
-{q:'Only put off until tomorrow what you are willing to die having left undone.',t:'Time and priorities'},
-{q:'The harder your life becomes, the faster you will reach your goals.',t:'Work and achievement'},
-{q:'Excuses won\'t fix your problems.',t:'Life wisdom'},
-{q:'Take responsibility for your actions.',t:'Work and achievement'},
-{q:'Accept that you will make mistakes and learn from them instead of dwelling on them.',t:'Life wisdom'},
-{q:'Befriend those who expand your thinking, not just your circle.',t:'Relationships'},
-{q:'Avoid making decisions when you\'re angry, and avoid making promises when you\'re happy.',t:'Life wisdom'},
-{q:'You will never understand the damage you did to someone until the same thing is done to you.',t:'Life wisdom'},
-{q:'Be careful who you let in your life.',t:'Time and priorities'},
-{q:'People will come and drain the shift out of you, then leave and blame everything on you.',t:'Relationships'},
-{q:'Maturity is when you have the power to destroy someone who did you wrong, but you just breathe, walk away, and let life take care of them.',t:'Time and priorities'},
-{q:'You are the only person you can control.',t:'Life wisdom'},
-{q:'Be humble enough to know you can lose everything, but be confident enough to know you can get it all back.',t:'Life wisdom'},
-{q:'Remember that every time you try, you\'re making progress.',t:'Work and achievement'},
-{q:'Spend so much time on self-improvement, you have no time to criticize others.',t:'Mindset and self-knowledge'},
-{q:'Smart people stop overthinking once they understand that the best decisions require more gut feeling than pure intellect.',t:'Relationships'},
-{q:'It all begins and ends in your mind.',t:'Mindset and self-knowledge'},
-{q:'What you give power to has power over you.',t:'Life wisdom'},
-{q:'Work on mastering your mind.',t:'Mindset and self-knowledge'},
-{q:'Excuses are always there and easy to make.',t:'Life wisdom'},
-{q:'Finding a way is what takes courage.',t:'Life wisdom'},
-{q:'Be smart enough to realize that life doesn\'t wait for you to be okay.',t:'Time and priorities'},
-{q:'Don\'t allow someone to treat you poorly just because you love them.',t:'Relationships'},
-{q:'Every time you lie, you are creating problems that you will have to deal with in the future.',t:'Time and priorities'},
-{q:'Do the right thing now.',t:'Life wisdom'},
-{q:'One who believes in himself has no need to convince others.',t:'Mindset and self-knowledge'},
-{q:'Learn to miss someone without wanting them back.',t:'Life wisdom'},
-{q:'If life wasn\'t hard, you would never grow.',t:'Resilience and healing'},
-{q:'Sometimes you just have to accept that some people can only be in your heart, not in your life.',t:'Relationships'},
-{q:'The only way to feel better about yourself is to do things worth feeling good about.',t:'Mindset and self-knowledge'},
-{q:'Sacrificing long-term joy for short-term pleasure is the easiest recipe for regret.',t:'Resilience and healing'},
-{q:'Don\'t be scared to set boundaries in your relationships.',t:'Relationships'},
-{q:'If they walk away, it means you\'re better off without them.',t:'Life wisdom'},
-{q:'Life becomes easier when you learn to accept the apology you never got.',t:'Time and priorities'},
-{q:'The first step towards getting somewhere is to decide you\'re not going to stay where you are.',t:'Life wisdom'},
-{q:'Slow success builds character.',t:'Work and achievement'},
-{q:'Fast success builds ego.',t:'Mindset and self-knowledge'},
-{q:'If you don\'t separate yourself from your distractions, your distractions will separate you from your goals.',t:'Mindset and self-knowledge'},
-{q:'By doing what everyone else does, you guarantee average results.',t:'Work and achievement'},
-{q:'Don\'t lose yourself by tolerating too much from the people you want to keep.',t:'Relationships'},
-{q:'Focus your attention on creating the life you want instead of distracting yourself from your current life.',t:'Mindset and self-knowledge'},
-{q:'When your motives are sincere, it\'s not you who loses anyone, rather it\'s others who lose you.',t:'Life wisdom'},
-{q:'When you know yourself, you stop fearing missing out on things that are not meant for you.',t:'Mindset and self-knowledge'},
-{q:'The easiest way to destroy your self-confidence is to constantly break the promises you make to yourself.',t:'Mindset and self-knowledge'},
-{q:'Stop cheating on your future with your past.',t:'Time and priorities'},
-{q:'You grow as much as the amount of truth you\'re willing to accept about yourself without running',t:'Mindset and self-knowledge'},
-{q:'All failures are temporary when you keep trying.',t:'Resilience and healing'},
-{q:'When you blame someone else for your problems, you\'re giving them power over you.',t:'Life wisdom'},
-{q:'You\'re allowing them to define and dictate your happiness and well-being.',t:'Mindset and self-knowledge'},
-{q:'Trusting blindly often leads to betrayal.',t:'Relationships'},
-{q:'The only person who needs to understand is you.',t:'Life wisdom'},
-{q:'Life gets better once you stop assuming you will always have more time later.',t:'Time and priorities'},
-{q:'Be proactive.',t:'Life wisdom'},
-{q:'Each day should be a step forward.',t:'Life wisdom'},
-{q:'The first to apologize is the bravest.',t:'Life wisdom'},
-{q:'The first to forgive is the strongest.',t:'Resilience and healing'},
-{q:'The first to forget is the happiest.',t:'Life wisdom'},
-{q:'No single thing will solve all your problems.',t:'Life wisdom'},
-{q:'No goal, no achievement, no relationship.',t:'Relationships'},
-{q:'No one will ever fix you.',t:'Life wisdom'},
-{q:'Show respect even to people who don\'t deserve it, not as a reflection of their character, but as a reflection of yours.',t:'Relationships'},
-{q:'Whatever you do, winning isn\'t everything, but you always win if you\'re satisfied that you put in the best performance you could.',t:'Life wisdom'},
-{q:'You set your own standards.',t:'Life wisdom'},
-{q:'Find your why.',t:'Life wisdom'},
-{q:'Your why is the foundation of your goals and provides meaning to your actions.',t:'Work and achievement'},
-{q:'It\'s the deep personal reason that drives your ambitions.',t:'Life wisdom'},
-{q:'Taking responsibility for all of your problems alleviates more suffering than it creates.',t:'Life wisdom'},
-{q:'Be who you are and say what you feel, because those who mind don\'t matter, and those who matter don\'t mind.',t:'Mindset and self-knowledge'},
-{q:'When you talk, you only repeat what you already know.',t:'Life wisdom'},
-{q:'If you listen, you may learn something.',t:'Life wisdom'},
-{q:'Never date a person you wouldn\'t also be friends with.',t:'Relationships'},
-{q:'The more hard lessons you can learn vicariously rather than through your own hard experience, the better.',t:'Resilience and healing'},
-{q:'Healing also means taking an honest look at the role you play in your own suffering.',t:'Resilience and healing'},
-{q:'Challenge yourself.',t:'Mindset and self-knowledge'},
-{q:'It\'s the only path to growth.',t:'Life wisdom'},
-{q:'Ignoring red flags because you want to see the good in people will cost you later.',t:'Relationships'},
-{q:'Peace does not mean being in a place where there is no noise, trouble, or hard work.',t:'Work and achievement'},
-{q:'It means to be in the midst of those things and still be calm in your heart.',t:'Life wisdom'},
-{q:'Avoid people who use their pain as an excuse to hurt you.',t:'Relationships'},
-{q:'Don\'t let people know too much about you.',t:'Relationships'},
-{q:'Most people don\'t care, and some secretly want you to fail.',t:'Relationships'},
-{q:'When you react, you lose power.',t:'Life wisdom'},
-{q:'Perfectionism is a disease.',t:'Life wisdom'},
-{q:'Procrastination is a disease.',t:'Life wisdom'},
-{q:'Action is the cure.',t:'Work and achievement'},
-{q:'Go where you are appreciated, not just tolerated.',t:'Life wisdom'},
-{q:'Fix your body before you fix anything else.',t:'Life wisdom'},
-{q:'Having a weak body is a reflection of your broken mind.',t:'Mindset and self-knowledge'},
-{q:'It is a reflection of your lack of willpower, discipline, and your piss-poor life choices.',t:'Time and priorities'},
-{q:'Some disconnections will bless your life.',t:'Time and priorities'},
-{q:'True success doesn\'t depend on seeking validation from others.',t:'Work and achievement'},
-{q:'It stems from seizing opportunities, proving what you\'re capable of, and accomplishing your goals despite challenges.',t:'Work and achievement'},
-{q:'When you find someone smarter than you, work with them.',t:'Work and achievement'},
-{q:'Don\'t get intimidated by them.',t:'Life wisdom'},
-{q:'Never expect to get what you give.',t:'Life wisdom'},
-{q:'Not everyone has a heart like you.',t:'Life wisdom'},
-{q:'Your mental state determines your experience of life.',t:'Time and priorities'},
-{q:'Prioritize your mental health like you would your physical health.',t:'Resilience and healing'},
-{q:'Exercise your mind with new challenges and positive self-talk.',t:'Mindset and self-knowledge'},
-{q:'Life is difficult because we don\'t appreciate the things that come easily.',t:'Time and priorities'},
-{q:'Don\'t let loneliness drive you to make temporary decisions with long-term consequences.',t:'Life wisdom'},
-{q:'Once you are in the right direction in life, you stop getting offended and angry all the time because you have so much better to do with your time.',t:'Time and priorities'},
-{q:'Your growth depends on your willingness to keep learning, even when it\'s boring.',t:'Life wisdom'},
-{q:'Keep your personal life private, and not telling everyone everything, even when you have a lot to say, is top-tier self-care.',t:'Mindset and self-knowledge'},
-{q:'Find a relationship where you, naturally being you, make the other person happy.',t:'Relationships'},
-{q:'One of the most dangerous things you can do is compare your life to somebody else\'s.',t:'Time and priorities'},
-{q:'It\'s not a race.',t:'Life wisdom'},
-{q:'It\'s your journey.',t:'Life wisdom'},
-{q:'Don\'t give up after the first failure.',t:'Resilience and healing'},
-{q:'Failure is not the end.',t:'Resilience and healing'},
-{q:'It\'s just a detour on the road to success.',t:'Work and achievement'},
-{q:'Just because you can\'t see the point behind a challenging time doesn\'t mean there isn\'t one.',t:'Time and priorities'},
-{q:'When you believe, your mind finds a way to do.',t:'Mindset and self-knowledge'},
-{q:'Embrace the long game.',t:'Life wisdom'},
-{q:'Patience is the ultimate competitive advantage in the game of life.',t:'Time and priorities'},
-{q:'Your future needs you.',t:'Time and priorities'},
-{q:'Your past doesn\'t.',t:'Life wisdom'},
-{q:'Being true to yourself may lead to loneliness, but it\'s worth it.',t:'Mindset and self-knowledge'},
-{q:'You will be pulled down out of jealousy.',t:'Life wisdom'},
-{q:'Don\'t get surprised.',t:'Life wisdom'},
-{q:'It\'s normal.',t:'Life wisdom'},
-{q:'It\'s scary when things change, but it\'s even scarier when they don\'t.',t:'Life wisdom'},
-{q:'The truth is, everyone is going to hurt you.',t:'Resilience and healing'},
-{q:'You just have to find the ones worth suffering for.',t:'Life wisdom'},
-{q:'On a day when you don\'t come across any problems, you can be sure that you are traveling the wrong path.',t:'Life wisdom'},
-{q:'The magic you are looking for is in the work you are avoiding.',t:'Work and achievement'},
-{q:'You must discipline yourself carefully.',t:'Mindset and self-knowledge'},
-{q:'You must keep the promises you make to yourself and reward yourself so that you can trust and motivate yourself.',t:'Relationships'},
-{q:'Our lives are defined by opportunities, even the ones we miss.',t:'Life wisdom'},
-{q:'When you build in silence, no one knows where to attack.',t:'Life wisdom'},
-{q:'Pain only leaves you when it teaches you something.',t:'Resilience and healing'},
-{q:'Some lessons have to be learned twice.',t:'Life wisdom'},
-{q:'Being cool, calm, and collected in a stressful situation is extremely important.',t:'Time and priorities'},
-{q:'This doesn\'t mean you need to suppress your emotions.',t:'Life wisdom'},
-{q:'Just don\'t let them get the better of you.',t:'Life wisdom'},
-{q:'The more you spend clinging to the past, the less likely your future will be any brighter.',t:'Time and priorities'},
-{q:'The only failure is not trying.',t:'Resilience and healing'},
-{q:'The only rejection is not asking.',t:'Life wisdom'},
-{q:'The only mistake is not risking anything.',t:'Life wisdom'},
-{q:'If you can\'t say no, then your yes means nothing.',t:'Life wisdom'},
-{q:'People want you to succeed, but often no more than they want to succeed for themselves.',t:'Relationships'},
-{q:'Stop overestimating others and underestimating yourself.',t:'Mindset and self-knowledge'},
-{q:'You give power to someone you blame for your problems.',t:'Life wisdom'},
-{q:'Life has a way of working out even when it seems impossible.',t:'Work and achievement'},
-{q:'You should never sacrifice what you could be for what you are.',t:'Life wisdom'},
-{q:'You don\'t have to prove anything to anyone, including yourself.',t:'Mindset and self-knowledge'},
-{q:'Luck comes to those who work hard.',t:'Work and achievement'},
-{q:'Good things do not come to those who wait.',t:'Life wisdom'},
-{q:'Don\'t make one person the center of all your happiness.',t:'Mindset and self-knowledge'},
-{q:'Don\'t make them the reason why you are happy, because once that person walks away from your life, you\'re left with nothing.',t:'Time and priorities'},
-{q:'When you feel like giving up, remember why you held on for so long in the first place.',t:'Life wisdom'},
-{q:'Never put relationships before your goals.',t:'Relationships'},
-{q:'You may lose them both.',t:'Life wisdom'},
-{q:'You can fall in love more than once.',t:'Relationships'},
-{q:'You don\'t need to worry much when someone you love leaves you.',t:'Relationships'},
-{q:'Most of the time, it\'s for the good.',t:'Time and priorities'},
-{q:'You will have to make very practical decisions about what you want from life and what you\'re willing to give up, and if you don\'t make them, then life will make them for you.',t:'Time and priorities'},
-{q:'Changes happen when we go against everything we\'re used to doing.',t:'Life wisdom'},
-{q:'Failure shows us the way by showing us what isn\'t the way.',t:'Resilience and healing'},
-{q:'It\'s normal to feel bad after making the right decision.',t:'Life wisdom'},
-{q:'No matter how nice and friendly you are, some people will dislike you no matter what',t:'Relationships'},
-{q:'Don\'t waste your time on them.',t:'Time and priorities'},
-{q:'Later often means never.',t:'Life wisdom'},
-{q:'Bad times are actually a boon because they wake you up to the good things you never paid attention',t:'Time and priorities'},
-{q:'Never try to gain somebody\'s sympathy.',t:'Life wisdom'},
-{q:'The people who care about you will be there for you when you need them.',t:'Relationships'},
-{q:'You don\'t need to show them that you are their best friend.',t:'Relationships'},
-{q:'You can\'t make someone love you by giving them more of what they already don\'t appreciate.',t:'Relationships'},
-{q:'Most of the time, you have to swallow the pain and learn to grow up by yourself.',t:'Mindset and self-knowledge'},
-{q:'Money doesn\'t guarantee happiness, but poverty can bring significant challenges.',t:'Mindset and self-knowledge'},
-{q:'Hiding from your problems won\'t make them disappear.',t:'Life wisdom'},
-{q:'Facing them is the only way to grow.',t:'Life wisdom'},
-{q:'Regrets can linger for a lifetime if you don\'t learn to forgive yourself and others.',t:'Mindset and self-knowledge'},
-{q:'Time spent comparing yourself to others is time spent on wasteful thoughts.',t:'Mindset and self-knowledge'},
-{q:'People will often take advantage of your kindness if you let them.',t:'Relationships'},
-{q:'Problems are rarely as bad as we think, or rather, they are precisely as bad as we think.',t:'Life wisdom'},
-{q:'Your obsession with finding happiness is what prevents its attainment.',t:'Mindset and self-knowledge'},
-{q:'Treat yourself like someone you are responsible for helping.',t:'Mindset and self-knowledge'},
-{q:'If you are in your twenties, many relationships will fail and not work but function as learning exercises.',t:'Relationships'},
-{q:'Because of this, don\'t stress so much.',t:'Life wisdom'},
-{q:'It\'s all just practice until you are married.',t:'Relationships'},
-{q:'Your friends and family do not always know what is best for you.',t:'Relationships'},
-{q:'The greatest sin is to think of yourself as weak.',t:'Mindset and self-knowledge'},
-{q:'Don\'t allow anyone to treat you badly just because you love them.',t:'Relationships'},
-{q:'Knowing when to mind your own business and when to speak up is a life lesson that takes',t:'Mindset and self-knowledge'},
-{q:'But once you know when to react or retract, life flows much more smoothly.',t:'Time and priorities'},
-{q:'You have to take chances sometimes, and although it can be scary and outside your comfort zone, you\'ll never know what could have been unless you go for it.',t:'Time and priorities'},
-{q:'The big secret in life is that there is no big secret.',t:'Time and priorities'},
-{q:'Whatever your goal, you can get there if you\'re willing to work.',t:'Work and achievement'},
-{q:'If you do not make yourself indispensable, you will be unemployed soon.',t:'Mindset and self-knowledge'},
-{q:'Never let yourself become completely dependent on anyone.',t:'Mindset and self-knowledge'},
-{q:'Always be able to support yourself financially, mentally, and physically.',t:'Mindset and self-knowledge'},
-{q:'A wise man can learn more from his enemies than a fool from his friends.',t:'Relationships'},
-{q:'We walk away from our dreams afraid we may fail, or worse yet, afraid we may succeed.',t:'Life wisdom'},
-{q:'You can\'t expect everyone to be good to you, and at the same time, you can\'t be good to everyone.',t:'Time and priorities'},
-{q:'It is during the worst times of your life that you will get to see the true colors of the people who say they care for you.',t:'Relationships'},
-{q:'If you never heal from what hurt you, you\'ll bleed on people who didn\'t cut you.',t:'Relationships'},
-{q:'Never expect and never put too much trust in anyone.',t:'Relationships'},
-{q:'Don\'t stick with bad friends just because you\'ve known them for a long time.',t:'Relationships'},
-{q:'Our wounds are often the openings into the best and most beautiful part of us.',t:'Life wisdom'},
-{q:'Usually, people only want to hear the good, not the bad.',t:'Relationships'},
-{q:'So if you have issues, it\'ll be hard to find people to confide in.',t:'Relationships'},
-{q:'Numbing the pain for a while will make it worse when you finally feel it.',t:'Resilience and healing'},
-{q:'When a defining moment comes along, you can do one of two things: define the moment or let the moment define you.',t:'Time and priorities'},
-{q:'Stay away from narcissists.',t:'Life wisdom'},
-{q:'They don\'t play by any rules.',t:'Life wisdom'},
-{q:'They will suck the life out of you slowly.',t:'Time and priorities'},
-{q:'You need to learn how to select your thoughts just the same way you select your clothes every day.',t:'Mindset and self-knowledge'},
-{q:'This is a power you can cultivate.',t:'Life wisdom'},
-{q:'If you want to control things in your life so badly, work on the mind.',t:'Mindset and self-knowledge'},
-{q:'That\'s the only thing you should be trying to control.',t:'Life wisdom'},
-{q:'No matter what good you do to people, they will only remember your mistakes.',t:'Relationships'},
-{q:'In every situation, life is asking us a question, and our actions are the',t:'Work and achievement'},
-{q:'Our job is simply to answer well.',t:'Work and achievement'},
-{q:'Say no to your desire to be perfect.',t:'Life wisdom'},
-{q:'Otherwise, you won\'t be able to improve further.',t:'Life wisdom'},
-{q:'The regret of putting first those who don\'t put you first makes your life painful.',t:'Resilience and healing'},
-{q:'You must determine where you are going in your life because you cannot get there unless you move in that direction.',t:'Time and priorities'},
-{q:'Random wandering will not move you forward.',t:'Life wisdom'},
-{q:'It will instead disappoint and frustrate you and make you anxious and unhappy and hard to get along with.',t:'Resilience and healing'},
-{q:'Dreams without goals are just dreams.',t:'Work and achievement'},
-{q:'The second you feel like you\'re hanging on by a thread, let go.',t:'Life wisdom'},
-{q:'You shouldn\'t be holding on to something that makes you feel that way in the first place.',t:'Life wisdom'},
-{q:'The truth is, the bad things don\'t affect us as profoundly as we expect them to.',t:'Life wisdom'},
-{q:'That\'s true of good things too.',t:'Life wisdom'},
-{q:'We adapt very quickly to either.',t:'Life wisdom'},
-{q:'Never overlook contempt.',t:'Life wisdom'},
-{q:'When someone views you with contempt and talks to you like you\'re beneath them, they will likely do you harm, whether relationally, socially, or physically.',t:'Life wisdom'},
-{q:'Remove that person from your life.',t:'Time and priorities'},
-{q:'Even a happy life cannot be without a measure of darkness, and the word happy would lose its meaning if it were not balanced by sadness.',t:'Time and priorities'},
-{q:'You can\'t be happy with someone else if you aren\'t happy with yourself.',t:'Mindset and self-knowledge'},
-{q:'Be not afraid of life.',t:'Time and priorities'},
-{q:'Believe that life is worth living, and your belief will help create the fact.',t:'Time and priorities'},
-{q:'Holding grudges will never harm people you hate, only you.',t:'Relationships'},
-{q:'There is only one thing that makes a dream impossible to achieve: fear of failure.',t:'Resilience and healing'},
-{q:'You don\'t realize the true value of a moment until it becomes a memory.',t:'Time and priorities'},
-{q:'Emotion, which is suffering, ceases to be suffering as soon as we form a clear and precise picture of it.',t:'Life wisdom'},
-{q:'People\'s actions tell the truth about them, not their words.',t:'Relationships'},
-{q:'Real growth is when you start checking and correcting yourself instead of blaming others.',t:'Mindset and self-knowledge'},
-{q:'You take your power back by being responsible for your life.',t:'Time and priorities'},
-{q:'If you can\'t understand why someone is doing something, look at the consequences of their actions, whatever they might be, and then infer the motivations from their consequences.',t:'Work and achievement'},
-{q:'The biggest risk is not taking any risk.',t:'Life wisdom'},
-{q:'In a world that is changing really quickly, the only strategy that is guaranteed to fail is not taking risks.',t:'Life wisdom'},
-{q:'Tomorrow never comes because it\'s always today. that direction.',t:'Time and priorities'},
-{q:'Random wandering will not move you forward.',t:'Life wisdom'},
-{q:'It will instead disappoint and frustrate you and make you anxious and unhappy and hard to get along with.',t:'Resilience and healing'},
-{q:'Dreams without goals are just dreams.',t:'Work and achievement'},
-{q:'The second you feel like you\'re hanging on by a thread, let go.',t:'Life wisdom'},
-{q:'You shouldn\'t be holding on to something that makes you feel that way in the first place.',t:'Life wisdom'},
-{q:'The truth is, the bad things don\'t affect us as profoundly as we expect them to.',t:'Life wisdom'},
-{q:'That\'s true of good things too.',t:'Life wisdom'},
-{q:'We adapt very quickly to either.',t:'Life wisdom'},
-{q:'Never overlook contempt.',t:'Life wisdom'},
-{q:'When someone views you with contempt and talks to you like you\'re beneath them, they will likely do you harm, whether relationally, socially, or physically.',t:'Life wisdom'},
-{q:'Remove that person from your life.',t:'Time and priorities'},
-{q:'Even a happy life cannot be without a measure of darkness, and the word happy would lose its meaning if it were not balanced by sadness.',t:'Time and priorities'},
-{q:'You can\'t be happy with someone else if you aren\'t happy with yourself.',t:'Mindset and self-knowledge'},
-{q:'Be not afraid of life.',t:'Time and priorities'},
-{q:'Believe that life is worth living, and your belief will help create the fact.',t:'Time and priorities'},
-{q:'Holding grudges will never harm people you hate, only you.',t:'Relationships'},
-{q:'There is only one thing that makes a dream impossible to achieve: fear of failure.',t:'Resilience and healing'},
-{q:'You don\'t realize the true value of a moment until it becomes a memory.',t:'Time and priorities'},
-{q:'Emotion, which is suffering, ceases to be suffering as soon as we form a clear and precise picture of it.',t:'Life wisdom'},
-{q:'People\'s actions tell the truth about them, not their words.',t:'Relationships'},
-{q:'Real growth is when you start checking and correcting yourself instead of blaming others.',t:'Mindset and self-knowledge'},
-{q:'You take your power back by being responsible for your life.',t:'Time and priorities'},
-{q:'If you can\'t understand why someone is doing something, look at the consequences of their actions, whatever they might be, and then infer the motivations from their consequences.',t:'Work and achievement'},
-{q:'The biggest risk is not taking any risk.',t:'Life wisdom'},
-{q:'In a world that is changing really quickly, the only strategy that is guaranteed to fail is not taking risks.',t:'Life wisdom'},
-{q:'Tomorrow never comes because it\'s always today.',t:'Time and priorities'}
-];
-const PROVERBS_VERSES=[33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31];
-const PROVERBS_TOTAL=915;
-function proverbsRef(pos){let acc=0;for(let c=0;c<PROVERBS_VERSES.length;c++){if(pos<=acc+PROVERBS_VERSES[c])return (c+1)+':'+(pos-acc);acc+=PROVERBS_VERSES[c];}return '31:31';}
-function def(){return{wins:[],streak:0,totalMins:0,checked:[],todos:{morning:[],midday:[],evening:[],night:[]},habitMisses:{},habitDoneByDay:{},reviews:[],spRead:[],relapses:[],mindRead:[],mindExpanded:[],mindIdx:0,lastExport:null,lastCheckedDate:null,recentQuotes:[],programs:[],proverbsVerse:0,proverbsLastMarkedDate:null,proverbsDates:[],cachedQuoteText:null,cachedQuoteDate:null}}
-function hasWS(){return typeof window.storage!=='undefined'&&window.storage&&typeof window.storage.get==='function';}
-async function load(){
-  if(hasWS()){
-    try{
-      const r=await window.storage.get('progress',false);
-      if(r)return Object.assign(def(),JSON.parse(r.value));
-    }catch(e){}
-  }
-  try{
-    const raw=localStorage.getItem('arise_progress_v2');
-    return raw? Object.assign(def(),JSON.parse(raw)) : def();
-  }catch(e){
-    return def();
-  }
-}
-async function save(){
-  if(hasWS()){
-    try{await window.storage.set('progress',JSON.stringify(S),false);}catch(e){console.error('window.storage save failed:',e);}
-  }
-  try{localStorage.setItem('arise_progress_v2',JSON.stringify(S));}catch(e){console.error('localStorage save failed:',e);}
-  updBK();
-}
-let S=def(),gExp=false,urgeOpen=false,tInt=null,tSecs=600,mFil='all';
-const today=new Date().toISOString().slice(0,10);
-function updBK(){const el=document.getElementById('bknote');if(el){const l=S.lastExport?new Date(S.lastExport).toLocaleDateString():'never';el.textContent='Last export: '+l+' \u00b7 Auto-saves on every tap.';}}
-function autoClose(){if(!S.habitDoneByDay)S.habitDoneByDay={};const lcd=S.lastCheckedDate;if(lcd&&lcd!==today&&S.checked&&S.checked.length>0){S.habitDoneByDay[lcd]=S.checked.slice();S.checked=[];}S.lastCheckedDate=today;save();}
-function nav(id,tab){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('pg-'+id).classList.add('on');tab.classList.add('on');if(id==='home')render();if(id==='stats')renderStats();if(id==='plan')renderPlan();if(id==='review')renderReview();if(id==='mind')renderMind();}
-function render(){
-  const now=new Date();
-  const DD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  const MM=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('tday').textContent=DD[now.getDay()];
-  document.getElementById('tdate').textContent=now.getDate()+' '+MM[now.getMonth()];
-  const left=Math.max(0,Math.ceil((new Date(JEND+'T23:59:59')-now)/864e5));
-  document.getElementById('hnl').textContent=left;
-  document.getElementById('hns').textContent=S.streak||0;
-  document.getElementById('hnw').textContent=S.wins.length;
-  document.getElementById('snum').textContent=S.streak||0;
-  document.getElementById('pq').textContent=PROMPTS[(now.getDate()+now.getMonth()*3)%PROMPTS.length];
-  document.getElementById('idtxt').textContent=currentIdentity();
-  renderRQ();
-  if(!S.checked)S.checked=[];
-  renderHabits();renderTodayProg();renderTodayR();renderWeekG();
-  const pct=Math.min(100,Math.round(((S.totalMins||0)/1080)*100));
-  const courseDone=(S.totalMins||0)>=1080;
-  document.getElementById('cpct').textContent=pct+'%';
-  document.getElementById('barf').style.width=pct+'%';
-  document.getElementById('cctitle').textContent=courseDone?'Shopify course \u2014 completed \u2713':'Shopify course progress';
-  document.getElementById('minsin').disabled=courseDone;
-  document.getElementById('minsin').placeholder=courseDone?'Course complete':'Minutes watched today';
-  document.getElementById('cmeta').textContent=courseDone?'1080 / 1080 min \u00b7 done \u2014 the "Skill study" habit is now open for whatever you pick up next':(S.totalMins||0)+' / 1080 min \u00b7 '+Math.ceil(Math.max(0,1080-(S.totalMins||0))/60)+' hrs remaining';
-  const won=S.wins.includes(today);const btn=document.getElementById('logbtn');
-  btn.textContent=won?'Today logged \u2713':'Mark today complete';btn.disabled=won;
-  won?btn.classList.add('won'):btn.classList.remove('won');
-}
-function renderTodayProg(){
-  const done=S.checked.filter(id=>HABITS.find(h=>h.id===id)).length;
-  const pct=Math.round((done/HABITS.length)*100);const wrap=document.getElementById('tdprog');
-  if(done===0){wrap.innerHTML='';return;}
-  const c=pct>=100?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
-  wrap.innerHTML=`<div class="dsum"><div class="dsum-l">${done} done</div><div class="dsum-bg"><div class="dsum-f" style="width:${pct}%;background:${c}"></div></div><div class="dsum-pct" style="color:${c}">${pct}%</div></div>`;
-}
-function renderHabits(){
-  const list=document.getElementById('hlist');list.innerHTML='';let done=0;
-  const order=['morning','midday','evening','night'];
-  order.forEach(bk=>{
-    const items=HABITS.filter(h=>h.block===bk);if(!items.length)return;
-    const tb=TBLOCKS[bk];
-    const lbl=document.createElement('div');lbl.className='tblabel';lbl.innerHTML=`<span class="tbdot" style="background:${tb.color}"></span>${tb.label}`;list.appendChild(lbl);
-    items.forEach((h)=>{
-      const i=HABITS.indexOf(h);
-      const isDone=S.checked.includes(h.id);const isMissed=(S.habitMisses||{})[today]&&S.habitMisses[today].includes(h.id);
-      const shopifyDone=(S.totalMins||0)>=1080;
-      const dispName=(h.id==='study')?(shopifyDone?'Skill study':'Skill study / Shopify'):h.n;
-      const dispSub=(h.id==='study'&&shopifyDone)?'Shopify course completed — pick your next skill':h.s;
-      if(isDone)done++;const d=document.createElement('div');d.className='habit'+(isDone?' done':isMissed?' missed':'');d.dataset.id=h.id;d.onclick=()=>tog(d);
-      d.innerHTML=`<div class="hck"><svg class="tick" viewBox="0 0 10 10" fill="none" stroke="#0a0a0a" stroke-width="2.5" width="11" height="11"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg><span class="mx">\u2715</span></div><div class="hb"><div class="hn">${dispName}</div><div class="hsub">${dispSub}</div></div><div class="hnum">${String(i+1).padStart(2,'0')}</div>`;
-      list.appendChild(d);
-    });
-  });
-  document.getElementById('hcount').textContent=done+' / '+HABITS.length;
-}
-function tog(el){
-  const id=el.dataset.id;if(!S.checked)S.checked=[];if(!S.habitMisses)S.habitMisses={};
-  const wc=S.checked.includes(id);const wm=(S.habitMisses[today]||[]).includes(id);
-  if(!wc&&!wm){S.checked.push(id);}else if(wc){S.checked=S.checked.filter(x=>x!==id);if(!S.habitMisses[today])S.habitMisses[today]=[];S.habitMisses[today].push(id);}
-  else{S.habitMisses[today]=S.habitMisses[today].filter(x=>x!==id);}
-  save();renderHabits();renderTodayProg();renderWeekG();
-}
-let identitySessionOffset=0;
-function currentIdentity(){const d=new Date().getDate();return IDENTITY[(d-1+identitySessionOffset)%IDENTITY.length];}
-function nextIdentity(){identitySessionOffset++;document.getElementById('idtxt').textContent=currentIdentity();}
-let rqSessionOffset=0;
-const RQ_EPOCH=new Date('2026-01-01T00:00:00');
-function currentRQ(){
-  const dayIdx=Math.floor((new Date()-RQ_EPOCH)/864e5);
-  const n=RECORDING_QUOTES.length;
-  const idx=((dayIdx+rqSessionOffset)%n+n)%n;
-  return RECORDING_QUOTES[idx];
-}
-function renderRQ(){
-  const item=currentRQ();
-  const t=document.getElementById('rqtxt');const m=document.getElementById('rqmeta');
-  if(!t||!m)return;
-  t.textContent=item.q;
-  const n=RECORDING_QUOTES.length;const dayIdx=Math.floor((new Date()-RQ_EPOCH)/864e5);const idx=((dayIdx+rqSessionOffset)%n+n)%n;
-  m.textContent=item.t+' \u00b7 '+(idx+1)+' / '+n;
-}
-function nextRQ(){rqSessionOffset++;renderRQ();}
-function toggleG(){gExp=!gExp;document.getElementById('gbody').classList.toggle('exp',gExp);document.getElementById('gbtn').textContent=gExp?'Collapse \u25b4':'Expand \u25be';}
-function renderWeekG(){
-  const c=document.getElementById('gbars');const tot=HABITS.length;const days=[];
-  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);const h=S.habitDoneByDay&&S.habitDoneByDay[k]?S.habitDoneByDay[k]:(k===today?S.checked:[]);const done=HABITS.filter(x=>h.includes(x.id)).length;const pct=Math.round((done/tot)*100);days.push({pct,label:['S','M','T','W','T','F','S'][d.getDay()],isToday:i===0});}
-  const mx=Math.max(...days.map(d=>d.pct),1);
-  c.innerHTML=days.map(d=>{const h=d.pct>0?Math.max(Math.round((d.pct/mx)*88),6):3;return`<div class="bwrap"><div class="bpct">${d.pct>0?d.pct+'%':''}</div><div class="bar${d.isToday?' tb':''}" style="height:${h}px"></div><div class="blbl">${d.isToday?'\u25cf':d.label}</div></div>`;}).join('');
-}
-function openRM(){document.getElementById('mwhat').value='';document.getElementById('mnext').value='';document.getElementById('rmodal').classList.add('open');}
-function closeRM(){document.getElementById('rmodal').classList.remove('open');}
-function confirmR(){
-  if(!S.relapses)S.relapses=[];const what=document.getElementById('mwhat').value.trim();const next=document.getElementById('mnext').value.trim();
-  S.relapses=S.relapses.filter(r=>r.date!==today);S.relapses.push({date:today,what,next,habitsCompleted:S.checked.length,loggedAt:new Date().toISOString()});
-  save();closeRM();renderTodayR();showToast('Logged. Get back up.');
-}
-function renderTodayR(){
-  const tr=(S.relapses||[]).find(r=>r.date===today);const se=document.getElementById('rstatus');const btn=document.getElementById('rbtn');
-  if(tr){btn.textContent="Update today's log";btn.style.borderStyle='solid';se.innerHTML=`<div class="rlogged show"><div class="rl-l">LOGGED TODAY</div>${tr.what?`<div class="rl-t">What happened: ${tr.what}</div>`:''} ${tr.next?`<div class="rl-t" style="margin-top:4px;color:var(--green)">Next time: ${tr.next}</div>`:''}<div class="rl-t" style="margin-top:8px;font-style:italic;color:var(--t3);font-size:12px">"The man who falls and gets up is stronger than the man who never fell."</div></div>`;}
-  else{btn.textContent='I watched porn / masturbated today';btn.style.borderStyle='dashed';se.innerHTML='';}
-}
-function addMins(){if((S.totalMins||0)>=1080)return;const v=parseInt(document.getElementById('minsin').value)||0;if(v<=0)return;const was=(S.totalMins||0);S.totalMins=Math.min(1080,was+v);document.getElementById('minsin').value='';save();render();if(S.totalMins>=1080&&was<1080)showToast('Shopify course complete \ud83c\udf89 Skill study is open for whatever\u2019s next');}
-function logDay(){
-  if(S.wins.includes(today))return;S.wins.push(today);if(!S.habitDoneByDay)S.habitDoneByDay={};S.habitDoneByDay[today]=S.checked.slice();
-  const y=new Date();y.setDate(y.getDate()-1);const ys=y.toISOString().slice(0,10);S.streak=S.wins.includes(ys)?(S.streak||0)+1:1;S.checked=[];save();render();showToast('Win logged \ud83d\udd25 Streak: '+S.streak);
-}
-async function resetAll(){if(confirm('Reset all progress? Cannot be undone.')){if(hasWS()){try{await window.storage.delete('progress',false);}catch(e){}}try{localStorage.removeItem('arise_progress_v2');}catch(e){}S=def();render();}}
-function renderPlan(){
-  const now=new Date();const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  document.getElementById('pdate').textContent=D[now.getDay()]+', '+now.getDate()+' '+M[now.getMonth()];
-  if(!S.todos)S.todos={morning:[],midday:[],evening:[],night:[]};
-  const wrap=document.getElementById('bwrap');wrap.innerHTML='';
-  BLOCKS.forEach(b=>{const todos=(S.todos[b.id]||[]);const dc=todos.filter(t=>t.done).length;const card=document.createElement('div');card.className='tblock';const preset=b.tasks.map(t=>`<div class="tdrow"><div class="tdcb chk"><svg viewBox="0 0 10 10" fill="none" stroke="#0a0a0a" stroke-width="2.5" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div><div class="tdtxt" style="color:var(--t3)">${t}</div></div>`).join('');const custom=todos.map((t,i)=>`<div class="tdrow"><div class="tdcb${t.done?' chk':''}" onclick="toggleTD('${b.id}',${i})">${t.done?'<svg viewBox="0 0 10 10" fill="none" stroke="#0a0a0a" stroke-width="2.5" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg>':''}</div><div class="tdtxt"${t.done?' style="text-decoration:line-through;color:var(--t3)"':''}>${t.text}</div><button class="tddel" onclick="delTD('${b.id}',${i})">\u2715</button></div>`).join('');card.innerHTML=`<div class="tbh"><div class="tbd" style="background:${b.color}"></div><div class="tbl">${b.label}</div>${todos.length?`<span class="tbc">${dc}/${todos.length} custom</span>`:''}</div><div class="todos">${preset}${custom}</div><div class="addrow"><input class="addinp" id="inp-${b.id}" placeholder="Add task..." onkeydown="if(event.key==='Enter')addTD('${b.id}')"/><button class="addbtn" onclick="addTD('${b.id}')">+</button></div>`;wrap.appendChild(card);});
-}
-function addTD(bid){const inp=document.getElementById('inp-'+bid);const txt=inp.value.trim();if(!txt)return;if(!S.todos[bid])S.todos[bid]=[];S.todos[bid].push({text:txt,done:false});inp.value='';save();renderPlan();}
-function toggleTD(bid,idx){S.todos[bid][idx].done=!S.todos[bid][idx].done;save();renderPlan();}
-function delTD(bid,idx){S.todos[bid].splice(idx,1);save();renderPlan();}
-function clearDone(){if(!S.todos)return;Object.keys(S.todos).forEach(k=>{S.todos[k]=S.todos[k].filter(t=>!t.done)});save();renderPlan();}
-function getHD(ds){return S.habitDoneByDay&&S.habitDoneByDay[ds]?S.habitDoneByDay[ds]:null;}
-function renderStats(){
-  const now=new Date();const cg=document.getElementById('cgrid');cg.innerHTML='';let wins=0;
-  for(let i=27;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const ds=d.toISOString().slice(0,10);const div=document.createElement('div');div.className='cd';const hr=(S.relapses||[]).some(r=>r.date===ds);if(hr)div.classList.add('relapsed');else if(S.wins.includes(ds)){div.classList.add('win');wins++;}else if(ds===today)div.classList.add('cur');else{const done=getHD(ds);if(done&&done.length>0&&done.length<HABITS.length)div.classList.add('partial');}cg.appendChild(div);}
-  document.getElementById('wrate').textContent=Math.round((wins/28)*100)+'% win rate';
-  const lbs=[],dat=[];let rs=0;for(let i=59;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const ds=d.toISOString().slice(0,10);rs=S.wins.includes(ds)?rs+1:0;lbs.push(i===0?'Today':i===1?'Yday':''+(60-i));dat.push(rs);}
-  const ctx=document.getElementById('sc').getContext('2d');if(window._sc)window._sc.destroy();
-  window._sc=new Chart(ctx,{type:'line',data:{labels:lbs,datasets:[{data:dat,borderColor:'#F5A623',backgroundColor:'rgba(245,166,35,0.07)',borderWidth:2,pointRadius:0,fill:true,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{beginAtZero:true,ticks:{stepSize:1,color:'#55667a',font:{size:10,family:'DM Mono'}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
-  const hb=document.getElementById('hbreak');hb.innerHTML='';if(!S.habitMisses)S.habitMisses={};let tm=0;
-  HABITS.forEach(h=>{const ms=Object.values(S.habitMisses).filter(a=>a.includes(h.id)).length;tm+=ms;const td=S.wins.length;const pct=td>0?Math.round(((td-ms)/Math.max(td,1))*100):0;const row=document.createElement('div');row.className='hbrow';row.innerHTML=`<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--t);font-family:'Space Grotesk',sans-serif;margin-bottom:5px">${h.n}</div><div style="height:3px;background:var(--bg3);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--green);border-radius:99px"></div></div></div><div style="font-family:'DM Mono',monospace;font-size:10px;color:${ms>0?'var(--red)':'var(--t3)'};white-space:nowrap;letter-spacing:.06em">${ms>0?ms+' missed':'clean'}</div>`;hb.appendChild(row);});
-  document.getElementById('mtotal').textContent=tm>0?tm+' total misses':'All clean \u2713';renderPDList();
-}
-function renderPDList(){
-  const wrap=document.getElementById('pdlist');wrap.innerHTML='';const now=new Date();const all=[];
-  for(let i=1;i<=60;i++){const d=new Date(now);d.setDate(d.getDate()-i);const ds=d.toISOString().slice(0,10);const dh=getHD(ds)||[];const mh=(S.habitMisses&&S.habitMisses[ds])||[];if(dh.length>0||mh.length>0||S.wins.includes(ds)||(S.relapses||[]).some(r=>r.date===ds))all.push({ds,dh,mh});}
-  document.getElementById('pdcount').textContent=all.length>0?all.length+' days tracked':'';
-  if(all.length===0){wrap.innerHTML='<div style="font-size:13px;font-style:italic;color:var(--t3);padding:8px 0">Your daily habit history will appear here as you track.</div>';return;}
-  const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  all.forEach(({ds,dh,mh})=>{
-    const d=new Date(ds+'T12:00:00');const iw=S.wins.includes(ds);const hr=(S.relapses||[]).some(r=>r.date===ds);const pct=Math.round((dh.length/HABITS.length)*100);
-    const card=document.createElement('div');card.className='pdentry';
-    const dots=HABITS.map(h=>`<div class="pdot2" style="background:${dh.includes(h.id)?'var(--green)':mh.includes(h.id)?'var(--red)':'var(--bg3)'}"></div>`).join('');
-    const sc=iw?'var(--green)':hr?'var(--red)':pct>=50?'var(--amber)':'var(--t3)';
-    const hrows=HABITS.map(h=>{const dn=dh.includes(h.id);const ms=mh.includes(h.id);const c=dn?'var(--green)':ms?'var(--red)':'var(--br2)';return`<div class="pdhrow"><div class="pdot2" style="background:${c}"></div><span style="color:${dn?'var(--t)':'var(--t3)'};font-size:12px">${h.n}</span><span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:9px;font-weight:600;color:${c}">${dn?'\u2713':ms?'\u2717':'\u2014'}</span></div>`;}).join('');
-    card.innerHTML=`<div class="pdh" onclick="this.nextElementSibling.classList.toggle('open')"><div class="pdd">${D[d.getDay()]}, ${d.getDate()} ${M[d.getMonth()]}</div><div class="pds"><div class="pddots">${dots}</div><span style="font-family:'DM Mono',monospace;color:${sc};font-size:9px;font-weight:600;letter-spacing:.08em">${iw?'WIN':hr?'SLIP':pct+'%'}</span></div></div><div class="pdbody">${hrows}${hr?`<div style="margin-top:8px;padding:8px 12px;background:rgba(231,76,60,0.06);border-radius:8px;font-size:12px;color:var(--red)">\u26a0 Relapse logged this day</div>`:''}</div>`;
-    wrap.appendChild(card);
-  });
-}
-function toggleUrge(){urgeOpen=!urgeOpen;document.getElementById('usteps').classList.toggle('open',urgeOpen);document.getElementById('ubtn').classList.toggle('open',urgeOpen);document.getElementById('ubtntxt').textContent=urgeOpen?'Close \u2014 I\u2019m handling it':"I'm feeling an urge";}
-function startTimer(){
-  const btn=document.getElementById('timerbtn');if(tInt){clearInterval(tInt);tInt=null;tSecs=600;btn.textContent='Start 10-minute timer';btn.classList.remove('running');return;}
-  btn.classList.add('running');tInt=setInterval(()=>{tSecs--;const m=Math.floor(tSecs/60),s=tSecs%60;btn.textContent=m+':'+(s<10?'0':'')+s+' remaining \u2014 tap to cancel';if(tSecs<=0){clearInterval(tInt);tInt=null;tSecs=600;btn.textContent='Timer done \u2014 urge passed \u2713';btn.classList.remove('running');}},1000);
-}
-function getWK(date){const d=new Date(date||Date.now());const day=d.getDay();const mon=new Date(d);mon.setDate(d.getDate()-(day===0?6:day-1));return mon.toISOString().slice(0,10);}
-function getWL(wk){const s=new Date(wk+'T12:00:00');const e=new Date(wk+'T12:00:00');e.setDate(e.getDate()+6);const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return M[s.getMonth()]+' '+s.getDate()+' \u2013 '+M[e.getMonth()]+' '+e.getDate();}
-function renderReview(){
-  const now=new Date();document.getElementById('sbanner').classList.toggle('show',now.getDay()===0);
-  const wk=getWK();document.getElementById('rwlbl').textContent=getWL(wk);if(!S.reviews)S.reviews=[];const ex=S.reviews.find(r=>r.week===wk);
-  const sd=document.getElementById('sdots');sd.innerHTML='';for(let i=1;i<=7;i++){const dot=document.createElement('div');dot.className='sdot'+(ex&&ex.score===i?' sel':'');dot.textContent=i;dot.onclick=()=>{document.querySelectorAll('.sdot').forEach(d=>d.classList.remove('sel'));dot.classList.add('sel');};sd.appendChild(dot);}
-  if(ex){document.getElementById('rvq1').value=ex.q1||'';document.getElementById('rvq2').value=ex.q2||'';document.getElementById('rvq3').value=ex.q3||'';}else{document.getElementById('rvq1').value='';document.getElementById('rvq2').value='';document.getElementById('rvq3').value='';}
-  const past=[...S.reviews].filter(r=>r.week!==wk).sort((a,b)=>b.week.localeCompare(a.week));
-  document.getElementById('rcount').textContent=past.length>0?past.length+' saved':'';const pw=document.getElementById('prvwrap');pw.innerHTML='';
-  if(past.length===0){pw.innerHTML='<div style="font-size:13px;font-style:italic;color:var(--t3);padding:6px 0">No past reviews yet.</div>';}
-  else{past.forEach(r=>{const card=document.createElement('div');card.className='prvcrd';card.innerHTML=`<div class="prvh" onclick="this.nextElementSibling.classList.toggle('open')"><div class="prvw">${getWL(r.week)}</div><div class="prvs">${r.score?r.score+'/7':''} \u25be</div></div><div class="prvb">${r.q1?`<div class="prvaq">DID YOU FOLLOW YOUR SYSTEM?</div><div class="prvaa">${r.q1}</div>`:''} ${r.q2?`<div class="prvaq">WHAT TRIGGERED YOU?</div><div class="prvaa">${r.q2}</div>`:''} ${r.q3?`<div class="prvaq">ONE CHANGE NEXT WEEK</div><div class="prvaa">${r.q3}</div>`:''}</div>`;pw.appendChild(card);});}
-  renderRT();renderSP();renderPV();renderPrograms();updBK();
-}
-function saveReview(){
-  if(!S.reviews)S.reviews=[];const wk=getWK();const sd=document.querySelector('.sdot.sel');const score=sd?parseInt(sd.textContent):null;const q1=document.getElementById('rvq1').value.trim();const q2=document.getElementById('rvq2').value.trim();const q3=document.getElementById('rvq3').value.trim();const idx=S.reviews.findIndex(r=>r.week===wk);const review={week:wk,score,q1,q2,q3,savedAt:new Date().toISOString()};if(idx>-1)S.reviews[idx]=review;else S.reviews.push(review);save();renderReview();showToast('Review saved \u2713');
-}
-function renderRT(){
-  const wk=getWK();const ws=new Date(wk+'T00:00:00');const we=new Date(wk+'T00:00:00');we.setDate(we.getDate()+7);const wr=(S.relapses||[]).filter(r=>{const d=new Date(r.date+'T12:00:00');return d>=ws&&d<we;});const all=(S.relapses||[]).length;
-  document.getElementById('rwtotal').textContent=all>0?all+' total':'';const cl=document.getElementById('rtlbl');cl.textContent=wr.length>0?wr.length+' this week':'Clean this week \u2713';cl.style.color=wr.length>0?'var(--red)':'var(--green)';
-  const wrap=document.getElementById('rentries');wrap.innerHTML='';
-  if(wr.length===0){wrap.innerHTML='<div class="rtempty">No relapses logged this week. Keep going.</div>';}
-  else{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];wr.sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{const d=new Date(r.date+'T12:00:00');const e=document.createElement('div');e.className='relentry';e.innerHTML=`<div class="red-dt">${D[d.getDay()].toUpperCase()} ${d.getDate()} ${M[d.getMonth()].toUpperCase()}</div>${r.what?`<div class="red-n">${r.what}</div>`:'<div class="red-n" style="color:var(--t3);font-style:italic">No details logged</div>'}${r.next?`<div class="red-r">\u2192 Next time: ${r.next}</div>`:''}${r.habitsCompleted?`<div class="red-h">${r.habitsCompleted} HABIT${r.habitsCompleted!==1?'S':''} DONE THAT DAY</div>`:''}`;wrap.appendChild(e);});}
-  const cw=document.getElementById('rchart');
-  if(all>0){const weeks=[];const n2=new Date();for(let w=7;w>=0;w--){const wS=new Date(n2);wS.setDate(n2.getDate()-w*7-n2.getDay()+(n2.getDay()===0?-6:1));wS.setHours(0,0,0,0);const wE=new Date(wS);wE.setDate(wS.getDate()+7);const cnt=(S.relapses||[]).filter(r=>{const d=new Date(r.date+'T12:00:00');return d>=wS&&d<wE;}).length;weeks.push({label:'W'+(8-w),cnt});}cw.innerHTML='<div style="font-family:\'DM Mono\',monospace;font-size:9px;color:var(--t3);margin-bottom:10px;letter-spacing:.14em;text-transform:uppercase">RELAPSES PER WEEK (LAST 8 WEEKS)</div><div class="chart-box" style="height:110px"><canvas id="rc"></canvas></div>';const ctx2=document.getElementById('rc').getContext('2d');if(window._rc)window._rc.destroy();window._rc=new Chart(ctx2,{type:'bar',data:{labels:weeks.map(w=>w.label),datasets:[{data:weeks.map(w=>w.cnt),backgroundColor:weeks.map((w,i)=>i===7?'rgba(231,76,60,0.85)':'rgba(231,76,60,0.3)'),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#55667a',font:{size:9,family:'DM Mono'}},grid:{display:false}},y:{beginAtZero:true,ticks:{stepSize:1,color:'#55667a',font:{size:9,family:'DM Mono'}},grid:{color:'rgba(255,255,255,0.04)'}}}}});}else{cw.innerHTML='';}
-}
-function togglePhase(id){document.getElementById(id).classList.toggle('open');}
-function togglePass(id){if(!S.spRead)S.spRead=[];const idx=S.spRead.indexOf(id);if(idx>-1)S.spRead.splice(idx,1);else S.spRead.push(id);save();renderSP();}
-function renderSP(){
-  if(!S.spRead)S.spRead=[];let td=0,ta=0;
-  SPIRITUAL.forEach(ph=>{const done=ph.passages.filter(p=>S.spRead.includes(p.id)).length;td+=done;ta+=ph.passages.length;document.getElementById('pct-'+ph.phase).textContent=done+'/'+ph.passages.length;const wrap=document.getElementById('passages-'+ph.phase);wrap.innerHTML='';ph.passages.forEach(p=>{const ir=S.spRead.includes(p.id);const row=document.createElement('div');row.className='sp-pass'+(ir?' read':'');row.setAttribute('data-pid',p.id);row.onclick=()=>togglePass(p.id);row.innerHTML=`<div class="sp-cb">${ir?'<svg viewBox="0 0 10 10" fill="none" stroke="#0a0a0a" stroke-width="2.5" width="10" height="10"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg>':''}</div><div><div class="sp-ref">${p.ref}</div><div class="sp-note">${p.note}</div></div>`;wrap.appendChild(row);});});
-  document.getElementById('spprog').textContent=td+'/'+ta+' read';
-}
-function addProgram(){
-  const nameEl=document.getElementById('pgname');const daysEl=document.getElementById('pgdays');
-  const name=nameEl.value.trim();const days=parseInt(daysEl.value)||0;
-  if(!name||days<=0){showToast('Give it a name and a day count.');return;}
-  if(!S.programs)S.programs=[];
-  S.programs.push({id:'pg'+Date.now(),name,totalDays:days,startDate:today,doneDates:[]});
-  nameEl.value='';daysEl.value='';save();renderPrograms();showToast('Program started \u2014 Day 1 of '+days);
-}
-function progDay(p){const start=new Date(p.startDate+'T12:00:00');const now=new Date(today+'T12:00:00');const diff=Math.floor((now-start)/864e5);return Math.min(p.totalDays,Math.max(1,diff+1));}
-function toggleProgDay(id){
-  const p=S.programs.find(x=>x.id===id);if(!p)return;if(!p.doneDates)p.doneDates=[];
-  const idx=p.doneDates.indexOf(today);if(idx>-1)p.doneDates.splice(idx,1);else p.doneDates.push(today);
-  save();renderPrograms();
-}
-function deleteProgram(id){if(!confirm('Remove this program? Its history goes with it.'))return;S.programs=(S.programs||[]).filter(p=>p.id!==id);save();renderPrograms();}
-function renderPrograms(){
-  if(!S.programs)S.programs=[];
-  document.getElementById('progcount').textContent=S.programs.length?S.programs.length+' active':'';
-  const wrap=document.getElementById('progwrap');wrap.innerHTML='';
-  if(!S.programs.length){wrap.innerHTML='<div style="font-size:13px;font-style:italic;color:var(--t3);padding:6px 0 12px">No program running. Start one below.</div>';return;}
-  S.programs.forEach(p=>{
-    const day=progDay(p);const pct=Math.round((day/p.totalDays)*100);const done=day>=p.totalDays;const markedToday=(p.doneDates||[]).includes(today);
-    const card=document.createElement('div');card.className='pvcrd';
-    card.innerHTML=`<div class="pvh"><div class="pvt">${p.name}${done?' \u2014 complete \u2713':''}</div><div class="pvw">Day ${day}/${p.totalDays}</div></div><div class="pvbb"><div class="pvbf" style="width:${pct}%"></div></div><div class="crow"><button class="pvbtn" style="flex:1" ${done?'disabled':''} onclick="toggleProgDay('${p.id}')">${markedToday?'Today logged \u2713':'Mark today done'}</button><button class="bkbtn imp" style="flex:0 0 70px" onclick="deleteProgram('${p.id}')">Remove</button></div>`;
-    wrap.appendChild(card);
-  });
-}
-function setProverbsPosition(){
-  const ch=parseInt(document.getElementById('pvch').value);
-  const vs=parseInt(document.getElementById('pvvs').value);
-  if(!ch||ch<1||ch>31){showToast('Chapter has to be 1-31.');return;}
-  if(!vs||vs<1||vs>PROVERBS_VERSES[ch-1]){showToast('Proverbs '+ch+' only has '+PROVERBS_VERSES[ch-1]+' verses.');return;}
-  let pos=0;for(let c=0;c<ch-1;c++)pos+=PROVERBS_VERSES[c];
-  pos+=vs-1;
-  S.proverbsVerse=Math.max(0,pos);
-  S.proverbsLastMarkedDate=null;
-  document.getElementById('pvch').value='';document.getElementById('pvvs').value='';
-  document.getElementById('pvsetbody').classList.remove('open');
-  save();renderPV();showToast('Set \u2014 next up: Proverbs '+ch+':'+vs);
-}
-function renderPV(){
-  if(S.proverbsVerse==null)S.proverbsVerse=0;
-  const done=S.proverbsVerse>=PROVERBS_TOTAL;
-  const markedToday=S.proverbsLastMarkedDate===today;
-  const pct=Math.round((S.proverbsVerse/PROVERBS_TOTAL)*100);
-  document.getElementById('pvprog').textContent=S.proverbsVerse+'/'+PROVERBS_TOTAL+' verses';
-  const wrap=document.getElementById('pvwrap');if(!wrap)return;
-  const nowRef=done?'31:31':proverbsRef(S.proverbsVerse+1);
-  const streak=(function(){let s=0;let d=new Date(today+'T12:00:00');while((S.proverbsDates||[]).includes(d.toISOString().slice(0,10))){s++;d.setDate(d.getDate()-1);}return s;})();
-  const btnLabel=done?'Proverbs complete \u2014 all 915 verses':markedToday?'Today logged \u2713':'Mark today\u2019s 3 verses read';
-  wrap.innerHTML=`<div class="pvcrd"><div class="pvh"><div class="pvt">${done?'Proverbs complete \u2713':'Next up: Proverbs '+nowRef}</div><div class="pvw">${streak>0?streak+'-day streak':''}</div></div><div class="pvbb"><div class="pvbf" style="width:${pct}%"></div></div><div class="pvnote">Read it slowly. Ask: what does this say about God, what does this say about me? One sentence takeaway, one thing applied today.</div><button class="pvbtn" ${(done||markedToday)?'disabled':''} onclick="markProverbs()">${btnLabel}</button></div>`;
-}
-function markProverbs(){
-  if(S.proverbsVerse>=PROVERBS_TOTAL)return;
-  if(S.proverbsLastMarkedDate===today){showToast('Already logged today.');return;}
-  S.proverbsVerse=Math.min(PROVERBS_TOTAL,(S.proverbsVerse||0)+3);
-  S.proverbsLastMarkedDate=today;
-  if(!S.proverbsDates)S.proverbsDates=[];
-  if(!S.proverbsDates.includes(today))S.proverbsDates.push(today);
-  save();renderPV();showToast('3 verses logged \u2713 Proverbs '+proverbsRef(S.proverbsVerse));
-}
-function renderMind(){if(S.mindIdx==null)S.mindIdx=0;renderMF();renderMFils();renderMCards();}
-function renderMF(){
-  const t=MT[S.mindIdx??0];const cat=MCATS[t.cat];
-  document.getElementById('mhcat').textContent=cat.label.toUpperCase()+' \u00b7 '+((S.mindIdx??0)+1)+' OF '+MT.length;
-  document.getElementById('mhq').textContent=t.title;document.getElementById('mhtr').textContent=t.truth;document.getElementById('mhref').textContent=t.reflect;
-  const de=document.getElementById('mhdots');de.innerHTML='';for(let i=0;i<MT.length;i++){const dot=document.createElement('div');dot.className='mh-dot'+(i===S.mindIdx?' on':'');dot.onclick=(function(idx){return function(){S.mindIdx=idx;save();renderMF();}})(i);de.appendChild(dot);}
-}
-function mindNav(dir){S.mindIdx=((S.mindIdx??0)+dir+MT.length)%MT.length;save();renderMF();}
-function renderMFils(){
-  const wrap=document.getElementById('mfils');wrap.innerHTML='';const all=document.createElement('div');all.className='mfchip'+(mFil==='all'?' on':'');all.textContent='All';all.onclick=()=>{mFil='all';renderMFils();renderMCards();};wrap.appendChild(all);
-  Object.entries(MCATS).forEach(([k,v])=>{const chip=document.createElement('div');chip.className='mfchip'+(mFil===k?' on':'');chip.textContent=v.label;chip.onclick=()=>{mFil=k;renderMFils();renderMCards();};wrap.appendChild(chip);});
-}
-function renderMCards(){
-  if(!S.mindRead)S.mindRead=[];const filtered=mFil==='all'?MT:MT.filter(t=>t.cat===mFil);const rc=MT.filter(t=>S.mindRead.includes(t.id)).length;
-  document.getElementById('mrc').textContent=rc+'/'+MT.length+' reflected';const wrap=document.getElementById('mcards');wrap.innerHTML='';
-  filtered.forEach(t=>{const cat=MCATS[t.cat];const ir=(S.mindRead||[]).includes(t.id);const ie=(S.mindExpanded||[]).includes(t.id);const card=document.createElement('div');card.className='mcrd'+(ie?' expanded':'');card.innerHTML=`<div class="mctop" onclick="toggleMC('${t.id}')"><div class="mc-dot" style="background:${cat.dot}"></div><div class="mc-body"><div class="mc-tag" style="color:${cat.color}">${cat.label.toUpperCase()}</div><div class="mc-title">${t.title}</div></div><div class="mc-rb${ir?' done':''}" onclick="event.stopPropagation();toggleMR('${t.id}')"><svg viewBox="0 0 10 10" fill="none" stroke="${ir?'#0a0a0a':'var(--t3)'}" stroke-width="2.5" width="9" height="9"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div><div class="mc-exp"><div class="mc-tr">${t.truth}</div><div class="mc-ref"><div class="mc-refl">SIT WITH THIS</div><div class="mc-refq">${t.reflect}</div></div></div>`;wrap.appendChild(card);});
-}
-function toggleMC(id){if(!S.mindExpanded)S.mindExpanded=[];const idx=S.mindExpanded.indexOf(id);if(idx>-1)S.mindExpanded.splice(idx,1);else S.mindExpanded.push(id);save();renderMCards();}
-function toggleMR(id){if(!S.mindRead)S.mindRead=[];const idx=S.mindRead.indexOf(id);if(idx>-1)S.mindRead.splice(idx,1);else S.mindRead.push(id);save();renderMCards();}
-const JOURNAL_FACTS=[
-  "raised his university CGPA from 2.90 to 3.70 (Second Class Lower to Second Class Upper) after a first year wrecked by playing PES instead of studying",
-  "landed SwiftGlamour, his first real ongoing Shopify client, on a N100k/month contract tied to sales performance",
-  "went from a barely-working pink laptop, borrowing friends' PCs, to owning an HP EliteBook — years of patience, not one lucky break",
-  "wrote his own theological distinction between 'being afraid' (biology) and 'fear' (letting it run him) during a birthday fast",
-  "is carrying about N64,000 in debt and described himself as feeling like 'a slave to the lender', while still choosing diligence over other people's promises",
-  "root-caused his performance anxiety to fear of evaluation, not fear of performing — 'the audience in my head'",
-  "watched a physically disabled man sing confidently at the Media Place in Akure and wrote that 'disability starts in the mind'",
-  "coined his own line: 'it is me versus me' — external circumstances don't define him, what happens internally does",
-  "his own framework: 'Knowledge + Action = Power' — knowledge that isn't acted on is wasted",
-  "wants unity in his family, a wish he ties to his father, Cisero"
-];
-async function fetchQ(force){
-  if(!force&&S.cachedQuoteDate===today&&S.cachedQuoteText){
-    document.getElementById('qtxt').textContent=S.cachedQuoteText;
-    document.getElementById('qmeta').textContent="Today's wisdom";
-    return;
-  }
-  const el=document.getElementById('qtxt');el.innerHTML='<span class="ldots"><span></span><span></span><span></span></span>';
-  if(!S.recentQuotes)S.recentQuotes=[];
-  const avoid=S.recentQuotes.slice(-6);
-  const fact=JOURNAL_FACTS[Math.floor(Math.random()*JOURNAL_FACTS.length)];
-  const prompt=`You are a wise mentor speaking to a young man, age ${PROFILE.age}, named Bayo. Use SIMPLE, PLAIN English — short sentences, everyday words, no fancy or poetic language.
-This is a TRUE fact from his own journals, in his own story — build today's line around THIS ONE fact:
-"${fact}"
 
-His broader context, for tone only: recovering from years of pornography use, performance anxiety with shaking hands when watched, past bullying, financial pressure, Christian faith where courage means staying despite fear.
+<!-- Scripts -->
+<script src="identity-verses.js"></script>
+<script src="script.js"></script>
 
-Rules:
-1. Build it around the ONE fact given above, specifically — mention the real detail (the numbers, the client name, whatever it is)
-2. 2 sentences maximum
-3. Simple, plain English only — a 12-year-old should understand every word
-4. Do NOT repeat these recent quotes or their phrasing: ${avoid.length?avoid.join(' | '):'(none yet)'}
-
-Reply ONLY with the quote. No label, no author, no preamble.`;
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
-    const data=await res.json();const text=data.content?.find(b=>b.type==='text')?.text;
-    if(text&&text.length>10){
-      el.textContent=text;
-      document.getElementById('qmeta').textContent="Today's wisdom";
-      S.recentQuotes.push(text.slice(0,60));if(S.recentQuotes.length>10)S.recentQuotes=S.recentQuotes.slice(-10);
-      S.cachedQuoteText=text;S.cachedQuoteDate=today;save();
-    }else throw new Error();
-  }catch(e){
-    let pool=FQ.filter(q=>!S.recentQuotes.some(r=>q.startsWith(r.slice(0,20))));
-    if(!pool.length)pool=FQ;
-    const pick=pool[Math.floor(Math.random()*pool.length)];
-    el.textContent=pick;document.getElementById('qmeta').textContent="Today's wisdom";
-    S.recentQuotes.push(pick.slice(0,60));if(S.recentQuotes.length>10)S.recentQuotes=S.recentQuotes.slice(-10);
-    S.cachedQuoteText=pick;S.cachedQuoteDate=today;save();
-  }
-}
-function exportD(){S.lastExport=new Date().toISOString();save();const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='arise_backup_'+today+'.json';a.click();URL.revokeObjectURL(url);showToast('Exported \u2713 Save that file safely.');}
-function importD(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const data=JSON.parse(ev.target.result);if(!data.wins)throw new Error();if(confirm('Restore this backup? Current data will be replaced.')){S=Object.assign(def(),data);save();render();showToast('Backup restored \u2713');}}catch{showToast('Could not read that file.');}};reader.readAsText(file);e.target.value='';}
-function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
-async function init(){
-  S=await load();
-  autoClose();
-  render();
-  fetchQ();
-}
-init();
-setInterval(()=>save(),60000);
-</script>
 </body>
 </html>
