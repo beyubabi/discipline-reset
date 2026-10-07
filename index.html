@@ -76,26 +76,6 @@
   <main class="page active" id="pg-home">
     <div class="wrap">
       
-      <!-- Daily Wisdom from AI/Journal -->
-      <div class="quote-card green-theme">
-        <div class="quote-header">
-          <div class="quote-tag">Daily Wisdom &bull; For You</div>
-          <button class="btn-icon-sm" onclick="fetchQ(true)">&#x21BB; New</button>
-        </div>
-        <div class="quote-body" id="qtxt"><span class="loading-dots"><span></span><span></span><span></span></span></div>
-        <div class="quote-meta" id="qmeta">Loading...</div>
-      </div>
-
-      <!-- Recording Quote Carousel -->
-      <div class="quote-card blue-theme">
-        <div class="quote-header">
-          <div class="quote-tag">Words of Wisdom &bull; Voice & Journal</div>
-          <button class="btn-icon-sm" onclick="nextRQ()">&#x21BB; Next</button>
-        </div>
-        <div class="quote-body" id="rqtxt"></div>
-        <div class="quote-meta" id="rqmeta"></div>
-      </div>
-
       <!-- Main Hero -->
       <section class="hero-card">
         <div class="hero-eyebrow">ARISE &bull; JUN 2026 — DEC 2026</div>
@@ -116,16 +96,123 @@
         </div>
       </section>
 
-      <!-- Identity Reminder Box -->
-      <div class="affirmation-box" id="idbox" onclick="nextIdentity()">
-        <div class="aff-tag">WHO YOU ARE TODAY &bull; TAP TO SHUFFLE</div>
-        <div class="aff-text" id="idtxt"></div>
+      <!-- Life Growth Engine & Multi-Horizon Progress Bar -->
+      <div class="growth-engine-card" id="growth-card">
+        <div class="growth-header-row">
+          <div class="growth-title-badge">⚡ LIFE GROWTH ENGINE</div>
+          <div class="growth-velocity-pill" id="growth-velocity-badge">+0.0% Velocity</div>
+        </div>
+
+        <!-- Horizon Switcher Pills -->
+        <div class="horizon-tabs" id="horizon-tabs">
+          <button class="horizon-pill active" data-horizon="daily" onclick="setGrowthHorizon('daily', this)">⚡ Daily</button>
+          <button class="horizon-pill" data-horizon="monthly" onclick="setGrowthHorizon('monthly', this)">📅 Monthly</button>
+          <button class="horizon-pill" data-horizon="annual" onclick="setGrowthHorizon('annual', this)">🎯 2026</button>
+          <button class="horizon-pill" data-horizon="decadal" onclick="setGrowthHorizon('decadal', this)">🏛️ 10-Yr</button>
+        </div>
+
+        <!-- Main Horizon Progress Bar -->
+        <div class="horizon-track-wrap">
+          <div class="horizon-progress-info">
+            <span class="horizon-stage-title" id="horizon-stage-label">Today's Discipline</span>
+            <span class="horizon-pct-display" id="horizon-pct-val" style="color: var(--green);">0%</span>
+          </div>
+          <div class="horizon-bar-track">
+            <div class="horizon-bar-fill" id="horizon-bar-fill" style="width: 0%; background: linear-gradient(90deg, #10B981, #06B6D4);"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic 3-Cell Metrics Grid -->
+        <div class="horizon-metrics-grid" id="horizon-metrics-grid">
+          <div class="horizon-metric-cell">
+            <div class="horizon-metric-val" id="h-met-1">0 / 12</div>
+            <div class="horizon-metric-lbl" id="h-lbl-1">Habits Done</div>
+          </div>
+          <div class="horizon-metric-cell">
+            <div class="horizon-metric-val" id="h-met-2" style="color: var(--green);">+0.0%</div>
+            <div class="horizon-metric-lbl" id="h-lbl-2">Daily Gain</div>
+          </div>
+          <div class="horizon-metric-cell">
+            <div class="horizon-metric-val" id="h-met-3" style="color: var(--amber);">Active</div>
+            <div class="horizon-metric-lbl" id="h-lbl-3">Day Status</div>
+          </div>
+        </div>
+
+        <div class="horizon-insight-note" id="horizon-insight-text">
+          Complete daily habits to compound your self-mastery velocity.
+        </div>
       </div>
 
-      <!-- Reflection Prompt Box -->
-      <div class="card" style="border-left: 3px solid var(--green); background: rgba(16, 185, 129, 0.05);">
-        <div class="aff-tag" style="color: var(--green);">TODAY'S HARD QUESTION</div>
-        <div class="aff-text" id="pq" style="color: #D1FAE5; font-style: italic;"></div>
+      <!-- Organized Unified Daily Focus & Wisdom Hub Deck -->
+      <div class="focus-hub-card" id="focus-hub-card">
+        <!-- Segmented Tab Header -->
+        <div class="focus-hub-header">
+          <div class="focus-hub-tabs" id="focus-hub-tabs">
+            <button class="focus-tab active" data-hub="wisdom" onclick="setFocusHubTab('wisdom', this)">💡 Wisdom (474)</button>
+            <button class="focus-tab" data-hub="identity" onclick="setFocusHubTab('identity', this)">✝ Identity</button>
+            <button class="focus-tab" data-hub="question" onclick="setFocusHubTab('question', this)">🎯 Hard Question</button>
+            <button class="focus-tab" data-hub="reflection" onclick="setFocusHubTab('reflection', this)">✨ Perspective</button>
+          </div>
+        </div>
+
+        <!-- 1. Wisdom View (474 Daily Lessons) -->
+        <div class="focus-hub-pane active" id="pane-wisdom">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" id="wisdom-theme-tag">💡 LIFE WISDOM</div>
+            <div class="wisdom-prog-tracker" id="wisdom-prog-tag">Quote #1 of 474 &bull; Cycle 1</div>
+          </div>
+          <div class="wisdom-quote-text" id="wisdom-quote-body">"Loading today's wisdom..."</div>
+          
+          <div class="wisdom-actions-bar">
+            <div class="wisdom-nav-group">
+              <button class="btn-wisdom-nav" onclick="navWisdom(-1)">← Prev</button>
+              <button class="btn-wisdom-nav" onclick="navWisdom(1)">Next →</button>
+              <button class="btn-wisdom-nav" onclick="shuffleWisdom()">🔀 Shuffle</button>
+            </div>
+            <button class="btn-wisdom-nav" style="color: #60A5FA; border-color: rgba(59, 130, 246, 0.3);" onclick="openQuotesVault()">📚 Browse 474 Vault</button>
+          </div>
+        </div>
+
+        <!-- 2. Identity Anchor View -->
+        <div class="focus-hub-pane" id="pane-identity">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" style="background: rgba(245, 158, 11, 0.15); color: var(--amber);">✝ WHO YOU ARE TODAY</div>
+            <button class="btn-icon-sm" style="font-size: 11px; padding: 2px 8px; color: var(--amber);" onclick="nextIdentity()">&#x21BB; Next Truth</button>
+          </div>
+          <div class="wisdom-quote-text" id="idtxt" style="color: #FEF3C7; font-size: 14.5px;"></div>
+          <div class="wisdom-actions-bar">
+            <button class="btn-wisdom-nav" onclick="nextIdentity()">🔀 Next Declaration</button>
+            <button class="btn-wisdom-nav" style="color: var(--amber); border-color: rgba(245, 158, 11, 0.3);" onclick="nav('identity', document.querySelector('[data-tab=identity]'))">✝ Open 140 Scriptures</button>
+          </div>
+        </div>
+
+        <!-- 3. Daily Hard Question View -->
+        <div class="focus-hub-pane" id="pane-question">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--green);">🎯 TODAY'S HARD QUESTION</div>
+            <button class="btn-icon-sm" style="font-size: 11px; padding: 2px 8px; color: var(--green);" onclick="nextPrompt()">&#x21BB; New Question</button>
+          </div>
+          <div class="wisdom-quote-text" id="pq" style="color: #D1FAE5; font-style: italic; font-size: 14px;"></div>
+          <div class="wisdom-actions-bar">
+            <button class="btn-wisdom-nav" onclick="nextPrompt()">🔀 Cycle Question</button>
+            <button class="btn-wisdom-nav" style="color: var(--green); border-color: rgba(16, 185, 129, 0.3);" onclick="nav('review', document.querySelector('[data-tab=review]'))">📖 Journal Reflection</button>
+          </div>
+        </div>
+
+        <!-- 4. Personal Perspective View -->
+        <div class="focus-hub-pane" id="pane-reflection">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" style="background: rgba(139, 92, 246, 0.15); color: #A78BFA;">✨ PERSONAL STORY FACT</div>
+            <button class="btn-icon-sm" style="font-size: 11px; padding: 2px 8px; color: #A78BFA;" onclick="fetchQ(true)">&#x21BB; Refresh</button>
+          </div>
+          <div class="wisdom-quote-text" id="qtxt" style="color: #EDE9FE; font-size: 14px; line-height: 1.6;">
+            <span class="loading-dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="wisdom-actions-bar">
+            <span style="font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted);" id="qmeta">Real Journal Truth</span>
+            <button class="btn-wisdom-nav" onclick="fetchQ(true)">✨ New Insight</button>
+          </div>
+        </div>
       </div>
 
       <!-- 7-Day Performance Sparkline Bar -->
@@ -684,11 +771,80 @@
 
 </div>
 
+<!-- Quotes Vault Modal (474 Daily Lessons & Wisdom) -->
+<div class="vault-modal-overlay" id="vault-modal">
+  <div class="vault-modal-box">
+    <div class="vault-modal-header">
+      <div class="vault-modal-title">
+        <span>📚</span>
+        <span>474 Master Wisdom Lessons</span>
+      </div>
+      <button class="btn-icon-sm" onclick="closeQuotesVault()">✕ Close</button>
+    </div>
+    <div style="padding: 12px 20px 0;">
+      <input class="app-input" type="text" id="vault-search-input" placeholder="Search 474 quotes (e.g. ego, relationship, money, friend, courage)..." oninput="filterVaultQuotes()"/>
+      <div class="filter-pills" id="vault-theme-filters" style="margin-top: 10px;">
+        <button class="filter-chip active" data-vtheme="all" onclick="setVaultThemeFilter('all', this)">All (474)</button>
+        <button class="filter-chip" data-vtheme="Relationships" onclick="setVaultThemeFilter('Relationships', this)">🤝 Relationships</button>
+        <button class="filter-chip" data-vtheme="Work and achievement" onclick="setVaultThemeFilter('Work and achievement', this)">⚡ Work</button>
+        <button class="filter-chip" data-vtheme="Life wisdom" onclick="setVaultThemeFilter('Life wisdom', this)">💡 Life Wisdom</button>
+        <button class="filter-chip" data-vtheme="Mindset and self-knowledge" onclick="setVaultThemeFilter('Mindset and self-knowledge', this)">🧠 Mindset</button>
+        <button class="filter-chip" data-vtheme="Time and priorities" onclick="setVaultThemeFilter('Time and priorities', this)">⏳ Time</button>
+        <button class="filter-chip" data-vtheme="Resilience and healing" onclick="setVaultThemeFilter('Resilience and healing', this)">🛡️ Resilience</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted);">
+        <span id="vault-results-count">474 Quotes Available</span>
+        <span>Tap any quote to set active</span>
+      </div>
+    </div>
+    <div class="vault-modal-body" id="vault-list-container"></div>
+  </div>
+</div>
+
+<!-- Celebration Victory Modal & Confetti Canvas -->
+<canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+<div class="celebration-modal-overlay" id="celebration-modal">
+  <div class="celebration-modal-box">
+    <div class="celebration-glow"></div>
+    <div class="celebration-badge-icon">🏆</div>
+    <h2 class="celebration-title">DAY CONQUERED!</h2>
+    <div class="celebration-subtitle">You showed up, held the line, and built unshakable discipline today.</div>
+
+    <div class="celebration-stats-grid">
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-streak-val">🔥 0</div>
+        <div class="cel-stat-lbl">Active Streak</div>
+      </div>
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-habits-val">14/14</div>
+        <div class="cel-stat-lbl">Habits Mastered</div>
+      </div>
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-workout-val">150 Reps</div>
+        <div class="cel-stat-lbl">Push / Sit-ups / Squats</div>
+      </div>
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-wins-val">0 Days</div>
+        <div class="cel-stat-lbl">Lifetime Wins</div>
+      </div>
+    </div>
+
+    <div class="celebration-declaration-box">
+      <div class="cel-decl-tag">✝ IDENTITY SEALED</div>
+      <div class="cel-decl-text" id="cel-decl-text">"I am God's workmanship, created in Christ Jesus for good works. Sin has no dominion over me."</div>
+    </div>
+
+    <button class="btn-celebration-close" onclick="closeCelebrationModal()">Lock In & Rest Well 🛡️</button>
+  </div>
+</div>
+
 <!-- Toast Container -->
 <div class="toast" id="toast"></div>
 
 <!-- Scripts -->
 <script src="identity-verses.js"></script>
+<script src="wisdom-quotes.js"></script>
 <script src="script.js"></script>
 
 </body>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
@@ -1646,6 +1646,662 @@ h1, h2, h3, h4, .font-heading {
   color: var(--red);
 }
 
+/* ==========================================================================
+   LIFE GROWTH ENGINE & MULTI-HORIZON PROGRESS BAR
+   ========================================================================== */
+.growth-engine-card {
+  background: linear-gradient(145deg, #0F172A, #090E1A);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.growth-engine-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #10B981, #06B6D4, #F59E0B, #8B5CF6);
+}
+
+.growth-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.growth-title-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.growth-velocity-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green-light);
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+}
+
+/* Horizon Tabs Selector */
+.horizon-tabs {
+  display: flex;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  border: 1px solid var(--border-subtle);
+}
+
+.horizon-pill {
+  flex: 1;
+  padding: 7px 4px;
+  text-align: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.horizon-pill:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.horizon-pill.active {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.horizon-pill.active[data-horizon="daily"] { color: var(--green-light); border-color: rgba(16, 185, 129, 0.35); }
+.horizon-pill.active[data-horizon="monthly"] { color: #38BDF8; border-color: rgba(56, 189, 248, 0.35); }
+.horizon-pill.active[data-horizon="annual"] { color: var(--amber-light); border-color: rgba(245, 158, 11, 0.35); }
+.horizon-pill.active[data-horizon="decadal"] { color: #C084FC; border-color: rgba(192, 132, 252, 0.35); }
+
+/* Progress Bar Track & Glow */
+.horizon-track-wrap {
+  margin-bottom: 12px;
+}
+
+.horizon-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.horizon-stage-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.horizon-pct-display {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.horizon-bar-track {
+  width: 100%;
+  height: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+.horizon-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s;
+  position: relative;
+}
+
+.horizon-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2.5s infinite;
+}
+
+/* 3-Cell Horizon Metrics Grid */
+.horizon-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.horizon-metric-cell {
+  text-align: center;
+}
+
+.horizon-metric-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.horizon-metric-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.horizon-insight-note {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid var(--green);
+}
+
+/* ==========================================================================
+   STREAMLINED MASTER WISDOM & 474 QUOTES VAULT
+   ========================================================================== */
+.master-wisdom-card {
+  background: linear-gradient(135deg, #0E1A30, #080D18);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.master-wisdom-card:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.wisdom-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.wisdom-theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(59, 130, 246, 0.15);
+  color: #60A5FA;
+}
+
+.wisdom-prog-tracker {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.wisdom-quote-text {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #F8FAFC;
+  font-weight: 500;
+  font-style: normal;
+  margin-bottom: 12px;
+  min-height: 48px;
+}
+
+.wisdom-actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.wisdom-nav-group {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-wisdom-nav {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-wisdom-nav:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Quotes Vault Modal */
+.vault-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.vault-modal-overlay.open {
+  display: flex;
+}
+
+.vault-modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 580px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.vault-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vault-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vault-modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.vault-item-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.vault-item-card:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: var(--bg-card-hover);
+}
+
+.vault-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.vault-item-quote {
+  font-size: 13px;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+/* Daily Anchors (Identity + Reflection) Compact Container */
+.daily-anchors-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.anchor-pill-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.anchor-pill-box:hover {
+  border-color: var(--border-medium);
+  background: var(--bg-card-hover);
+}
+
+/* ==========================================================================
+   ORGANIZED UNIFIED DAILY FOCUS & WISDOM HUB
+   ========================================================================== */
+.focus-hub-card {
+  background: linear-gradient(135deg, rgba(14, 26, 48, 0.95), rgba(8, 13, 24, 0.98));
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.focus-hub-card:hover {
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+.focus-hub-header {
+  margin-bottom: 14px;
+}
+
+.focus-hub-tabs {
+  display: flex;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 3px;
+  border-radius: var(--radius-full);
+  gap: 3px;
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.focus-hub-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.focus-tab {
+  flex: 1;
+  min-width: fit-content;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  font-size: 11px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.focus-tab:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.focus-tab.active {
+  background: rgba(59, 130, 246, 0.22);
+  color: #60A5FA;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+}
+
+.focus-hub-pane {
+  display: none;
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+.focus-hub-pane.active {
+  display: block;
+}
+
+/* ==========================================================================
+   VICTORY CELEBRATION MODAL & CONFETTI CANVAS
+   ========================================================================== */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1100;
+  display: none;
+}
+
+.celebration-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 13, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 1150;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.celebration-modal-overlay.open {
+  display: flex;
+  opacity: 1;
+}
+
+.celebration-modal-box {
+  background: linear-gradient(145deg, #0F1D36, #070B14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 480px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 50px rgba(245, 158, 11, 0.15);
+  position: relative;
+  overflow: hidden;
+  transform: scale(0.92);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.celebration-modal-overlay.open .celebration-modal-box {
+  transform: scale(1);
+}
+
+.celebration-glow {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.35), transparent 70%);
+  filter: blur(25px);
+  pointer-events: none;
+}
+
+.celebration-badge-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+  display: inline-block;
+  animation: bounceTrophy 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes bounceTrophy {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-8px) scale(1.08); }
+}
+
+.celebration-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-family: 'Space Grotesk', sans-serif;
+  background: linear-gradient(135deg, #FDE68A, #F59E0B, #EF4444);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+
+.celebration-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 20px;
+  padding: 0 10px;
+}
+
+.celebration-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.cel-stat-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+}
+
+.cel-stat-val {
+  font-size: 16px;
+  font-weight: 800;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--green);
+  margin-bottom: 2px;
+}
+
+.cel-stat-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.celebration-declaration-box {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  text-align: left;
+  margin-bottom: 22px;
+}
+
+.cel-decl-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+
+.cel-decl-text {
+  font-size: 12.5px;
+  color: #D1FAE5;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.btn-celebration-close {
+  width: 100%;
+  height: 48px;
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #042F1A;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-celebration-close:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(16, 185, 129, 0.5);
+  filter: brightness(1.08);
+}
+
+.btn-celebration-close:active {
+  transform: translateY(0);
+}
+
+/* Physical Workout Triad Pill in Morning block */
+.triad-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--green);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  margin-bottom: 8px;
+}
+
 /* Mobile Responsiveness adjustments */
 @media (max-width: 480px) {
   .hero-heading { font-size: 27px; }
@@ -1653,7 +2309,14 @@ h1, h2, h3, h4, .font-heading {
   .t-date { font-size: 18px; }
   .wrap { padding: 12px 12px 100px; }
   .nav-tab { padding: 7px 10px; font-size: 10px; }
+  .horizon-pill { font-size: 10px; padding: 6px 2px; }
+  .horizon-metric-val { font-size: 13px; }
+  .focus-tab { font-size: 10.5px; padding: 5px 10px; }
+  .celebration-modal-box { padding: 22px 16px; }
+  .celebration-title { font-size: 22px; }
 }
+
+
 
 </style>
 </head>
@@ -1712,26 +2375,6 @@ h1, h2, h3, h4, .font-heading {
   <main class="page active" id="pg-home">
     <div class="wrap">
       
-      <!-- Daily Wisdom from AI/Journal -->
-      <div class="quote-card green-theme">
-        <div class="quote-header">
-          <div class="quote-tag">Daily Wisdom &bull; For You</div>
-          <button class="btn-icon-sm" onclick="fetchQ(true)">&#x21BB; New</button>
-        </div>
-        <div class="quote-body" id="qtxt"><span class="loading-dots"><span></span><span></span><span></span></span></div>
-        <div class="quote-meta" id="qmeta">Loading...</div>
-      </div>
-
-      <!-- Recording Quote Carousel -->
-      <div class="quote-card blue-theme">
-        <div class="quote-header">
-          <div class="quote-tag">Words of Wisdom &bull; Voice & Journal</div>
-          <button class="btn-icon-sm" onclick="nextRQ()">&#x21BB; Next</button>
-        </div>
-        <div class="quote-body" id="rqtxt"></div>
-        <div class="quote-meta" id="rqmeta"></div>
-      </div>
-
       <!-- Main Hero -->
       <section class="hero-card">
         <div class="hero-eyebrow">ARISE &bull; JUN 2026 — DEC 2026</div>
@@ -1752,16 +2395,123 @@ h1, h2, h3, h4, .font-heading {
         </div>
       </section>
 
-      <!-- Identity Reminder Box -->
-      <div class="affirmation-box" id="idbox" onclick="nextIdentity()">
-        <div class="aff-tag">WHO YOU ARE TODAY &bull; TAP TO SHUFFLE</div>
-        <div class="aff-text" id="idtxt"></div>
+      <!-- Life Growth Engine & Multi-Horizon Progress Bar -->
+      <div class="growth-engine-card" id="growth-card">
+        <div class="growth-header-row">
+          <div class="growth-title-badge">⚡ LIFE GROWTH ENGINE</div>
+          <div class="growth-velocity-pill" id="growth-velocity-badge">+0.0% Velocity</div>
+        </div>
+
+        <!-- Horizon Switcher Pills -->
+        <div class="horizon-tabs" id="horizon-tabs">
+          <button class="horizon-pill active" data-horizon="daily" onclick="setGrowthHorizon('daily', this)">⚡ Daily</button>
+          <button class="horizon-pill" data-horizon="monthly" onclick="setGrowthHorizon('monthly', this)">📅 Monthly</button>
+          <button class="horizon-pill" data-horizon="annual" onclick="setGrowthHorizon('annual', this)">🎯 2026</button>
+          <button class="horizon-pill" data-horizon="decadal" onclick="setGrowthHorizon('decadal', this)">🏛️ 10-Yr</button>
+        </div>
+
+        <!-- Main Horizon Progress Bar -->
+        <div class="horizon-track-wrap">
+          <div class="horizon-progress-info">
+            <span class="horizon-stage-title" id="horizon-stage-label">Today's Discipline</span>
+            <span class="horizon-pct-display" id="horizon-pct-val" style="color: var(--green);">0%</span>
+          </div>
+          <div class="horizon-bar-track">
+            <div class="horizon-bar-fill" id="horizon-bar-fill" style="width: 0%; background: linear-gradient(90deg, #10B981, #06B6D4);"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic 3-Cell Metrics Grid -->
+        <div class="horizon-metrics-grid" id="horizon-metrics-grid">
+          <div class="horizon-metric-cell">
+            <div class="horizon-metric-val" id="h-met-1">0 / 12</div>
+            <div class="horizon-metric-lbl" id="h-lbl-1">Habits Done</div>
+          </div>
+          <div class="horizon-metric-cell">
+            <div class="horizon-metric-val" id="h-met-2" style="color: var(--green);">+0.0%</div>
+            <div class="horizon-metric-lbl" id="h-lbl-2">Daily Gain</div>
+          </div>
+          <div class="horizon-metric-cell">
+            <div class="horizon-metric-val" id="h-met-3" style="color: var(--amber);">Active</div>
+            <div class="horizon-metric-lbl" id="h-lbl-3">Day Status</div>
+          </div>
+        </div>
+
+        <div class="horizon-insight-note" id="horizon-insight-text">
+          Complete daily habits to compound your self-mastery velocity.
+        </div>
       </div>
 
-      <!-- Reflection Prompt Box -->
-      <div class="card" style="border-left: 3px solid var(--green); background: rgba(16, 185, 129, 0.05);">
-        <div class="aff-tag" style="color: var(--green);">TODAY'S HARD QUESTION</div>
-        <div class="aff-text" id="pq" style="color: #D1FAE5; font-style: italic;"></div>
+      <!-- Organized Unified Daily Focus & Wisdom Hub Deck -->
+      <div class="focus-hub-card" id="focus-hub-card">
+        <!-- Segmented Tab Header -->
+        <div class="focus-hub-header">
+          <div class="focus-hub-tabs" id="focus-hub-tabs">
+            <button class="focus-tab active" data-hub="wisdom" onclick="setFocusHubTab('wisdom', this)">💡 Wisdom (474)</button>
+            <button class="focus-tab" data-hub="identity" onclick="setFocusHubTab('identity', this)">✝ Identity</button>
+            <button class="focus-tab" data-hub="question" onclick="setFocusHubTab('question', this)">🎯 Hard Question</button>
+            <button class="focus-tab" data-hub="reflection" onclick="setFocusHubTab('reflection', this)">✨ Perspective</button>
+          </div>
+        </div>
+
+        <!-- 1. Wisdom View (474 Daily Lessons) -->
+        <div class="focus-hub-pane active" id="pane-wisdom">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" id="wisdom-theme-tag">💡 LIFE WISDOM</div>
+            <div class="wisdom-prog-tracker" id="wisdom-prog-tag">Quote #1 of 474 &bull; Cycle 1</div>
+          </div>
+          <div class="wisdom-quote-text" id="wisdom-quote-body">"Loading today's wisdom..."</div>
+          
+          <div class="wisdom-actions-bar">
+            <div class="wisdom-nav-group">
+              <button class="btn-wisdom-nav" onclick="navWisdom(-1)">← Prev</button>
+              <button class="btn-wisdom-nav" onclick="navWisdom(1)">Next →</button>
+              <button class="btn-wisdom-nav" onclick="shuffleWisdom()">🔀 Shuffle</button>
+            </div>
+            <button class="btn-wisdom-nav" style="color: #60A5FA; border-color: rgba(59, 130, 246, 0.3);" onclick="openQuotesVault()">📚 Browse 474 Vault</button>
+          </div>
+        </div>
+
+        <!-- 2. Identity Anchor View -->
+        <div class="focus-hub-pane" id="pane-identity">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" style="background: rgba(245, 158, 11, 0.15); color: var(--amber);">✝ WHO YOU ARE TODAY</div>
+            <button class="btn-icon-sm" style="font-size: 11px; padding: 2px 8px; color: var(--amber);" onclick="nextIdentity()">&#x21BB; Next Truth</button>
+          </div>
+          <div class="wisdom-quote-text" id="idtxt" style="color: #FEF3C7; font-size: 14.5px;"></div>
+          <div class="wisdom-actions-bar">
+            <button class="btn-wisdom-nav" onclick="nextIdentity()">🔀 Next Declaration</button>
+            <button class="btn-wisdom-nav" style="color: var(--amber); border-color: rgba(245, 158, 11, 0.3);" onclick="nav('identity', document.querySelector('[data-tab=identity]'))">✝ Open 140 Scriptures</button>
+          </div>
+        </div>
+
+        <!-- 3. Daily Hard Question View -->
+        <div class="focus-hub-pane" id="pane-question">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--green);">🎯 TODAY'S HARD QUESTION</div>
+            <button class="btn-icon-sm" style="font-size: 11px; padding: 2px 8px; color: var(--green);" onclick="nextPrompt()">&#x21BB; New Question</button>
+          </div>
+          <div class="wisdom-quote-text" id="pq" style="color: #D1FAE5; font-style: italic; font-size: 14px;"></div>
+          <div class="wisdom-actions-bar">
+            <button class="btn-wisdom-nav" onclick="nextPrompt()">🔀 Cycle Question</button>
+            <button class="btn-wisdom-nav" style="color: var(--green); border-color: rgba(16, 185, 129, 0.3);" onclick="nav('review', document.querySelector('[data-tab=review]'))">📖 Journal Reflection</button>
+          </div>
+        </div>
+
+        <!-- 4. Personal Perspective View -->
+        <div class="focus-hub-pane" id="pane-reflection">
+          <div class="wisdom-top-row">
+            <div class="wisdom-theme-badge" style="background: rgba(139, 92, 246, 0.15); color: #A78BFA;">✨ PERSONAL STORY FACT</div>
+            <button class="btn-icon-sm" style="font-size: 11px; padding: 2px 8px; color: #A78BFA;" onclick="fetchQ(true)">&#x21BB; Refresh</button>
+          </div>
+          <div class="wisdom-quote-text" id="qtxt" style="color: #EDE9FE; font-size: 14px; line-height: 1.6;">
+            <span class="loading-dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="wisdom-actions-bar">
+            <span style="font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted);" id="qmeta">Real Journal Truth</span>
+            <button class="btn-wisdom-nav" onclick="fetchQ(true)">✨ New Insight</button>
+          </div>
+        </div>
       </div>
 
       <!-- 7-Day Performance Sparkline Bar -->
@@ -1816,43 +2566,72 @@ h1, h2, h3, h4, .font-heading {
   </main>
 
   <!-- =========================================================================
-       PAGE 2: WHO I AM IN CHRIST (140 VERSES)
+       PAGE 2: WHO I AM IN CHRIST (140 NLT NEW TESTAMENT GUIDE)
        ========================================================================= -->
   <section class="page" id="pg-identity">
     <div class="wrap">
       
+      <!-- Compact Confession Card -->
       <div class="identity-hero">
-        <div class="id-hero-tag">DAILY IDENTITY PROMISE</div>
-        <div class="id-hero-title" id="daily-id-ref">Ephesians 1:4</div>
-        <div class="id-hero-verse" id="daily-id-verse">"For he chose us in him before the creation of the world to be holy and blameless in his sight."</div>
-        <div class="id-hero-decl" id="daily-id-decl">"I was chosen before the foundation of the world to be holy and blameless in His sight."</div>
-        <div class="id-actions-row">
-          <button class="btn-primary" style="height: 38px; padding: 0 14px; font-size: 12px;" onclick="nextDailyVerse()">Next Declaration &rarr;</button>
-          <button class="btn-icon-sm" style="padding: 0 14px; height: 38px;" onclick="markDailyMeditated()">✓ Meditated</button>
+        <div class="id-hero-tag">COMPACT CONFESSION &bull; WHO I AM IN CHRIST</div>
+        <div class="id-hero-verse" style="font-size: 14px; font-weight: 500; font-style: normal; color: #F1F5F9; line-height: 1.65;" id="confession-text">
+          "I belong to Jesus Christ. By faith, I am born of God, forgiven, reconciled, justified, adopted, and made new. I am united with Christ, indwelt and sealed by the Holy Spirit, and included in God’s people. I am not condemned, abandoned, or separated from God’s love. I am God’s workmanship, called to holiness, good works, loving service, and witness. Christ is my life, strength, wisdom, righteousness, peace, and hope. God is working in me, keeping me, transforming me, and bringing me toward final glory."
+        </div>
+        <div class="id-actions-row" style="margin-top: 12px;">
+          <button class="btn-primary" style="height: 38px; padding: 0 14px; font-size: 12px;" onclick="copyConfession()">📋 Copy Confession</button>
+          <button class="btn-icon-sm" style="padding: 0 14px; height: 38px;" onclick="shuffleDailyPassage()">⚡ Daily Passage &rarr;</button>
         </div>
       </div>
 
-      <!-- Search & Stats Bar -->
-      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-        <input class="app-input" type="text" id="verse-search" placeholder="Search 140 verses (e.g., conqueror, fear, peace)..." oninput="filterVerses()"/>
+      <!-- Today's Highlighted Scripture -->
+      <div class="card" style="border-left: 3px solid var(--amber); background: var(--amber-glow); margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <div class="aff-tag" style="color: var(--amber);" id="daily-id-tag">TODAY'S DECLARATION (#1)</div>
+          <span class="font-mono" style="font-size: 10px; color: var(--amber);" id="daily-id-sec">1. New life</span>
+        </div>
+        <div style="font-size: 18px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; color: var(--text-main);" id="daily-id-ref">John 1:12–13</div>
+        <div style="font-size: 13px; color: #FEF3C7; line-height: 1.55; margin: 8px 0;" id="daily-id-summary">Those who receive Christ and believe in him become God’s children, born of God.</div>
+        <div style="background: rgba(0,0,0,0.3); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; color: #FFFFFF;" id="daily-id-decl">
+          "I have received Christ and believed in His name; I am born of God and am His beloved child."
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+          <a id="daily-nlt-link" href="https://www.biblegateway.com/passage/?search=John+1%3A12-13&version=NLT" target="_blank" rel="noopener noreferrer" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--amber);text-decoration:none;">Read in NLT ↗</a>
+          <button class="btn-icon-sm" onclick="markDailyMeditated()">✓ Mark Meditated</button>
+        </div>
       </div>
 
-      <!-- Category Filter Pills -->
+      <!-- How to use this guide Box -->
+      <div class="card" style="padding: 14px 16px; background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2);">
+        <div class="aff-tag" style="color: var(--green);">HOW TO USE THIS 140-PASSAGE GUIDE IN THE NLT</div>
+        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">
+          Read one section at a time in the NLT. For each passage, reflect on 3 things:
+          <br/><strong>1. What God has done</strong> &bull; <strong>2. Who the believer is</strong> &bull; <strong>3. How to respond today</strong>.
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div style="margin: 12px 0;">
+        <input class="app-input" type="text" id="verse-search" placeholder="Search 140 passages (e.g., Romans 8, conqueror, peace, spirit)..." oninput="filterVerses()"/>
+      </div>
+
+      <!-- 10 Section Category Filter Pills -->
       <div class="filter-pills" id="verse-categories">
-        <button class="filter-chip active" data-cat="all" onclick="setVerseCategory('all', this)">All (140)</button>
-        <button class="filter-chip" data-cat="accepted" onclick="setVerseCategory('accepted', this)">Accepted & Loved</button>
-        <button class="filter-chip" data-cat="secure" onclick="setVerseCategory('secure', this)">Secure & Protected</button>
-        <button class="filter-chip" data-cat="significant" onclick="setVerseCategory('significant', this)">Significant & Purpose</button>
-        <button class="filter-chip" data-cat="victorious" onclick="setVerseCategory('victorious', this)">Victorious & Free</button>
-        <button class="filter-chip" data-cat="newcreation" onclick="setVerseCategory('newcreation', this)">New Creation</button>
-        <button class="filter-chip" data-cat="empowered" onclick="setVerseCategory('empowered', this)">Empowered & Strong</button>
-        <button class="filter-chip" data-cat="peace" onclick="setVerseCategory('peace', this)">Peace & Rest</button>
-        <button class="filter-chip" data-cat="wisdom" onclick="setVerseCategory('wisdom', this)">Wisdom & Diligence</button>
+        <button class="filter-chip active" data-sec="all" onclick="setVerseSection('all', this)">All (140)</button>
+        <button class="filter-chip" data-sec="sec1" onclick="setVerseSection('sec1', this)">1. New Life (1–14)</button>
+        <button class="filter-chip" data-sec="sec2" onclick="setVerseSection('sec2', this)">2. Justification (15–28)</button>
+        <button class="filter-chip" data-sec="sec3" onclick="setVerseSection('sec3', this)">3. Adoption & Family (29–42)</button>
+        <button class="filter-chip" data-sec="sec4" onclick="setVerseSection('sec4', this)">4. Union in Christ (43–56)</button>
+        <button class="filter-chip" data-sec="sec5" onclick="setVerseSection('sec5', this)">5. Love & Security (57–70)</button>
+        <button class="filter-chip" data-sec="sec6" onclick="setVerseSection('sec6', this)">6. Holy Spirit (71–84)</button>
+        <button class="filter-chip" data-sec="sec7" onclick="setVerseSection('sec7', this)">7. Calling & Works (85–98)</button>
+        <button class="filter-chip" data-sec="sec8" onclick="setVerseSection('sec8', this)">8. Authority & Victory (99–112)</button>
+        <button class="filter-chip" data-sec="sec9" onclick="setVerseSection('sec9', this)">9. Community & Love (113–126)</button>
+        <button class="filter-chip" data-sec="sec10" onclick="setVerseSection('sec10', this)">10. Holiness & Glory (127–140)</button>
       </div>
 
       <div class="section-header">
-        <div class="section-title">DECLARATIONS LIBRARY</div>
-        <div class="section-extra" id="verse-count-badge">0 / 140</div>
+        <div class="section-title">140 NEW TESTAMENT PASSAGES</div>
+        <div class="section-extra" id="verse-count-badge">0 / 140 Meditated</div>
       </div>
 
       <div id="verses-list"></div>
@@ -2291,1154 +3070,817 @@ h1, h2, h3, h4, .font-heading {
 
 </div>
 
+<!-- Quotes Vault Modal (474 Daily Lessons & Wisdom) -->
+<div class="vault-modal-overlay" id="vault-modal">
+  <div class="vault-modal-box">
+    <div class="vault-modal-header">
+      <div class="vault-modal-title">
+        <span>📚</span>
+        <span>474 Master Wisdom Lessons</span>
+      </div>
+      <button class="btn-icon-sm" onclick="closeQuotesVault()">✕ Close</button>
+    </div>
+    <div style="padding: 12px 20px 0;">
+      <input class="app-input" type="text" id="vault-search-input" placeholder="Search 474 quotes (e.g. ego, relationship, money, friend, courage)..." oninput="filterVaultQuotes()"/>
+      <div class="filter-pills" id="vault-theme-filters" style="margin-top: 10px;">
+        <button class="filter-chip active" data-vtheme="all" onclick="setVaultThemeFilter('all', this)">All (474)</button>
+        <button class="filter-chip" data-vtheme="Relationships" onclick="setVaultThemeFilter('Relationships', this)">🤝 Relationships</button>
+        <button class="filter-chip" data-vtheme="Work and achievement" onclick="setVaultThemeFilter('Work and achievement', this)">⚡ Work</button>
+        <button class="filter-chip" data-vtheme="Life wisdom" onclick="setVaultThemeFilter('Life wisdom', this)">💡 Life Wisdom</button>
+        <button class="filter-chip" data-vtheme="Mindset and self-knowledge" onclick="setVaultThemeFilter('Mindset and self-knowledge', this)">🧠 Mindset</button>
+        <button class="filter-chip" data-vtheme="Time and priorities" onclick="setVaultThemeFilter('Time and priorities', this)">⏳ Time</button>
+        <button class="filter-chip" data-vtheme="Resilience and healing" onclick="setVaultThemeFilter('Resilience and healing', this)">🛡️ Resilience</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted);">
+        <span id="vault-results-count">474 Quotes Available</span>
+        <span>Tap any quote to set active</span>
+      </div>
+    </div>
+    <div class="vault-modal-body" id="vault-list-container"></div>
+  </div>
+</div>
+
+<!-- Celebration Victory Modal & Confetti Canvas -->
+<canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+<div class="celebration-modal-overlay" id="celebration-modal">
+  <div class="celebration-modal-box">
+    <div class="celebration-glow"></div>
+    <div class="celebration-badge-icon">🏆</div>
+    <h2 class="celebration-title">DAY CONQUERED!</h2>
+    <div class="celebration-subtitle">You showed up, held the line, and built unshakable discipline today.</div>
+
+    <div class="celebration-stats-grid">
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-streak-val">🔥 0</div>
+        <div class="cel-stat-lbl">Active Streak</div>
+      </div>
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-habits-val">14/14</div>
+        <div class="cel-stat-lbl">Habits Mastered</div>
+      </div>
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-workout-val">150 Reps</div>
+        <div class="cel-stat-lbl">Push / Sit-ups / Squats</div>
+      </div>
+      <div class="cel-stat-card">
+        <div class="cel-stat-val" id="cel-wins-val">0 Days</div>
+        <div class="cel-stat-lbl">Lifetime Wins</div>
+      </div>
+    </div>
+
+    <div class="celebration-declaration-box">
+      <div class="cel-decl-tag">✝ IDENTITY SEALED</div>
+      <div class="cel-decl-text" id="cel-decl-text">"I am God's workmanship, created in Christ Jesus for good works. Sin has no dominion over me."</div>
+    </div>
+
+    <button class="btn-celebration-close" onclick="closeCelebrationModal()">Lock In & Rest Well 🛡️</button>
+  </div>
+</div>
+
 <!-- Toast Container -->
 <div class="toast" id="toast"></div>
 
 <!-- Scripts -->
 <script>
-// 140 Biblical Declarations: Who I Am in Christ Jesus
-// Organized into foundational pillars for daily meditation, renewal, and spiritual victory
+// ==========================================================================
+// Who I Am, What I Have, and What I Can Do in Christ
+// A 140-Passage New Testament Guide for Reading in the New Living Translation (NLT)
+// ==========================================================================
 
-const IDENTITY_VERSES = [
-  // --- PILLAR 1: ACCEPTED & LOVED IN CHRIST ---
-  {
-    id: 1,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "John 1:12",
-    verse: "Yet to all who did receive him, to those who believed in his name, he gave the right to become children of God.",
-    declaration: "I am a legitimate child of God, welcomed and adopted into His eternal family."
-  },
-  {
-    id: 2,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "John 15:15",
-    verse: "I no longer call you servants, because a servant does not know his master's business. Instead, I have called you friends.",
-    declaration: "I am a friend of Jesus Christ, invited into personal relationship with Him."
-  },
-  {
-    id: 3,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Romans 5:1",
-    verse: "Therefore, since we have been justified through faith, we have peace with God through our Lord Jesus Christ.",
-    declaration: "I am justified by faith and have total, unbreakable peace with God."
-  },
-  {
-    id: 4,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Romans 5:8",
-    verse: "But God demonstrates his own love for us in this: While we were still sinners, Christ died for us.",
-    declaration: "I am deeply loved by God; His love for me does not depend on my performance."
-  },
-  {
-    id: 5,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "1 Corinthians 6:17",
-    verse: "But whoever is united with the Lord is one with him in spirit.",
-    declaration: "I am united with the Lord and one with Him in spirit."
-  },
-  {
-    id: 6,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "1 Corinthians 6:19-20",
-    verse: "Do you not know that your bodies are temples of the Holy Spirit... You were bought at a price.",
-    declaration: "I am the living temple of the Holy Spirit, purchased at the highest price."
-  },
-  {
-    id: 7,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "1 Corinthians 12:27",
-    verse: "Now you are the body of Christ, and each one of you is a part of it.",
-    declaration: "I am an essential member of the body of Christ."
-  },
-  {
-    id: 8,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Ephesians 1:3",
-    verse: "Praise be to the God and Father of our Lord Jesus Christ, who has blessed us in the heavenly realms with every spiritual blessing in Christ.",
-    declaration: "I am blessed with every spiritual blessing in the heavenly places in Christ."
-  },
-  {
-    id: 9,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Ephesians 1:4",
-    verse: "For he chose us in him before the creation of the world to be holy and blameless in his sight.",
-    declaration: "I was chosen before the foundation of the world to be holy and blameless in His sight."
-  },
-  {
-    id: 10,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Ephesians 1:5",
-    verse: "He predestined us for adoption to sonship through Jesus Christ, in accordance with his pleasure and will.",
-    declaration: "I am adopted as God's beloved son according to His great pleasure and purpose."
-  },
-  {
-    id: 11,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Ephesians 1:6",
-    verse: "To the praise of the glory of His grace, by which He made us accepted in the Beloved.",
-    declaration: "I am unconditionally accepted in the Beloved Savior."
-  },
-  {
-    id: 12,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Ephesians 2:13",
-    verse: "But now in Christ Jesus you who once were far away have been brought near by the blood of Christ.",
-    declaration: "I have been brought near to God by the precious blood of Jesus."
-  },
-  {
-    id: 13,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Ephesians 2:18",
-    verse: "For through him we both have access to the Father by one Spirit.",
-    declaration: "I have direct and continual access to the Father through the Holy Spirit."
-  },
-  {
-    id: 14,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Colossians 1:13-14",
-    verse: "For he has rescued us from the dominion of darkness and brought us into the kingdom of the Son he loves.",
-    declaration: "I have been delivered from darkness and brought into the Kingdom of God's Son."
-  },
-  {
-    id: 15,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Colossians 1:21-22",
-    verse: "He has reconciled you by Christ’s physical body through death to present you holy in his sight, without blemish.",
-    declaration: "I am reconciled to God, standing holy, blameless, and without reproach."
-  },
-  {
-    id: 16,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "Colossians 2:10",
-    verse: "And in Christ you have been brought to fullness. He is the head over every power and authority.",
-    declaration: "I am made complete in Christ Jesus; I lack no essential spiritual thing."
-  },
-  {
-    id: 17,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "1 Thessalonians 1:4",
-    verse: "For we know, brothers and sisters loved by God, that he has chosen you.",
-    declaration: "I am loved by God and handpicked by Him."
-  },
-  {
-    id: 18,
-    cat: "accepted",
-    catLabel: "Accepted & Loved",
-    ref: "1 John 3:1",
-    verse: "See what great love the Father has lavished on us, that we should be called children of God! And that is what we are!",
-    declaration: "God's lavish love is poured on me; I am proudly called a child of God."
-  },
+const COMPACT_CONFESSION = "I belong to Jesus Christ. By faith, I am born of God, forgiven, reconciled, justified, adopted, and made new. I am united with Christ, indwelt and sealed by the Holy Spirit, and included in God’s people. I am not condemned, abandoned, or separated from God’s love. I am God’s workmanship, called to holiness, good works, loving service, and witness. Christ is my life, strength, wisdom, righteousness, peace, and hope. God is working in me, keeping me, transforming me, and bringing me toward final glory.";
 
-  // --- PILLAR 2: SECURE & PROTECTED ---
-  {
-    id: 19,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Romans 8:1",
-    verse: "Therefore, there is now no condemnation for those who are in Christ Jesus.",
-    declaration: "I am completely free from condemnation, shame, and judgment."
-  },
-  {
-    id: 20,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Romans 8:2",
-    verse: "Because through Christ Jesus the law of the Spirit who gives life has set you free from the law of sin and death.",
-    declaration: "The law of the Spirit of life has set me free from the power of sin and death."
-  },
-  {
-    id: 21,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Romans 8:28",
-    verse: "And we know that in all things God works for the good of those who love him, who have been called according to his purpose.",
-    declaration: "All things in my life are working together for my ultimate good and God's glory."
-  },
-  {
-    id: 22,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Romans 8:31",
-    verse: "What, then, shall we say in response to these things? If God is for us, who can be against us?",
-    declaration: "God is fiercely on my side; no opposition can overthrow my destiny."
-  },
-  {
-    id: 23,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Romans 8:33-34",
-    verse: "Who will bring any charge against those whom God has chosen? It is God who justifies. Who then is the one who condemns?",
-    declaration: "No one can bring a charge against me because God Himself has justified me."
-  },
-  {
-    id: 24,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Romans 8:35-39",
-    verse: "Neither death nor life, neither angels nor demons... nor anything else in all creation, will be able to separate us from the love of God that is in Christ Jesus our Lord.",
-    declaration: "Nothing in heaven, earth, or hell can separate me from the love of God."
-  },
-  {
-    id: 25,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "2 Corinthians 1:21-22",
-    verse: "Now it is God who makes both us and you stand firm in Christ. He anointed us, set his seal of ownership on us, and put his Spirit in our hearts as a deposit.",
-    declaration: "I am established, anointed, and sealed by God with the Holy Spirit."
-  },
-  {
-    id: 26,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Colossians 3:3",
-    verse: "For you died, and your life is now hidden with Christ in God.",
-    declaration: "My true life is securely hidden with Christ in God."
-  },
-  {
-    id: 27,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Philippians 1:6",
-    verse: "Being confident of this, that he who began a good work in you will carry it on to completion until the day of Christ Jesus.",
-    declaration: "God will faithfully complete every good work He started inside of me."
-  },
-  {
-    id: 28,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Philippians 3:20",
-    verse: "But our citizenship is in heaven. And we eagerly await a Savior from there, the Lord Jesus Christ.",
-    declaration: "My primary citizenship is in Heaven; I belong to a higher kingdom."
-  },
-  {
-    id: 29,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Hebrews 4:16",
-    verse: "Let us then approach God’s throne of grace with confidence, so that we may receive mercy and find grace to help us in our time of need.",
-    declaration: "I can boldly approach God's throne of grace anytime for mercy and help."
-  },
-  {
-    id: 30,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "2 Timothy 1:7",
-    verse: "For the Spirit God gave us does not make us timid, but gives us power, love and self-discipline.",
-    declaration: "I have not been given a spirit of fear, but of supernatural power, love, and a disciplined mind."
-  },
-  {
-    id: 31,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "1 John 5:18",
-    verse: "We know that anyone born of God does not continue in sin; the One who was born of God keeps them safe, and the evil one cannot harm them.",
-    declaration: "Jesus keeps me safe, and the evil one cannot touch my true soul."
-  },
-  {
-    id: 32,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Psalm 91:1-2",
-    verse: "Whoever dwells in the shelter of the Most High will rest in the shadow of the Almighty. I will say of the Lord, 'He is my refuge and my fortress, my God, in whom I trust.'",
-    declaration: "I dwell under the shadow of the Almighty; the Lord is my unbreakable fortress."
-  },
-  {
-    id: 33,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Psalm 23:1",
-    verse: "The Lord is my shepherd, I lack nothing.",
-    declaration: "The Lord is my Shepherd; I shall not lack guidance, provision, or peace."
-  },
-  {
-    id: 34,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "John 10:28-29",
-    verse: "I give them eternal life, and they shall never perish; no one will snatch them out of my hand.",
-    declaration: "I am gripped in Jesus' hand and the Father's hand; no one can snatch me away."
-  },
-  {
-    id: 35,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Psalm 121:7-8",
-    verse: "The Lord will keep you from all harm— he will watch over your life; the Lord will watch over your coming and going both now and forevermore.",
-    declaration: "The Lord preserves my soul and watches over my footsteps day and night."
-  },
-  {
-    id: 36,
-    cat: "secure",
-    catLabel: "Secure & Protected",
-    ref: "Proverbs 18:10",
-    verse: "The name of the Lord is a fortified tower; the righteous run to it and are safe.",
-    declaration: "When fear attacks, I run into the name of the Lord and am utterly safe."
-  },
-
-  // --- PILLAR 3: SIGNIFICANT & PURPOSE-DRIVEN ---
-  {
-    id: 37,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Matthew 5:13",
-    verse: "You are the salt of the earth. But if the salt loses its saltiness, how can it be made salty again?",
-    declaration: "I am the salt of the earth, bringing preservation and godly flavor to my world."
-  },
-  {
-    id: 38,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Matthew 5:14",
-    verse: "You are the light of the world. A town built on a hill cannot be hidden.",
-    declaration: "I am the light of the world; darkness cannot overpower the light God placed in me."
-  },
-  {
-    id: 39,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "John 15:16",
-    verse: "You did not choose me, but I chose you and appointed you so that you might go and bear fruit—fruit that will last.",
-    declaration: "I am appointed by Jesus Christ to bear lasting, generational fruit."
-  },
-  {
-    id: 40,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Acts 1:8",
-    verse: "But you will receive power when the Holy Spirit comes on you; and you will be my witnesses.",
-    declaration: "I am an empowered witness of Jesus Christ, filled with the Holy Spirit."
-  },
-  {
-    id: 41,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "1 Corinthians 3:9",
-    verse: "For we are co-workers in God’s service; you are God’s field, God’s building.",
-    declaration: "I am a co-laborer with God in His eternal mission."
-  },
-  {
-    id: 42,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "2 Corinthians 5:18-20",
-    verse: "We are therefore Christ’s ambassadors, as though God were making his appeal through us.",
-    declaration: "I am an official ambassador of Christ, carrying heaven's authority and peace."
-  },
-  {
-    id: 43,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "2 Corinthians 6:1",
-    verse: "As God’s co-workers we urge you not to receive God’s grace in vain.",
-    declaration: "I am God's fellow worker, entrusted with His glorious grace."
-  },
-  {
-    id: 44,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Ephesians 2:10",
-    verse: "For we are God’s handiwork, created in Christ Jesus to do good works, which God prepared in advance for us to do.",
-    declaration: "I am God's masterpiece, created with predetermined good works to accomplish."
-  },
-  {
-    id: 45,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Ephesians 3:12",
-    verse: "In him and through faith in him we may approach God with freedom and confidence.",
-    declaration: "I have bold, confident access to God at any moment."
-  },
-  {
-    id: 46,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Philippians 4:13",
-    verse: "I can do all this through him who gives me strength.",
-    declaration: "I can do everything God calls me to do through Christ who infuses me with strength."
-  },
-  {
-    id: 47,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "1 Peter 2:9",
-    verse: "But you are a chosen people, a royal priesthood, a holy nation, God’s special possession.",
-    declaration: "I am part of a royal priesthood, chosen to declare the praises of God."
-  },
-  {
-    id: 48,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Jeremiah 1:5",
-    verse: "Before I formed you in the womb I knew you, before you were born I set you apart.",
-    declaration: "I was known and consecrated before I was even formed in my mother's womb."
-  },
-  {
-    id: 49,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Jeremiah 29:11",
-    verse: "For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.",
-    declaration: "God has purposeful plans to give me a glorious future and unshakable hope."
-  },
-  {
-    id: 50,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Psalm 139:14",
-    verse: "I praise you because I am fearfully and wonderfully made; your works are wonderful, I know that full well.",
-    declaration: "I am fearfully, intentionally, and wonderfully crafted by God."
-  },
-  {
-    id: 51,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "2 Timothy 2:21",
-    verse: "Those who cleanse themselves... will be instruments for special purposes, made holy, useful to the Master.",
-    declaration: "I am an instrument prepared and useful for the Master's noble purposes."
-  },
-  {
-    id: 52,
-    cat: "significant",
-    catLabel: "Significant & Purpose",
-    ref: "Proverbs 3:5-6",
-    verse: "Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight.",
-    declaration: "As I trust the Lord completely, He directs and straightens all my paths."
-  },
-
-  // --- PILLAR 4: VICTORIOUS & FREE ---
-  {
-    id: 53,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Romans 6:6",
-    verse: "For we know that our old self was crucified with him so that the body ruled by sin might be done away with, that we should no longer be slaves to sin.",
-    declaration: "My old addictive self is crucified with Christ; I am no longer a slave to sin."
-  },
-  {
-    id: 54,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Romans 6:14",
-    verse: "For sin shall no longer be your master, because you are not under the law, but under grace.",
-    declaration: "Sin has no mastery or authority over my life because I walk under God's grace."
-  },
-  {
-    id: 55,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Romans 6:18",
-    verse: "You have been set free from sin and have become slaves to righteousness.",
-    declaration: "I have been set completely free from sin and transformed into a servant of righteousness."
-  },
-  {
-    id: 56,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Romans 8:37",
-    verse: "No, in all these things we are more than conquerors through him who loved us.",
-    declaration: "In every trial, battle, and temptation, I am more than a conqueror through Christ."
-  },
-  {
-    id: 57,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "1 Corinthians 15:57",
-    verse: "But thanks be to God! He gives us the victory through our Lord Jesus Christ.",
-    declaration: "Victory is already mine as a gift from God through Jesus Christ."
-  },
-  {
-    id: 58,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "2 Corinthians 2:14",
-    verse: "But thanks be to God, who always leads us as captives in Christ’s triumphal procession.",
-    declaration: "God always leads me in triumphal victory in Christ Jesus."
-  },
-  {
-    id: 59,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Galatians 5:1",
-    verse: "It is for freedom that Christ has set us free. Stand firm, then, and do not let yourselves be burdened again by a yoke of slavery.",
-    declaration: "Christ has set me free for true freedom; I will not submit again to slavery."
-  },
-  {
-    id: 60,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Galatians 5:24",
-    verse: "Those who belong to Christ Jesus have crucified the flesh with its passions and desires.",
-    declaration: "I belong to Christ; my fleshly impulses and compulsions are nailed to the cross."
-  },
-  {
-    id: 61,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Ephesians 6:10-11",
-    verse: "Finally, be strong in the Lord and in his mighty power. Put on the full armor of God.",
-    declaration: "I am strong in the Lord's mighty power and fully equipped with His spiritual armor."
-  },
-  {
-    id: 62,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Colossians 2:15",
-    verse: "And having disarmed the powers and authorities, he made a public spectacle of them, triumphing over them by the cross.",
-    declaration: "The enemy has been disarmed and defeated over my life by the cross of Christ."
-  },
-  {
-    id: 63,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "James 4:7",
-    verse: "Submit yourselves, then, to God. Resist the devil, and he will flee from you.",
-    declaration: "I submit to God and resist the enemy; temptations must flee from me."
-  },
-  {
-    id: 64,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "1 John 4:4",
-    verse: "You, dear children, are from God and have overcome them, because the one who is in you is greater than the one who is in the world.",
-    declaration: "The Spirit inside of me is infinitely greater than any urge or darkness in this world."
-  },
-  {
-    id: 65,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "1 John 5:4",
-    verse: "For everyone born of God overcomes the world. This is the victory that has overcome the world, even our faith.",
-    declaration: "As one born of God, I overcome the world through my faith in Jesus Christ."
-  },
-  {
-    id: 66,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Revelation 12:11",
-    verse: "They triumphed over him by the blood of the Lamb and by the word of their testimony.",
-    declaration: "I overcome every lie and accusation by the blood of the Lamb and my testimony."
-  },
-  {
-    id: 67,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Luke 10:19",
-    verse: "I have given you authority to trample on snakes and scorpions and to overcome all the power of the enemy; nothing will harm you.",
-    declaration: "I walk in Christ-given spiritual authority over every attack of the enemy."
-  },
-  {
-    id: 68,
-    cat: "victorious",
-    catLabel: "Victorious & Free",
-    ref: "Isaiah 54:17",
-    verse: "No weapon forged against you will prevail, and you will refute every tongue that accuses you.",
-    declaration: "No weapon formed against my life, mind, or destiny shall prosper."
-  },
-
-  // --- PILLAR 5: NEW CREATION & REDEEMED ---
-  {
-    id: 69,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "2 Corinthians 5:17",
-    verse: "Therefore, if anyone is in Christ, the new creation has come: The old has gone, the new is here!",
-    declaration: "I am a brand-new creation; my past is wiped clean and my future is brand new."
-  },
-  {
-    id: 70,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "2 Corinthians 5:21",
-    verse: "God made him who had no sin to be sin for us, so that in him we might become the righteousness of God.",
-    declaration: "I am the righteousness of God in Christ Jesus."
-  },
-  {
-    id: 71,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Galatians 2:20",
-    verse: "I have been crucified with Christ and I no longer live, but Christ lives in me.",
-    declaration: "It is not my weak flesh living, but Christ Himself living His life through me."
-  },
-  {
-    id: 72,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Galatians 3:13",
-    verse: "Christ redeemed us from the curse of the law by becoming a curse for us.",
-    declaration: "I am redeemed from generational curses and past baggage by the cross."
-  },
-  {
-    id: 73,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Galatians 4:7",
-    verse: "So you are no longer a slave, but God’s child; and since you are his child, God has made you also an heir.",
-    declaration: "I am no longer a slave to fear or lust, but an heir of God's kingdom."
-  },
-  {
-    id: 74,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Ephesians 2:4-6",
-    verse: "God raised us up with Christ and seated us with him in the heavenly realms in Christ Jesus.",
-    declaration: "I am spiritually seated with Christ in heavenly places above all earthly chaos."
-  },
-  {
-    id: 75,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Ephesians 4:24",
-    verse: "And to put on the new self, created to be like God in true righteousness and holiness.",
-    declaration: "I put on my new self, designed in true righteousness and holy strength."
-  },
-  {
-    id: 76,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Colossians 1:14",
-    verse: "In whom we have redemption, the forgiveness of sins.",
-    declaration: "I have complete redemption and total forgiveness of every sin."
-  },
-  {
-    id: 77,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Colossians 3:1-2",
-    verse: "Since, then, you have been raised with Christ, set your hearts on things above, where Christ is.",
-    declaration: "I am raised with Christ; my focus is anchored on higher eternal realities."
-  },
-  {
-    id: 78,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Colossians 3:10",
-    verse: "And have put on the new self, which is being renewed in knowledge in the image of its Creator.",
-    declaration: "My mind and heart are being constantly renewed in the image of God."
-  },
-  {
-    id: 79,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Titus 3:5",
-    verse: "He saved us, not because of righteous things we had done, but because of his mercy. He saved us through the washing of rebirth and renewal by the Holy Spirit.",
-    declaration: "I am saved by God's rich mercy and continually regenerated by the Holy Spirit."
-  },
-  {
-    id: 80,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "1 Peter 1:23",
-    verse: "For you have been born again, not of perishable seed, but of imperishable, through the living and enduring word of God.",
-    declaration: "I have been born again with imperishable, eternal divine DNA."
-  },
-  {
-    id: 81,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "2 Peter 1:4",
-    verse: "He has given us his very great and precious promises, so that through them you may participate in the divine nature.",
-    declaration: "I am a partaker of the divine nature, escaping worldly corruption."
-  },
-  {
-    id: 82,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Psalm 103:2-3",
-    verse: "Praise the Lord, my soul, and forget not all his benefits— who forgives all your sins and heals all your diseases.",
-    declaration: "God forgives all my iniquities and heals my emotional and physical wounds."
-  },
-  {
-    id: 83,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Isaiah 43:18-19",
-    verse: "Forget the former things; do not dwell on the past. See, I am doing a new thing! Now it springs up.",
-    declaration: "I refuse to live in past regrets; God is doing a powerful new thing in my life right now."
-  },
-  {
-    id: 84,
-    cat: "newcreation",
-    catLabel: "New Creation",
-    ref: "Ezekiel 36:26",
-    verse: "I will give you a new heart and put a new spirit in you; I will remove from you your heart of stone and give you a heart of flesh.",
-    declaration: "God has replaced my numb heart with a tender, responsive, spiritual heart."
-  },
-
-  // --- PILLAR 6: EMPOWERED & STRONG IN FAITH ---
-  {
-    id: 85,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Isaiah 40:29",
-    verse: "He gives strength to the weary and increases the power of the weak.",
-    declaration: "When I am physically or mentally tired, God injects supernatural vitality into me."
-  },
-  {
-    id: 86,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Isaiah 40:31",
-    verse: "Those who hope in the Lord will renew their strength. They will soar on wings like eagles; they will run and not grow weary.",
-    declaration: "As I wait on the Lord, my strength is renewed and I soar above every storm."
-  },
-  {
-    id: 87,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Joshua 1:9",
-    verse: "Have I not commanded you? Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.",
-    declaration: "I am bold and courageous; God is with me in every room and situation I enter."
-  },
-  {
-    id: 88,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Ephesians 3:16",
-    verse: "I pray that out of his glorious riches he may strengthen you with power through his Spirit in your inner being.",
-    declaration: "I am strengthened with mighty power through His Spirit in my innermost being."
-  },
-  {
-    id: 89,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Ephesians 3:20",
-    verse: "Now to him who is able to do immeasurably more than all we ask or imagine, according to his power that is at work within us.",
-    declaration: "God's limitless power is actively at work inside of me to do far beyond what I can ask or dream."
-  },
-  {
-    id: 90,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "2 Corinthians 12:9",
-    verse: "My grace is sufficient for you, for my power is made perfect in weakness.",
-    declaration: "When I tremble or feel weak, God's perfect power is put on full display."
-  },
-  {
-    id: 91,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Psalm 18:29",
-    verse: "With your help I can advance against a troop; with my God I can scale a wall.",
-    declaration: "By my God's help, I can break through every barrier and obstacle in my path."
-  },
-  {
-    id: 92,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Psalm 27:1",
-    verse: "The Lord is my light and my salvation— whom shall I fear? The Lord is the stronghold of my life— of whom shall I be afraid?",
-    declaration: "The Lord is my personal light and fortress; I have no reason to fear any person."
-  },
-  {
-    id: 93,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Psalm 28:7",
-    verse: "The Lord is my strength and my shield; my heart trusts in him, and he helps me.",
-    declaration: "The Lord is my reliable shield; my heart rests in His unfailing help."
-  },
-  {
-    id: 94,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Psalm 46:1",
-    verse: "God is our refuge and strength, an ever-present help in trouble.",
-    declaration: "God is my instant sanctuary and source of strength in moments of distress."
-  },
-  {
-    id: 95,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Psalm 73:26",
-    verse: "My flesh and my heart may fail, but God is the strength of my heart and my portion forever.",
-    declaration: "Even when my body feels frail, God remains the permanent strength of my heart."
-  },
-  {
-    id: 96,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Hebrews 13:5-6",
-    verse: "Never will I leave you; never will I forsake you. So we say with confidence, 'The Lord is my helper; I will not be afraid.'",
-    declaration: "God will never abandon me; with full confidence I declare: The Lord is my helper."
-  },
-  {
-    id: 97,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "1 Chronicles 16:11",
-    verse: "Look to the Lord and his strength; seek his face always.",
-    declaration: "I draw my daily energy not from hype, but from the steady face of God."
-  },
-  {
-    id: 98,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Zechariah 4:6",
-    verse: "Not by might nor by power, but by my Spirit, says the Lord Almighty.",
-    declaration: "My breakthrough will not come by fleshly willpower alone, but by God's Holy Spirit."
-  },
-  {
-    id: 99,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Habakkuk 3:19",
-    verse: "The Sovereign Lord is my strength; he makes my feet like the feet of a deer, he enables me to tread on the heights.",
-    declaration: "The Sovereign Lord gives me sure-footed speed to navigate high and challenging places."
-  },
-  {
-    id: 100,
-    cat: "empowered",
-    catLabel: "Empowered & Strong",
-    ref: "Philippians 4:19",
-    verse: "And my God will meet all your needs according to the riches of his glory in Christ Jesus.",
-    declaration: "God will supply every financial, physical, and emotional need according to His riches."
-  },
-
-  // --- PILLAR 7: PEACE, REST & RENEWED MIND ---
-  {
-    id: 101,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "John 14:27",
-    verse: "Peace I leave with you; my peace I give you. I do not give to you as the world gives. Do not let your hearts be troubled and do not be afraid.",
-    declaration: "I possess Christ's supernatural peace; my heart refuses to be agitated or afraid."
-  },
-  {
-    id: 102,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "John 16:33",
-    verse: "I have told you these things, so that in me you may have peace. In this world you will have trouble. But take heart! I have overcome the world.",
-    declaration: "In Christ I have unshakable peace, for Jesus has conquered this entire world."
-  },
-  {
-    id: 103,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Philippians 4:6-7",
-    verse: "Do not be anxious about anything, but in every situation... present your requests to God. And the peace of God, which transcends all understanding, will guard your hearts and your minds.",
-    declaration: "God's transcendent peace stands guard over my heart and thoughts like a fortress."
-  },
-  {
-    id: 104,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Romans 12:2",
-    verse: "Do not conform to the pattern of this world, but be transformed by the renewing of your mind.",
-    declaration: "My mind is being daily renewed and calibrated by God's living truth."
-  },
-  {
-    id: 105,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Colossians 3:15",
-    verse: "Let the peace of Christ rule in your hearts, since as members of one body you were called to peace.",
-    declaration: "I let the peace of Christ umpire and govern every decision I make today."
-  },
-  {
-    id: 106,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Matthew 11:28-30",
-    verse: "Come to me, all you who are weary and burdened, and I will give you rest... for my yoke is easy and my burden is light.",
-    declaration: "I exchange my heavy performance anxiety for Jesus' restful, easy yoke."
-  },
-  {
-    id: 107,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Isaiah 26:3",
-    verse: "You will keep in perfect peace those whose minds are steadfast, because they trust in you.",
-    declaration: "I am preserved in perfect, uninterrupted peace as my thoughts stay anchored in God."
-  },
-  {
-    id: 108,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Psalm 4:8",
-    verse: "In peace I will lie down and sleep, for you alone, Lord, make me dwell in safety.",
-    declaration: "I lie down without racing thoughts and enjoy restful, restorative sleep."
-  },
-  {
-    id: 109,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Psalm 34:4",
-    verse: "I sought the Lord, and he answered me; he delivered me from all my fears.",
-    declaration: "I sought the Lord, and He broke the power of every fear gripping my body."
-  },
-  {
-    id: 110,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Psalm 119:165",
-    verse: "Great peace have those who love your law, and nothing can make them stumble.",
-    declaration: "Loving God's Word brings deep tranquility to my soul; I will not be easily offended."
-  },
-  {
-    id: 111,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "1 Peter 5:7",
-    verse: "Cast all your anxiety on him because he cares for you.",
-    declaration: "I throw all my performance pressure and worries onto God, knowing He cares for me."
-  },
-  {
-    id: 112,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "2 Thessalonians 3:16",
-    verse: "Now may the Lord of peace himself give you peace at all times and in every way.",
-    declaration: "The Lord Himself imparts peace into my life continuously, in every situation."
-  },
-  {
-    id: 113,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Proverbs 3:24",
-    verse: "When you lie down, you will not be afraid; when you lie down, your sleep will be sweet.",
-    declaration: "When I lay down at night, dread departs and my sleep is peaceful and sweet."
-  },
-  {
-    id: 114,
-    cat: "peace",
-    catLabel: "Peace & Rest",
-    ref: "Proverbs 1:33",
-    verse: "But whoever listens to me will live in safety and be at ease, without fear of harm.",
-    declaration: "Because I listen to God's wisdom, I live in quiet safety without dread of evil."
-  },
-
-  // --- PILLAR 8: WISDOM, DILIGENCE & DESTINY ---
-  {
-    id: 115,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "James 1:5",
-    verse: "If any of you lacks wisdom, you should ask God, who gives generously to all without finding fault, and it will be given to you.",
-    declaration: "I have access to divine wisdom for my business, tech skills, and daily decisions."
-  },
-  {
-    id: 116,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "1 Corinthians 1:30",
-    verse: "It is because of him that you are in Christ Jesus, who has become for us wisdom from God—that is, our righteousness, holiness and redemption.",
-    declaration: "Jesus Christ has been made my personal wisdom, guiding my hands and mind."
-  },
-  {
-    id: 117,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "1 Corinthians 2:16",
-    verse: "For, 'Who has known the mind of the Lord so as to instruct him?' But we have the mind of Christ.",
-    declaration: "I have the mind of Christ, capable of high discernment, clarity, and focus."
-  },
-  {
-    id: 118,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 2:6",
-    verse: "For the Lord gives wisdom; from his mouth come knowledge and understanding.",
-    declaration: "The Lord deposits real knowledge, skill, and insight into my work."
-  },
-  {
-    id: 119,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 4:18",
-    verse: "The path of the righteous is like the morning sun, shining ever brighter till the full light of day.",
-    declaration: "My path does not end in failure; it shines brighter and clearer with every passing day."
-  },
-  {
-    id: 120,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 10:4",
-    verse: "Lazy hands make for poverty, but diligent hands bring wealth.",
-    declaration: "I am a disciplined and diligent worker; my sustained effort will bear wealth."
-  },
-  {
-    id: 121,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 12:24",
-    verse: "Diligent hands will rule, but laziness ends in forced labor.",
-    declaration: "My daily consistency and discipline position me to lead and thrive."
-  },
-  {
-    id: 122,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 13:4",
-    verse: "A sluggard’s appetite is never filled, but the desires of the diligent are fully satisfied.",
-    declaration: "I am not governed by empty cravings; my diligent execution brings deep satisfaction."
-  },
-  {
-    id: 123,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 16:3",
-    verse: "Commit to the Lord whatever you do, and he will establish your plans.",
-    declaration: "I commit my business, Shopify projects, and goals to God, and He establishes them."
-  },
-  {
-    id: 124,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 21:5",
-    verse: "The plans of the diligent lead to profit as surely as haste leads to poverty.",
-    declaration: "Thoughtful planning and patient execution lead me directly to financial freedom."
-  },
-  {
-    id: 125,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 22:29",
-    verse: "Do you see someone skilled in their work? They will serve before kings; they will not serve before officials of low rank.",
-    declaration: "As I master my craft in silence, God will elevate me before influential leaders."
-  },
-  {
-    id: 126,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Proverbs 24:16",
-    verse: "For though the righteous fall seven times, they rise again.",
-    declaration: "Even if I stumble, I am the righteous who gets back up every single time."
-  },
-  {
-    id: 127,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Galatians 6:9",
-    verse: "Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.",
-    declaration: "I will not quit in fatigue; my due harvest is guaranteed if I stay the course."
-  },
-  {
-    id: 128,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Colossians 3:23-24",
-    verse: "Whatever you do, work at it with all your heart, as working for the Lord, not for human masters.",
-    declaration: "I work with excellence and integrity because I serve the Lord Jesus Christ."
-  },
-  {
-    id: 129,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Deuteronomy 28:13",
-    verse: "The Lord will make you the head, not the tail. If you pay attention to the commands of the Lord... you will always be at the top, never at the bottom.",
-    declaration: "God has positioned me to be the head and not the tail, rising above mediocrity."
-  },
-  {
-    id: 130,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Deuteronomy 8:18",
-    verse: "But remember the Lord your God, for it is he who gives you the ability to produce wealth.",
-    declaration: "God is imparting to my hands and mind the capacity to build generational wealth."
-  },
-  {
-    id: 131,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Psalm 1:1-3",
-    verse: "That person is like a tree planted by streams of water, which yields its fruit in season and whose leaf does not wither— whatever they do prospers.",
-    declaration: "I am like a deeply rooted tree by living streams; whatever I put my hands to will prosper."
-  },
-  {
-    id: 132,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Psalm 90:17",
-    verse: "May the favor of the Lord our God rest on us; establish the work of our hands for us— yes, establish the work of our hands.",
-    declaration: "God's favor rests upon my labor, establishing and multiplying the work of my hands."
-  },
-  {
-    id: 133,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Psalm 112:1-2",
-    verse: "Blessed are those who fear the Lord... Their children will be mighty in the land; the generation of the upright will be blessed.",
-    declaration: "My walk with God will produce a legacy of strength and blessing for my future family."
-  },
-  {
-    id: 134,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Hebrews 12:1-2",
-    verse: "Let us throw off everything that hinders and the sin that so easily entangles. And let us run with perseverance the race marked out for us, fixing our eyes on Jesus.",
-    declaration: "I strip off every distraction and pornography weight to run my race with laser focus on Jesus."
-  },
-  {
-    id: 135,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Hebrews 11:1",
-    verse: "Now faith is confidence in what we hope for and assurance about what we do not see.",
-    declaration: "My faith is rock-solid assurance in God's promises regardless of temporary feelings."
-  },
-  {
-    id: 136,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "2 Timothy 4:7",
-    verse: "I have fought the good fight, I have finished the race, I have kept the faith.",
-    declaration: "I am a finisher; by God's grace I will fight cleanly, run steadily, and finish strong."
-  },
-  {
-    id: 137,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "1 Corinthians 9:26-27",
-    verse: "Therefore I do not run like someone running aimlessly... I strike a blow to my body and make it my slave so that after I have preached to others, I myself will not be disqualified.",
-    declaration: "I train my body and mind with intention; I master my urges rather than being mastered by them."
-  },
-  {
-    id: 138,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Micah 7:8",
-    verse: "Do not gloat over me, my enemy! Though I have fallen, I will rise. Though I sit in darkness, the Lord will be my light.",
-    declaration: "Though I stumble, I will arise! The Lord is my light in every dark moment."
-  },
-  {
-    id: 139,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Isaiah 60:1",
-    verse: "Arise, shine, for your light has come, and the glory of the Lord rises upon you.",
-    declaration: "ARISE and shine! The glory of the Lord is rising over my life and calling."
-  },
-  {
-    id: 140,
-    cat: "wisdom",
-    catLabel: "Wisdom & Diligence",
-    ref: "Jude 1:24-25",
-    verse: "To him who is able to keep you from stumbling and to present you before his glorious presence without fault and with great joy.",
-    declaration: "Jesus is fully able to keep me from stumbling and present me faultless with exceeding joy!"
-  }
+const IDENTITY_SECTIONS = [
+  { id: 'sec1', num: 1, title: 'New life and new creation', range: '1–14' },
+  { id: 'sec2', num: 2, title: 'Acceptance, forgiveness, and justification', range: '15–28' },
+  { id: 'sec3', num: 3, title: 'Adoption, belonging, and God’s family', range: '29–42' },
+  { id: 'sec4', num: 4, title: 'Union with Christ and spiritual position', range: '43–56' },
+  { id: 'sec5', num: 5, title: 'God’s love, peace, and security', range: '57–70' },
+  { id: 'sec6', num: 6, title: 'The Holy Spirit’s presence and work', range: '71–84' },
+  { id: 'sec7', num: 7, title: 'Purpose, calling, and good works', range: '85–98' },
+  { id: 'sec8', num: 8, title: 'Spiritual authority, victory, and perseverance', range: '99–112' },
+  { id: 'sec9', num: 9, title: 'Community, service, and relationships', range: '113–126' },
+  { id: 'sec10', num: 10, title: 'Holiness, hope, inheritance, and future glory', range: '127–140' }
 ];
 
+const RAW_VERSES = [
+  // --- 1. NEW LIFE AND NEW CREATION (1-14) ---
+  [1, "John 1:12–13", "Those who receive Christ and believe in him become God’s children, born of God.", "I have received Christ and believed in His name; I am born of God and am His beloved child."],
+  [2, "John 3:3–8", "Through the Spirit, a person is born again and receives new spiritual life.", "Through the Holy Spirit, I have been born again and given brand new spiritual life."],
+  [3, "John 5:24", "Whoever hears Christ and believes the Father has eternal life and has passed from death into life.", "I have heard Christ and believed the Father; I have eternal life and have passed out of death into life."],
+  [4, "John 6:35–40", "Those who come to Jesus are received, satisfied, and raised to eternal life.", "I have come to Jesus; I am welcomed, spiritually satisfied, and kept for eternal life."],
+  [5, "John 7:37–39", "Those who believe in Jesus receive the Holy Spirit, pictured as living water.", "I believe in Jesus; the Holy Spirit flows within me like rivers of living water."],
+  [6, "John 10:27–29", "Christ’s people hear his voice, belong to him, receive eternal life, and are kept secure.", "I hear the Shepherd’s voice, belong securely to Christ, and no one can snatch me from His hand."],
+  [7, "John 11:25–26", "Whoever believes in Christ lives, even though physical death occurs, and will never ultimately perish.", "Because I believe in Christ who is the Resurrection and the Life, I will never perish."],
+  [8, "John 14:16–20", "Believers are not abandoned; the Spirit dwells with them and Christ lives in them.", "I am not an orphan and never abandoned; the Spirit lives with me and Christ dwells in me."],
+  [9, "John 15:1–5", "Believers are branches connected to Christ, the true vine, and bear fruit by remaining in him.", "I am a living branch connected to Christ the true vine; as I remain in Him, I bear lasting fruit."],
+  [10, "John 15:9–17", "Christ’s disciples are loved, called friends, chosen, and appointed to bear lasting fruit.", "I am deeply loved, chosen by Jesus, called His friend, and appointed to bear enduring fruit."],
+  [11, "Romans 6:3–11", "Those united with Christ share in his death and resurrection and are to live a new life.", "I am united with Christ in His death and resurrection; sin has lost its dominion and I walk in new life."],
+  [12, "Romans 8:1–4", "There is no condemnation for those who belong to Christ Jesus; the Spirit brings freedom.", "There is now no condemnation for me in Christ Jesus; the law of the Spirit has set me free."],
+  [13, "2 Corinthians 5:17", "Anyone who belongs to Christ has become a new person; the old life is gone.", "I belong to Christ and am a brand-new creation; the old life is gone and new life is here."],
+  [14, "Galatians 2:20", "The old self has been crucified with Christ, and Christ’s life is now expressed through faith.", "My old self is crucified with Christ; it is no longer I who live, but Christ who lives in me."],
+
+  // --- 2. ACCEPTANCE, FORGIVENESS, AND JUSTIFICATION (15-28) ---
+  [15, "Romans 3:21–26", "God declares sinners righteous through faith in Jesus, apart from human achievement.", "God has declared me righteous through faith in Jesus, completely apart from my performance."],
+  [16, "Romans 4:5–8", "God counts faith as righteousness and does not count forgiven sin against the believer.", "God counts my faith as righteousness and never counts forgiven sin against me."],
+  [17, "Romans 5:1–5", "Being made right by faith brings peace with God, access to grace, hope, and God’s love through the Spirit.", "Being justified by faith, I have peace with God, direct access to grace, and confident hope."],
+  [18, "Romans 5:6–11", "Believers are reconciled to God through Christ’s death and are saved through his life.", "I am reconciled to God through the death of Jesus and am actively saved through His resurrection life."],
+  [19, "Romans 5:18–19", "Christ’s obedience makes justification and righteous standing available to those who receive him.", "Through Christ’s perfect obedience, I stand justified and declared righteous before God."],
+  [20, "Romans 8:31–34", "God is for believers; no charge can successfully stand against those God has justified.", "God is on my side; no accusation can stand against me because God Himself has justified me."],
+  [21, "1 Corinthians 6:9–11", "Believers have been washed, made holy, and made right in the name of Jesus and by the Spirit.", "I have been washed clean, sanctified, and justified in the name of the Lord Jesus Christ."],
+  [22, "2 Corinthians 5:18–21", "God reconciles believers to himself through Christ and gives them a ministry of reconciliation.", "God has reconciled me to Himself and made me the righteousness of God in Christ Jesus."],
+  [23, "Galatians 3:13–14", "Christ redeems from the curse and brings Abraham’s blessing and the promised Spirit through faith.", "Christ redeemed me from the curse; Abraham’s blessing and the Holy Spirit are mine through faith."],
+  [24, "Ephesians 1:7–8", "In Christ believers have redemption through his blood and the forgiveness of sins.", "In Christ I have redemption through His blood and total forgiveness according to His rich grace."],
+  [25, "Colossians 1:13–14", "God rescues believers from darkness, transfers them into Christ’s kingdom, and gives redemption.", "God rescued me from the dominion of darkness and transferred me into the kingdom of His Son."],
+  [26, "Colossians 2:13–14", "God makes believers alive with Christ, forgives all sins, and cancels the record of debt.", "God made me alive with Christ, forgave all my sins, and canceled the entire debt that stood against me."],
+  [27, "Hebrews 10:10–14", "Christ’s offering sanctifies believers and provides a complete basis for approaching God.", "By Christ’s once-for-all sacrifice, I have been made holy and perfected forever in God’s sight."],
+  [28, "1 John 1:7–9", "Walking in the light brings fellowship, cleansing through Jesus’ blood, and forgiveness after confession.", "As I walk in the light and confess my sins, the blood of Jesus cleanses me from all unrighteousness."],
+
+  // --- 3. ADOPTION, BELONGING, AND GOD’S FAMILY (29-42) ---
+  [29, "Matthew 12:48–50", "Whoever does the Father’s will belongs to Jesus’ spiritual family.", "As I do the will of God, Jesus claims me as His brother and true family."],
+  [30, "Mark 3:33–35", "Jesus identifies his true family as those who do God’s will.", "I belong to Jesus’ eternal household; I am part of God’s authentic family."],
+  [31, "John 1:12–13", "Faith in Christ gives the status of children of God.", "Through faith in Christ, I hold the permanent status and dignity of God’s child."],
+  [32, "Romans 8:14–17", "The Spirit leads believers as God’s children; they are adopted and may call God Father.", "The Spirit leads me as an adopted son; I boldly call God Abba, Father, and am an heir with Christ."],
+  [33, "Romans 9:25–26", "Those once outside God’s people are called God’s children through his saving mercy.", "Though once an outsider, God’s mercy calls me His beloved child."],
+  [34, "2 Corinthians 6:16–18", "God lives among his people, receives them, and promises to be their Father.", "God lives in me, welcomes me, and is a Father to me as His beloved son."],
+  [35, "Galatians 3:26–29", "Faith in Christ makes believers God’s children, united in Christ, and heirs of promise.", "In Christ Jesus I am a child of God through faith and an heir according to the promise."],
+  [36, "Galatians 4:4–7", "Redemption brings adoption; the Spirit confirms sonship, and the believer becomes an heir.", "I am no longer a slave to fear, but an adopted son and an heir through God."],
+  [37, "Ephesians 2:13–19", "Those far away are brought near by Christ and become fellow citizens and members of God’s household.", "I have been brought near by Christ’s blood; I am a citizen of heaven and member of God’s household."],
+  [38, "Ephesians 3:14–15", "The whole family in heaven and earth derives its identity from the Father.", "My ultimate identity and name come from the Father who created heaven and earth."],
+  [39, "Philippians 2:14–16", "Believers shine as God’s children in a dark world while holding out the word of life.", "I shine like a star in a dark world, living without complaining and holding out the word of life."],
+  [40, "1 Peter 2:9–10", "Believers are a chosen people, royal priests, holy nation, and God’s special possession.", "I am chosen, a royal priest, holy, and God’s special possession to declare His marvelous praises."],
+  [41, "1 John 3:1–2", "God’s love makes believers his children now, with a future likeness to Christ.", "See how lavishly the Father loves me: I am called a child of God right now, and will be like Jesus."],
+  [42, "1 John 5:1–5", "Those who believe Jesus is the Christ are born of God and overcome the world through faith.", "Born of God, I overcome the pressures and temptations of the world through my faith."],
+
+  // --- 4. UNION WITH CHRIST AND SPIRITUAL POSITION (43-56) ---
+  [43, "John 6:56–57", "Whoever feeds on Christ remains in him, and Christ remains in that person.", "I live in deep spiritual union with Christ; I remain in Him and He remains in me."],
+  [44, "John 14:23", "The Father and Son make their home with those who love Christ and obey his teaching.", "The Father and Jesus have made their personal home inside my life."],
+  [45, "John 15:4–7", "Remaining in Christ is the source of spiritual fruit, prayer, and effective discipleship.", "Remaining in Christ is the fountain of all my spiritual strength, fruitfulness, and answered prayer."],
+  [46, "Romans 6:5", "Union with Christ in death includes the hope of sharing in his resurrection.", "Because I am united with Christ in death, I share fully in His victorious resurrection power."],
+  [47, "Romans 6:8–14", "Believers are alive to God in Christ and are no longer to let sin rule their bodies.", "I am alive to God in Christ Jesus; sin has no mastery over my body or thoughts."],
+  [48, "Romans 7:4–6", "Believers belong to Christ and serve God in the new way of the Spirit.", "I belong to the resurrected Christ and serve God in the liberating new way of the Holy Spirit."],
+  [49, "Romans 8:9–11", "The Spirit of God dwells in believers; Christ is in them, and the Spirit gives life.", "The Spirit of God lives in me; Christ is in me, giving resurrection life to my body."],
+  [50, "Romans 12:4–5", "Believers are one body in Christ and individually belong to one another.", "I am an essential member of the body of Christ, united and belonging to God’s people."],
+  [51, "1 Corinthians 1:30–31", "God unites believers with Christ, who is their wisdom, righteousness, holiness, and redemption.", "God united me with Christ, who is my divine wisdom, righteousness, holiness, and redemption."],
+  [52, "1 Corinthians 12:12–13", "By one Spirit believers are baptized into one body and share one Spirit.", "By one Spirit I was baptized into Christ’s body; I share in His one divine Spirit."],
+  [53, "2 Corinthians 1:21–22", "God establishes believers in Christ, anoints them, marks them as his own, and gives the Spirit as a guarantee.", "God has established and anointed me, placed His seal of ownership on me, and given the Spirit in my heart."],
+  [54, "Ephesians 2:4–7", "God makes believers alive with Christ, raises them with him, and seats them with him in heavenly realms.", "God made me alive with Christ and seated me with Him in heavenly realms above all evil."],
+  [55, "Colossians 2:9–12", "Believers are complete in Christ and share spiritually in his death, burial, and resurrection.", "I am complete in Christ Jesus, lacking nothing essential for spiritual victory."],
+  [56, "Colossians 3:1–4", "Believers have been raised with Christ; their true life is hidden with him in God.", "I have been raised with Christ; my real life is safely hidden with Christ in God."],
+
+  // --- 5. GOD’S LOVE, PEACE, AND SECURITY (57-70) ---
+  [57, "John 16:27", "The Father himself loves believers because they love Jesus and believe he came from God.", "The Father Himself loves me tenderly because I love Jesus and believe He came from God."],
+  [58, "Romans 8:28", "God works all things together for good for those who love him and are called according to his purpose.", "God causes every circumstance, setback, and test to work together for my ultimate good."],
+  [59, "Romans 8:35–39", "Nothing in creation can separate believers from God’s love in Christ Jesus.", "Neither death, life, fears, nor any spiritual power can ever separate me from God’s love in Christ."],
+  [60, "Romans 15:13", "The God of hope fills believers with joy and peace as they trust him.", "The God of hope fills me with all joy and peace as I trust Him, overflowing by the Holy Spirit."],
+  [61, "1 Corinthians 10:13", "God is faithful in temptation and provides a way to endure it.", "God is faithful; He never lets temptation overpower me and always provides a way to stand firm."],
+  [62, "2 Corinthians 4:8–9", "Believers may be pressured but are not crushed, perplexed but not abandoned, struck down but not destroyed.", "I may be pressured, but I am not crushed; perplexed, but not abandoned; struck down, but not destroyed."],
+  [63, "2 Corinthians 12:9–10", "Christ’s grace is sufficient, and his power is displayed through human weakness.", "Christ’s grace is all I need; when my hands shake or I feel weak, His power rests fully upon me."],
+  [64, "Philippians 1:6", "God will continue and complete the good work he began in believers.", "God who started a good work in me will be faithful to complete it until the day of Jesus Christ."],
+  [65, "Philippians 4:6–7", "Prayer and thanksgiving lead to God’s peace guarding hearts and minds in Christ.", "As I pray with gratitude, God’s peace which surpasses understanding guards my heart and mind."],
+  [66, "Philippians 4:11–13", "Christ gives strength to live faithfully in both abundance and need.", "I can do all things through Christ who gives me strength; I have learned the secret of contentment."],
+  [67, "Colossians 3:15", "Christ’s peace is to rule in believers’ hearts as members of one body.", "I let the peace of Christ rule as umpire in my heart at all times."],
+  [68, "2 Thessalonians 3:3", "The Lord is faithful, strengthens believers, and guards them from the evil one.", "The Lord is faithful; He strengthens me and shields me from the attacks of the evil one."],
+  [69, "1 Peter 1:3–5", "New birth gives living hope and an inheritance kept in heaven, with believers guarded by God’s power.", "I have living hope and an imperishable inheritance, safely shielded by God’s mighty power."],
+  [70, "1 John 4:4", "The Spirit in believers is greater than the spirit active in the world.", "The Holy Spirit in me is greater than any lust, fear, or spirit in this world."],
+
+  // --- 6. THE HOLY SPIRIT’S PRESENCE AND WORK (71-84) ---
+  [71, "John 14:15–17", "The Spirit is the Advocate who lives with believers and will be in them.", "The Holy Spirit is my personal Advocate and Helper who lives permanently inside of me."],
+  [72, "John 14:25–27", "The Spirit teaches, reminds, and helps Christ’s people receive Christ’s peace.", "The Holy Spirit teaches me all truth, reminds me of Jesus’ words, and imparts divine peace."],
+  [73, "John 16:7–15", "The Spirit guides believers into truth and glorifies Christ.", "The Spirit of truth guides me into all reality and reveals Jesus to my heart."],
+  [74, "Acts 1:8", "The Holy Spirit gives power to witness for Christ.", "I have received supernatural power through the Holy Spirit to represent Christ boldly."],
+  [75, "Acts 2:38–39", "Those who repent and believe receive the Spirit; the promise extends to all whom God calls.", "The promise of the Holy Spirit belongs to me as one called and redeemed by God."],
+  [76, "Acts 4:31", "The Spirit fills believers and gives boldness to speak God’s word.", "I am filled with the Holy Spirit and speak God’s truth with courage and clarity."],
+  [77, "Romans 5:5", "God’s love is poured into believers’ hearts through the Holy Spirit.", "God’s unfailing love is generously poured out into my heart through the Holy Spirit."],
+  [78, "Romans 8:26–27", "The Spirit helps weakness and intercedes according to God’s will.", "In my weakness, the Holy Spirit helps me and intercedes for me according to God’s perfect will."],
+  [79, "1 Corinthians 2:12–16", "Believers receive the Spirit to understand God’s gifts and possess the mind of Christ.", "I have received God’s Spirit to understand His gifts; I possess the mind of Christ."],
+  [80, "1 Corinthians 3:16–17", "The church is God’s temple, and God’s Spirit lives in believers.", "I am God’s living temple; the Holy Spirit dwells within me in power and holiness."],
+  [81, "1 Corinthians 6:19–20", "The body is a temple of the Holy Spirit; believers belong to God and are called to honor him.", "My body is a sacred temple of the Holy Spirit; I was bought with a price to honor God with my body."],
+  [82, "1 Corinthians 12:4–11", "The Spirit distributes gifts for the common good.", "The Spirit has deposited unique spiritual gifts in me to serve others and build God’s kingdom."],
+  [83, "Ephesians 1:13–14", "Believers are sealed with the promised Spirit, the guarantee of their inheritance.", "I am permanently sealed with the promised Holy Spirit as the guarantee of my eternal inheritance."],
+  [84, "Ephesians 5:18–21", "Believers are to be continually filled with the Spirit, expressing worship, gratitude, and mutual submission.", "I am continually filled with the Spirit, walking in heartfelt thanksgiving and worship."],
+
+  // --- 7. PURPOSE, CALLING, AND GOOD WORKS (85-98) ---
+  [85, "Matthew 5:13–16", "Jesus’ disciples are salt and light, called to display good works that point to the Father.", "I am the salt of the earth and the light of the world; my diligence points people to the Father."],
+  [86, "Matthew 28:18–20", "Christ’s followers are commissioned to make disciples, baptize, and teach obedience.", "I am commissioned by Christ’s ultimate authority; He is with me always."],
+  [87, "John 15:16", "Jesus chooses and appoints disciples to go, bear lasting fruit, and pray in his name.", "Jesus chose and appointed me to go and bear lasting fruit in my work and relationships."],
+  [88, "Acts 9:15–16", "Christ identifies his servant as a chosen instrument for carrying his name to others.", "I am Christ’s chosen instrument to carry His name and make an impact in my generation."],
+  [89, "Romans 1:5–6", "Believers receive grace and apostleship’s mission to bring people to faith and obedience.", "I have received grace to live out my calling and inspire obedience through faith."],
+  [90, "Romans 12:1–2", "Believers present themselves to God and are transformed to discern his will.", "I present my body as a living sacrifice; my mind is transformed to know God’s good and perfect will."],
+  [91, "Romans 12:6–8", "Each believer has grace-given gifts to exercise in service.", "I use my God-given gifts, technical skills, and creativity to serve diligently with joy."],
+  [92, "Romans 15:5–7", "Believers are to live with Christlike endurance, unity, and mutual welcome.", "God gives me endurance, unity, and a heart to welcome others just as Christ welcomed me."],
+  [93, "1 Corinthians 15:58", "Work for the Lord is not useless; believers are urged to be steady and devoted.", "I am steadfast and immovable; my daily labor, pushups, and study in the Lord are never in vain."],
+  [94, "2 Corinthians 5:14–15", "Christ’s love controls believers so they live for him rather than for themselves.", "Christ’s love controls and compels me; I live no longer for selfish indulgence, but for Him."],
+  [95, "Ephesians 2:10", "Believers are God’s workmanship, created in Christ for good works prepared by God.", "I am God’s masterpiece, created in Christ Jesus for good works planned for me in advance."],
+  [96, "Ephesians 4:1–3", "Believers are called to live worthy of their calling with humility, patience, love, and unity.", "I walk in a manner worthy of my high calling, with humility, patience, and love."],
+  [97, "Philippians 2:12–13", "God works in believers to give them both the desire and power to do what pleases him.", "God is actively working inside me, giving me both the desire and the power to do what pleases Him."],
+  [98, "2 Timothy 1:9", "God saves and calls believers to a holy life according to grace and purpose, not works.", "God saved me and called me to a holy life according to His sovereign grace and eternal purpose."],
+
+  // --- 8. SPIRITUAL AUTHORITY, VICTORY, AND PERSEVERANCE (99-112) ---
+  [99, "Luke 10:17–20", "Jesus gives his representatives authority over the enemy, while emphasizing that their deepest joy is belonging to God.", "I walk in authority over the enemy, rejoicing most that my name is written in heaven."],
+  [100, "John 16:33", "In Christ believers can have peace because he has overcome the world.", "In Christ I have deep peace, for Jesus has completely overcome the world."],
+  [101, "Acts 16:5–7", "The early church advances in faith and is guided by the Holy Spirit’s direction.", "I am strengthened in faith daily and sensitive to the guidance of the Holy Spirit."],
+  [102, "Romans 8:37", "Through Christ’s love, believers are more than conquerors in every trial.", "In all things, trials, and cravings, I am more than a conqueror through Christ who loved me."],
+  [103, "Romans 16:20", "God will soon crush Satan under the feet of his people; grace remains with them.", "The God of peace will crush Satan under my feet; the grace of our Lord Jesus is with me."],
+  [104, "1 Corinthians 15:54–57", "Through Christ’s victory, death does not have the final word.", "Thanks be to God who gives me victory through our Lord Jesus Christ over sin and death."],
+  [105, "2 Corinthians 10:3–5", "Believers use God’s weapons to tear down false arguments and bring thoughts under Christ’s rule.", "I use mighty spiritual weapons to tear down toxic thoughts and bring every mindset captive to Christ."],
+  [106, "Ephesians 6:10–13", "Believers are strengthened in the Lord and equipped to stand against spiritual evil.", "I am strong in the Lord and put on the full armor of God to stand firm against every scheme."],
+  [107, "Philippians 3:20–21", "Believers are citizens of heaven and await Christ’s transforming return.", "My true citizenship is in heaven, eagerly awaiting the Lord Jesus who transforms me."],
+  [108, "2 Timothy 4:7–8", "Faithful perseverance can finish the race and look forward to the Lord’s reward.", "I am fighting the good fight, finishing the race, and keeping the faith for my crown of righteousness."],
+  [109, "Hebrews 4:14–16", "Because Christ is the great High Priest, believers can approach God’s throne confidently for mercy and grace.", "I approach the throne of grace with boldness to receive mercy and timely help in every struggle."],
+  [110, "Hebrews 12:1–3", "Believers can run with endurance by fixing their eyes on Jesus.", "I strip off every hindering weight and run my race with endurance, fixing my eyes on Jesus."],
+  [111, "James 4:7–8", "Submission to God and resistance to the devil are required, with the promise that the devil will flee.", "I submit myself completely to God and resist the devil; the enemy must flee from me."],
+  [112, "1 John 5:18", "The one born of God is kept safe, and the evil one cannot ultimately take possession.", "Born of God, Jesus keeps me safe, and the evil one cannot lay claim on my soul."],
+
+  // --- 9. COMMUNITY, SERVICE, AND RELATIONSHIPS (113-126) ---
+  [113, "John 13:34–35", "Christ’s disciples are identified by love for one another.", "I am known as Jesus’ authentic disciple by the sincere love I demonstrate to others."],
+  [114, "Acts 2:42–47", "The church is a devoted community of teaching, fellowship, shared meals, prayer, generosity, and worship.", "I am devoted to biblical fellowship, prayer, mutual generosity, and genuine community."],
+  [115, "Romans 12:9–16", "Believers are called to sincere love, practical service, empathy, hospitality, and humility.", "I practice genuine love, hate what is evil, serve with zeal, and show hospitality and humility."],
+  [116, "Romans 12:18–21", "Believers pursue peace and overcome evil with good.", "As far as it depends on me, I live at peace with everyone and overcome evil by doing good."],
+  [117, "Romans 14:7–9", "Believers belong to the Lord in life and death because Christ died and rose again.", "Whether I live or die, I belong entirely to the Lord Jesus who died and rose for me."],
+  [118, "1 Corinthians 12:18–27", "Every member has a place in Christ’s body, and each part is needed.", "God arranged me with precision in the body of Christ; my gifts and life are truly needed."],
+  [119, "Galatians 5:13–14", "Christian freedom is expressed through loving service, fulfilling the law of love.", "I use my spiritual freedom not to indulge the flesh, but to serve others humbly in love."],
+  [120, "Galatians 6:1–2", "Spirit-led believers restore the fallen gently and carry one another’s burdens.", "Guided by the Spirit, I restore others with gentleness and carry burdens with empathy."],
+  [121, "Ephesians 4:11–16", "Christ equips the church through ministry gifts so the body grows into maturity and love.", "I grow into mature Christlikeness, speaking the truth in love as part of Christ’s body."],
+  [122, "Ephesians 4:25–32", "Members of Christ’s body practice truth, constructive speech, kindness, forgiveness, and compassion.", "I put away bitterness and speak words that build up, forgiving others as God in Christ forgave me."],
+  [123, "Philippians 2:1–5", "Union with Christ produces humility, concern for others, and the mind of Christ.", "I embrace the mindset of Christ, valuing others humbly and looking out for their interests."],
+  [124, "Colossians 3:12–17", "God’s chosen people clothe themselves with compassion, patience, forgiveness, love, peace, and gratitude.", "As God’s chosen son, I clothe myself in compassion, kindness, humility, patience, and love."],
+  [125, "1 Peter 4:8–11", "Believers use spiritual gifts to serve one another as faithful stewards of God’s grace.", "I am a faithful steward of God’s grace, using my energy and abilities to serve others."],
+  [126, "1 John 3:16–18", "Christ’s love becomes visible when believers give practical help to those in need.", "I show the love of Christ not with mere words, but with practical action and truth."],
+
+  // --- 10. HOLINESS, HOPE, INHERITANCE, AND FUTURE GLORY (127-140) ---
+  [127, "Romans 6:17–18", "Believers, freed from sin’s control, become servants of righteous living.", "Freed from sin’s tyranny, I am now a willing servant of holy and righteous living."],
+  [128, "Romans 8:18–25", "Present suffering does not compare with coming glory; believers wait with confident hope.", "My present challenges are nothing compared to the glorious future God has prepared for me."],
+  [129, "Romans 8:29–30", "God’s purpose is to conform believers to Christ’s image and bring his saving work to completion.", "God is actively conforming me to the image of His Son, bringing His saving purpose to completion."],
+  [130, "1 Corinthians 1:2", "Those belonging to Christ are made holy and called to be holy.", "I am sanctified in Christ Jesus and called to live a dedicated, holy life."],
+  [131, "1 Corinthians 6:11", "The believer’s past identity does not define the new standing given through Christ and the Spirit.", "My past failures do not define me; I am washed, sanctified, and justified in Christ."],
+  [132, "2 Corinthians 3:18", "The Spirit transforms believers progressively into Christ’s image.", "With unveiled face, the Spirit is transforming me from one degree of glory to another into Christ’s image."],
+  [133, "2 Corinthians 7:1", "Because of God’s promises, believers pursue holiness in reverence for God.", "Holding these precious promises, I cleanse my mind and pursue complete holiness in the fear of God."],
+  [134, "Ephesians 1:3", "God has blessed believers in Christ with every spiritual blessing in the heavenly realms.", "God has blessed me in Christ with every single spiritual blessing in heavenly places."],
+  [135, "Ephesians 1:17–19", "Believers can know God, understand their hope and inheritance, and experience his power.", "The eyes of my heart are enlightened to know the hope of my calling and God’s incomparable power."],
+  [136, "Ephesians 5:8–10", "Believers are light in the Lord and are to live as people of light, producing goodness and truth.", "I am light in the Lord; I live as a child of light producing goodness, righteousness, and truth."],
+  [137, "Philippians 3:8–11", "Knowing Christ surpasses all other status; believers pursue Christ and resurrection life.", "Knowing Christ surpasses all earthly status; I press forward to know Him and His resurrection power."],
+  [138, "Colossians 1:21–23", "Those once alienated are reconciled to God and are called to continue in faith.", "Once alienated, I am reconciled to present holy and blameless as I continue grounded in faith."],
+  [139, "1 Thessalonians 5:23–24", "God himself sanctifies believers completely, and the faithful God will accomplish it.", "The God of peace sanctifies me completely—spirit, soul, and body; the One who calls me is faithful."],
+  [140, "1 Peter 1:13–16", "Believers set their hope on grace, live as obedient children, and pursue holiness because God is holy.", "I set my hope fully on God’s grace, live as an obedient son, and walk in holiness as He is holy."]
+];
+
+const IDENTITY_VERSES = RAW_VERSES.map(([id, ref, summary, declaration]) => {
+  const secNum = Math.ceil(id / 14);
+  const sec = IDENTITY_SECTIONS[secNum - 1];
+  return {
+    id,
+    secNum,
+    secId: sec ? sec.id : `sec${secNum}`,
+    secTitle: sec ? sec.title : '',
+    ref,
+    summary,
+    declaration
+  };
+});
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { IDENTITY_VERSES };
+  module.exports = { IDENTITY_VERSES, IDENTITY_SECTIONS, COMPACT_CONFESSION };
+}
+
+</script>
+<script>
+// ==========================================================================
+// ARISE — 474 Complete Daily Wisdom & Lessons Dataset
+// Extracted from Master Audio Recordings & Audio Transcripts
+// Sequential Daily Progression: Only repeats after all 474 entries are finished.
+// ==========================================================================
+
+const WISDOM_THEMES = {
+  'Relationships': { label: 'Relationships', color: '#3B82F6', icon: '🤝' },
+  'Work and achievement': { label: 'Work & Achievement', color: '#10B981', icon: '⚡' },
+  'Life wisdom': { label: 'Life Wisdom', color: '#F59E0B', icon: '💡' },
+  'Mindset and self-knowledge': { label: 'Mindset & Self-Knowledge', color: '#8B5CF6', icon: '🧠' },
+  'Time and priorities': { label: 'Time & Priorities', color: '#06B6D4', icon: '⏳' },
+  'Resilience and healing': { label: 'Resilience & Healing', color: '#EC4899', icon: '🛡️' }
+};
+
+// Raw compact matrix [id, theme, quote]
+const RAW_WISDOM_QUOTES = [
+  [1, "Relationships", "Choose a partner."],
+  [2, "Relationships", "At first, you choose a partner based on appearance and enjoy it until you realize that your children will be raised not based on appearance, but based on values."],
+  [3, "Work and achievement", "No amount of success can compensate for failure at home."],
+  [4, "Relationships", "If people took back the pain they caused you, you'd lose the strength you gained."],
+  [5, "Life wisdom", "The average of five is real."],
+  [6, "Relationships", "If you really want to know someone, look at the five people they talk to the most and spend the most time with."],
+  [7, "Relationships", "Your friends' problems become your problems."],
+  [8, "Life wisdom", "The smaller your social circle, the fewer problems you have."],
+  [9, "Life wisdom", "Once you realize your value, you will be greatly surprised at what you used to settle for."],
+  [10, "Relationships", "When you laugh, people laugh with you, and when you cry, you cry alone."],
+  [11, "Time and priorities", "Just because you miss someone doesn't mean you need them back in your life."],
+  [12, "Life wisdom", "Missing is a part of getting over."],
+  [13, "Work and achievement", "The magic you are looking for is in the work you're avoiding."],
+  [14, "Work and achievement", "You can always earn money."],
+  [15, "Life wisdom", "It's not a big deal."],
+  [16, "Life wisdom", "Your world is not going to end because you don't have a fixed income."],
+  [17, "Work and achievement", "Something else will work out."],
+  [18, "Life wisdom", "Every person has three faces."],
+  [19, "Life wisdom", "Firstly, the one we show to the world and strangers."],
+  [20, "Relationships", "Secondly, the one we show to family, spouses, and close friends."],
+  [21, "Life wisdom", "And thirdly, the one we show only to ourselves."],
+  [22, "Life wisdom", "Not everything in this world should be your problem."],
+  [23, "Life wisdom", "Some things are simply none of your business."],
+  [24, "Time and priorities", "Focus on the issues that affect you directly."],
+  [25, "Life wisdom", "You will be much happier that way."],
+  [26, "Mindset and self-knowledge", "Rejection is important for self-development."],
+  [27, "Life wisdom", "No one has the answer."],
+  [28, "Time and priorities", "You're going to spend a lot of time figuring things out."],
+  [29, "Relationships", "Most people stay in the same place for a reason."],
+  [30, "Life wisdom", "The things they hold dear are the anchors that hold them in place."],
+  [31, "Relationships", "Stop trying to make everyone love you."],
+  [32, "Life wisdom", "You need enemies to succeed."],
+  [33, "Time and priorities", "Sometimes when you're in a dark place, you think you've been buried, but actually you've been planted."],
+  [34, "Relationships", "The person who cares less has the most power in a relationship."],
+  [35, "Relationships", "Never sacrifice your progress for a friend."],
+  [36, "Life wisdom", "They might not do the same if the tables were turned."],
+  [37, "Life wisdom", "The world doesn't care about your potential."],
+  [38, "Life wisdom", "It cares about what you've done."],
+  [39, "Work and achievement", "You spend all your health initially for wealth, and then you spend all your wealth for one day of good health."],
+  [40, "Time and priorities", "Never compare your life with others."],
+  [41, "Life wisdom", "They may seem better than you, but they have some problems which are never ever heard by you."],
+  [42, "Life wisdom", "Don't tell anyone what you think or what you know."],
+  [43, "Relationships", "Keep your secrets to yourself, because a friend of today could be an enemy by tomorrow."],
+  [44, "Mindset and self-knowledge", "Embrace judgment."],
+  [45, "Mindset and self-knowledge", "No matter your outcome, you'll always be judged."],
+  [46, "Life wisdom", "So don't live to impress others."],
+  [47, "Mindset and self-knowledge", "Live to impress yourself."],
+  [48, "Mindset and self-knowledge", "Worry is the ultimate bully."],
+  [49, "Life wisdom", "It takes everything and gives nothing."],
+  [50, "Work and achievement", "Wasting time and regretting, cribbing and crying won't fetch you results."],
+  [51, "Life wisdom", "You are right about all the things you think you need to do."],
+  [52, "Life wisdom", "Don't wait."],
+  [53, "Work and achievement", "Get started."],
+  [54, "Life wisdom", "If something bothers you, change it."],
+  [55, "Life wisdom", "If it is beyond your control, learn to live with it."],
+  [56, "Life wisdom", "Accept it."],
+  [57, "Mindset and self-knowledge", "Change yourself."],
+  [58, "Life wisdom", "That is the only thing you can influence."],
+  [59, "Mindset and self-knowledge", "When you get up in the morning, remember what you promised yourself at night."],
+  [60, "Relationships", "You spend your first twenty years worrying about what people think about you."],
+  [61, "Relationships", "You spend your next twenty years swearing that you don't care what people think about you."],
+  [62, "Life wisdom", "You spend the next twenty years realizing that they aren't thinking about you."],
+  [63, "Life wisdom", "To have what you never had, you have to do what you never did."],
+  [64, "Relationships", "People will say almost anything when they're happy."],
+  [65, "Life wisdom", "Be wise and careful of this one."],
+  [66, "Life wisdom", "The world will not treat you better just because you're a good person."],
+  [67, "Relationships", "Chasing the opposite sex and having temporary relationships, which means nothing but sex, is pointless."],
+  [68, "Relationships", "What people say when they are angry aren't things they mean."],
+  [69, "Resilience and healing", "They regret it often."],
+  [70, "Relationships", "Forgive angry people."],
+  [71, "Life wisdom", "It's okay."],
+  [72, "Life wisdom", "They are only human."],
+  [73, "Relationships", "The more people let you down, the easier you'll get back up and realize that life doesn't stop for anyone."],
+  [74, "Time and priorities", "You can't litter negativity everywhere and wonder why you have a trashy life."],
+  [75, "Time and priorities", "Not everyone will make it to your future."],
+  [76, "Relationships", "Some people are passing through to teach you life lessons."],
+  [77, "Work and achievement", "If you waste money, you can earn it again."],
+  [78, "Time and priorities", "If you miss the moment, it can never be returned."],
+  [79, "Time and priorities", "Life isn't fair, and sometimes good deeds aren't rewarded and bad deeds aren't punished."],
+  [80, "Work and achievement", "Things work out when you least expect them."],
+  [81, "Time and priorities", "Life has a funny way of surprising us when we're not looking for it."],
+  [82, "Mindset and self-knowledge", "The ego is not a bad thing, and sometimes we need it in order to achieve our aims and feel vitality."],
+  [83, "Mindset and self-knowledge", "However, the ego is just a tool."],
+  [84, "Life wisdom", "We shouldn't let it control us."],
+  [85, "Life wisdom", "There will always be someone who is better than you in something."],
+  [86, "Life wisdom", "You have to accept that fact and learn from them."],
+  [87, "Life wisdom", "That's something that will help you grow."],
+  [88, "Relationships", "Betrayal never comes from your enemies."],
+  [89, "Resilience and healing", "The hardest part is at the beginning of the journey."],
+  [90, "Life wisdom", "The rocket loses ninety percent of its fuel during takeoff."],
+  [91, "Resilience and healing", "A moment of patience in a moment of anger saves from a thousand minutes of regret."],
+  [92, "Work and achievement", "Success is a loner's journey."],
+  [93, "Resilience and healing", "You must learn to accept loss and make compromises."],
+  [94, "Time and priorities", "Putting off until tomorrow is your weakness."],
+  [95, "Mindset and self-knowledge", "You can't always have a good day, but you can always face a bad day with a good attitude."],
+  [96, "Mindset and self-knowledge", "Don't compare yourself to others because no one can play your role better than you."],
+  [97, "Work and achievement", "No work is beneath you."],
+  [98, "Mindset and self-knowledge", "The only thing that should be beneath you is your big ego."],
+  [99, "Work and achievement", "Work hard in silence and show your skills at the job you get rather than criticizing the job."],
+  [100, "Work and achievement", "No matter how hard you work, you can't have everything you want."],
+  [101, "Time and priorities", "Eventually, most of us end up settling in some part of our life."],
+  [102, "Resilience and healing", "Owning your truth can be hard, but not nearly as hard as spending your life running away from it."],
+  [103, "Relationships", "Many of the people you told your secret to have already told it to others."],
+  [104, "Mindset and self-knowledge", "There is nothing more important to true growth than realizing that you are not the voice of the mind."],
+  [105, "Life wisdom", "You are the one who hears it."],
+  [106, "Relationships", "People only want to hear the good, not the bad."],
+  [107, "Relationships", "So if you have issues, it'll be hard to find people to confide in. The walls you build to keep things out are also keeping things in."],
+  [108, "Time and priorities", "There are times when you see someone for the last time and don't even realize it."],
+  [109, "Time and priorities", "You'll never know the true value of the moment until it becomes a memory."],
+  [110, "Life wisdom", "Never expect too high."],
+  [111, "Resilience and healing", "The more you expect when it doesn't meet your expectation, the more it's gonna hurt."],
+  [112, "Resilience and healing", "You might regret your speech, but you'll never regret your silence."],
+  [113, "Life wisdom", "Learn to let go, even if you are right."],
+  [114, "Time and priorities", "Life is a boxing game."],
+  [115, "Resilience and healing", "Defeat is not declared when you fall down."],
+  [116, "Resilience and healing", "It is declared when you refuse to get up."],
+  [117, "Resilience and healing", "It is indeed very hard to move on, but once you do, you'll realize it was your best decision."],
+  [118, "Life wisdom", "Never make a promise you can't keep."],
+  [119, "Relationships", "Stop letting other people take advantage of you."],
+  [120, "Life wisdom", "Learn to say no and understand your rights."],
+  [121, "Time and priorities", "Saying no is important."],
+  [122, "Relationships", "People don't get offended as much as you think."],
+  [123, "Relationships", "Never awaken a woman's love with no intention of loving her."],
+  [124, "Relationships", "When talking to people, look them in the eye and on the face."],
+  [125, "Life wisdom", "This will make you more confident in front of others."],
+  [126, "Relationships", "Find something you love, something you can lean onto, something that would keep you going."],
+  [127, "Resilience and healing", "You need something to fall back on when you get depressed."],
+  [128, "Life wisdom", "Nothing is complicated, not as much as you assume."],
+  [129, "Mindset and self-knowledge", "It's just your mind playing tricks with you."],
+  [130, "Life wisdom", "If you get down to it, it's all really simple and clear."],
+  [131, "Time and priorities", "Time is your most valuable resource."],
+  [132, "Time and priorities", "There are no refunds or second chances for the time you waste."],
+  [133, "Relationships", "In order to love who you are, you cannot hate the experiences that shaped you."],
+  [134, "Work and achievement", "Be impatient with actions, but patient with results."],
+  [135, "Relationships", "If you're not happy with yourself, you'll never be happy in a relationship."],
+  [136, "Relationships", "Being lonely and being alone are different things."],
+  [137, "Mindset and self-knowledge", "Overthinking ruins you."],
+  [138, "Mindset and self-knowledge", "It ruins the situation, twists things around, makes you worry about futile questions, and makes everything much worse than it actually is."],
+  [139, "Relationships", "Most people are a complete waste of time."],
+  [140, "Life wisdom", "A lesson never, ever goes away until it has taught us what we need to know."],
+  [141, "Relationships", "Don't let people know too much about you."],
+  [142, "Relationships", "Just trust your instincts."],
+  [143, "Time and priorities", "Gut feelings can sometimes save you from big troubles."],
+  [144, "Relationships", "You don't get extra marks for putting up with people you dislike."],
+  [145, "Time and priorities", "Life is unfair."],
+  [146, "Life wisdom", "Don't moan."],
+  [147, "Life wisdom", "Don't complain."],
+  [148, "Life wisdom", "Learn to be thick-skinned."],
+  [149, "Life wisdom", "Make the most of what you can."],
+  [150, "Work and achievement", "You don't have to be great to start, but to become great, you just have to start."],
+  [151, "Time and priorities", "The moment poverty walks in through the door,"],
+  [152, "Relationships", "Love and peace toss themselves out of the window."],
+  [153, "Life wisdom", "Don't be emotionally attached to anyone."],
+  [154, "Relationships", "People change."],
+  [155, "Relationships", "Even your best friends may probably turn into strangers one day."],
+  [156, "Life wisdom", "No one cares except you."],
+  [157, "Life wisdom", "Do what lifts you up in your eyes."],
+  [158, "Relationships", "What people say does not matter."],
+  [159, "Life wisdom", "Think before you act."],
+  [160, "Life wisdom", "You can take a second to do something you haven't properly considered."],
+  [161, "Time and priorities", "That isn't a true reflection of your character, and it can undo a lifetime of kindness and generosity."],
+  [162, "Time and priorities", "Life gives you lemons, pepper, salt, and sometimes cold water, but they don't come together or in a certain order."],
+  [163, "Life wisdom", "So, keep struggling until the lemonade is ready."],
+  [164, "Life wisdom", "If you can't do it now, you won't do it ever."],
+  [165, "Resilience and healing", "Regretting won't change your past, and it will end your future if you continue to do that."],
+  [166, "Life wisdom", "Don't make hopes."],
+  [167, "Life wisdom", "Hopes will create expectation, and expectation makes you weaker."],
+  [168, "Relationships", "Some people just won't admit they're wrong."],
+  [169, "Time and priorities", "Don't waste time trying to get them to accept it."],
+  [170, "Life wisdom", "Passion is super awesome, but it doesn't cure all your problems."],
+  [171, "Time and priorities", "Passion can go a long way in your life, but it doesn't mean it's all unicorns and rainbows."],
+  [172, "Life wisdom", "You are not unique."],
+  [173, "Life wisdom", "There will always be someone else equally attractive, fun, and qualified to replace you."],
+  [174, "Relationships", "Sometimes you just have to let stupid people be stupid."],
+  [175, "Life wisdom", "Don't read a quote and say, \"This is wise,\" but read a quote and say, \"How can I relate this to my life?\""],
+  [176, "Relationships", "People will disappoint you, so never put all your trust in anyone."],
+  [177, "Work and achievement", "Hard work doesn't always guarantee success, but laziness almost certainly guarantees failure."],
+  [178, "Life wisdom", "You'll never be truly happy if you constantly seek validation from others."],
+  [179, "Mindset and self-knowledge", "Anything that you start to take a relaxed attitude towards stops controlling you."],
+  [180, "Life wisdom", "The pursuit of perfection is futile."],
+  [181, "Work and achievement", "Aim for progress instead."],
+  [182, "Mindset and self-knowledge", "Your self-worth is non-negotiable."],
+  [183, "Life wisdom", "Never settle for anything or anyone that diminishes it."],
+  [184, "Life wisdom", "Be careful what you tolerate."],
+  [185, "Relationships", "You are teaching people how to treat you."],
+  [186, "Life wisdom", "You will never be one hundred percent sure about a decision, but always make a decision because it's better to go back and fix it than to never make it at all."],
+  [187, "Life wisdom", "Learn to say no without feeling guilty."],
+  [188, "Time and priorities", "It protects your time and priorities."],
+  [189, "Mindset and self-knowledge", "Chasing happiness will lead you to misery until you realize that happiness is the way."],
+  [190, "Resilience and healing", "Maybe you are not healing because you're trying to be who you were before."],
+  [191, "Life wisdom", "That person doesn't exist anymore because there's a new you trying to be born."],
+  [192, "Time and priorities", "Breathe life into that person."],
+  [193, "Life wisdom", "There will always be someone who can't see your worth."],
+  [194, "Life wisdom", "Don't let it be you."],
+  [195, "Time and priorities", "You learn nothing from life if you think you're right all the time."],
+  [196, "Life wisdom", "No one owes you anything."],
+  [197, "Work and achievement", "You have to work for what you want in life."],
+  [198, "Relationships", "There are things we don't want to happen, but have to accept; things we don't want to know, but have to learn; and people we can't live without, but have to let go."],
+  [199, "Life wisdom", "What you want requires consistency and discipline."],
+  [200, "Time and priorities", "Your entire life can change in an instant."],
+  [201, "Life wisdom", "So instead of passively taking what you have for granted, be grateful for it and do whatever good you can with it."],
+  [202, "Relationships", "The worst kinds of enemies are those who pretend to be your friends."],
+  [203, "Mindset and self-knowledge", "The actions of men are the best interpreters of their thoughts."],
+  [204, "Time and priorities", "Never decide what you can or cannot do based on your lowest points in life."],
+  [205, "Time and priorities", "Only put off until tomorrow what you are willing to die having left undone."],
+  [206, "Work and achievement", "The harder your life becomes, the faster you will reach your goals."],
+  [207, "Life wisdom", "Excuses won't fix your problems."],
+  [208, "Work and achievement", "Take responsibility for your actions."],
+  [209, "Life wisdom", "Accept that you will make mistakes and learn from them instead of dwelling on them."],
+  [210, "Relationships", "Befriend those who expand your thinking, not just your circle."],
+  [211, "Life wisdom", "Avoid making decisions when you're angry, and avoid making promises when you're happy."],
+  [212, "Life wisdom", "You will never understand the damage you did to someone until the same thing is done to you."],
+  [213, "Time and priorities", "Be careful who you let in your life."],
+  [214, "Relationships", "People will come and drain the energy out of you, then leave and blame everything on you."],
+  [215, "Time and priorities", "Maturity is when you have the power to destroy someone who did you wrong, but you just breathe, walk away, and let life take care of them."],
+  [216, "Life wisdom", "You are the only person you can control."],
+  [217, "Life wisdom", "Be humble enough to know you can lose everything, but be confident enough to know you can get it all back."],
+  [218, "Work and achievement", "Remember that every time you try, you're making progress."],
+  [219, "Mindset and self-knowledge", "Spend so much time on self-improvement, you have no time to criticize others."],
+  [220, "Relationships", "Smart people stop overthinking once they understand that the best decisions require more gut feeling than pure intellect."],
+  [221, "Mindset and self-knowledge", "It all begins and ends in your mind."],
+  [222, "Life wisdom", "What you give power to has power over you."],
+  [223, "Mindset and self-knowledge", "Work on mastering your mind."],
+  [224, "Life wisdom", "Excuses are always there and easy to make."],
+  [225, "Life wisdom", "Finding a way is what takes courage."],
+  [226, "Time and priorities", "Be smart enough to realize that life doesn't wait for you to be okay."],
+  [227, "Relationships", "Don't allow someone to treat you poorly just because you love them."],
+  [228, "Time and priorities", "Every time you lie, you are creating problems that you will have to deal with in the future."],
+  [229, "Life wisdom", "Do the right thing now."],
+  [230, "Mindset and self-knowledge", "One who believes in himself has no need to convince others."],
+  [231, "Life wisdom", "Learn to miss someone without wanting them back."],
+  [232, "Resilience and healing", "If life wasn't hard, you would never grow."],
+  [233, "Relationships", "Sometimes you just have to accept that some people can only be in your heart, not in your life."],
+  [234, "Mindset and self-knowledge", "The only way to feel better about yourself is to do things worth feeling good about."],
+  [235, "Resilience and healing", "Sacrificing long-term joy for short-term pleasure is the easiest recipe for regret."],
+  [236, "Relationships", "Don't be scared to set boundaries in your relationships."],
+  [237, "Life wisdom", "If they walk away, it means you're better off without them."],
+  [238, "Time and priorities", "Life becomes easier when you learn to accept the apology you never got."],
+  [239, "Life wisdom", "The first step towards getting somewhere is to decide you're not going to stay where you are."],
+  [240, "Work and achievement", "Slow success builds character."],
+  [241, "Mindset and self-knowledge", "Fast success builds ego."],
+  [242, "Mindset and self-knowledge", "If you don't separate yourself from your distractions, your distractions will separate you from your goals."],
+  [243, "Work and achievement", "By doing what everyone else does, you guarantee average results."],
+  [244, "Relationships", "Don't lose yourself by tolerating too much from the people you want to keep."],
+  [245, "Mindset and self-knowledge", "Focus your attention on creating the life you want instead of distracting yourself from your current life."],
+  [246, "Life wisdom", "When your motives are sincere, it's not you who loses anyone, rather it's others who lose you."],
+  [247, "Mindset and self-knowledge", "When you know yourself, you stop fearing missing out on things that are not meant for you."],
+  [248, "Mindset and self-knowledge", "The easiest way to destroy your self-confidence is to constantly break the promises you make to yourself."],
+  [249, "Time and priorities", "Stop cheating on your future with your past."],
+  [250, "Mindset and self-knowledge", "You grow as much as the amount of truth you're willing to accept about yourself without running."],
+  [251, "Resilience and healing", "All failures are temporary when you keep trying."],
+  [252, "Life wisdom", "When you blame someone else for your problems, you're giving them power over you."],
+  [253, "Mindset and self-knowledge", "You're allowing them to define and dictate your happiness and well-being."],
+  [254, "Relationships", "Trusting blindly often leads to betrayal."],
+  [255, "Life wisdom", "The only person who needs to understand is you."],
+  [256, "Time and priorities", "Life gets better once you stop assuming you will always have more time later."],
+  [257, "Life wisdom", "Be proactive."],
+  [258, "Life wisdom", "Each day should be a step forward."],
+  [259, "Life wisdom", "The first to apologize is the bravest."],
+  [260, "Resilience and healing", "The first to forgive is the strongest."],
+  [261, "Life wisdom", "The first to forget is the happiest."],
+  [262, "Life wisdom", "No single thing will solve all your problems."],
+  [263, "Relationships", "No goal, no achievement, no relationship."],
+  [264, "Life wisdom", "No one will ever fix you."],
+  [265, "Relationships", "Show respect even to people who don't deserve it, not as a reflection of their character, but as a reflection of yours."],
+  [266, "Life wisdom", "Whatever you do, winning isn't everything, but you always win if you're satisfied that you put in the best performance you could."],
+  [267, "Life wisdom", "You set your own standards."],
+  [268, "Life wisdom", "Find your why."],
+  [269, "Work and achievement", "Your why is the foundation of your goals and provides meaning to your actions."],
+  [270, "Life wisdom", "It's the deep personal reason that drives your ambitions."],
+  [271, "Life wisdom", "Taking responsibility for all of your problems alleviates more suffering than it creates."],
+  [272, "Mindset and self-knowledge", "Be who you are and say what you feel, because those who mind don't matter, and those who matter don't mind."],
+  [273, "Life wisdom", "When you talk, you only repeat what you already know."],
+  [274, "Life wisdom", "If you listen, you may learn something."],
+  [275, "Relationships", "Never date a person you wouldn't also be friends with."],
+  [276, "Resilience and healing", "The more hard lessons you can learn vicariously rather than through your own hard experience, the better."],
+  [277, "Resilience and healing", "Healing also means taking an honest look at the role you play in your own suffering."],
+  [278, "Mindset and self-knowledge", "Challenge yourself."],
+  [279, "Life wisdom", "It's the only path to growth."],
+  [280, "Relationships", "Ignoring red flags because you want to see the good in people will cost you later."],
+  [281, "Work and achievement", "Peace does not mean being in a place where there is no noise, trouble, or hard work."],
+  [282, "Life wisdom", "It means to be in the midst of those things and still be calm in your heart."],
+  [283, "Relationships", "Avoid people who use their pain as an excuse to hurt you."],
+  [284, "Relationships", "Don't let people know too much about you."],
+  [285, "Relationships", "Most people don't care, and some secretly want you to fail."],
+  [286, "Life wisdom", "When you react, you lose power."],
+  [287, "Life wisdom", "Perfectionism is a disease."],
+  [288, "Life wisdom", "Procrastination is a disease."],
+  [289, "Work and achievement", "Action is the cure."],
+  [290, "Life wisdom", "Go where you are appreciated, not just tolerated."],
+  [291, "Life wisdom", "Fix your body before you fix anything else."],
+  [292, "Mindset and self-knowledge", "Having a weak body is a reflection of your broken mind."],
+  [293, "Time and priorities", "It is a reflection of your lack of willpower, discipline, and poor life choices."],
+  [294, "Time and priorities", "Some disconnections will bless your life."],
+  [295, "Work and achievement", "True success doesn't depend on seeking validation from others."],
+  [296, "Work and achievement", "It stems from seizing opportunities, proving what you're capable of, and accomplishing your goals despite challenges."],
+  [297, "Work and achievement", "When you find someone smarter than you, work with them."],
+  [298, "Life wisdom", "Don't get intimidated by them."],
+  [299, "Life wisdom", "Never expect to get what you give."],
+  [300, "Life wisdom", "Not everyone has a heart like you."],
+  [301, "Time and priorities", "Your mental state determines your experience of life."],
+  [302, "Resilience and healing", "Prioritize your mental health like you would your physical health."],
+  [303, "Mindset and self-knowledge", "Exercise your mind with new challenges and positive self-talk."],
+  [304, "Time and priorities", "Life is difficult because we don't appreciate the things that come easily."],
+  [305, "Life wisdom", "Don't let loneliness drive you to make temporary decisions with long-term consequences."],
+  [306, "Time and priorities", "Once you are in the right direction in life, you stop getting offended and angry all the time because you have so much better to do with your time."],
+  [307, "Life wisdom", "Your growth depends on your willingness to keep learning, even when it's boring."],
+  [308, "Mindset and self-knowledge", "Keep your personal life private, and not telling everyone everything, even when you have a lot to say, is top-tier self-care."],
+  [309, "Relationships", "Find a relationship where you, naturally being you, make the other person happy."],
+  [310, "Time and priorities", "One of the most dangerous things you can do is compare your life to somebody else's."],
+  [311, "Life wisdom", "It's not a race."],
+  [312, "Life wisdom", "It's your journey."],
+  [313, "Resilience and healing", "Don't give up after the first failure."],
+  [314, "Resilience and healing", "Failure is not the end."],
+  [315, "Work and achievement", "It's just a detour on the road to success."],
+  [316, "Time and priorities", "Just because you can't see the point behind a challenging time doesn't mean there isn't one."],
+  [317, "Mindset and self-knowledge", "When you believe, your mind finds a way to do."],
+  [318, "Life wisdom", "Embrace the long game."],
+  [319, "Time and priorities", "Patience is the ultimate competitive advantage in the game of life."],
+  [320, "Time and priorities", "Your future needs you."],
+  [321, "Life wisdom", "Your past doesn't."],
+  [322, "Mindset and self-knowledge", "Being true to yourself may lead to loneliness, but it's worth it."],
+  [323, "Life wisdom", "You will be pulled down out of jealousy."],
+  [324, "Life wisdom", "Don't get surprised."],
+  [325, "Life wisdom", "It's normal."],
+  [326, "Life wisdom", "It's scary when things change, but it's even scarier when they don't."],
+  [327, "Resilience and healing", "The truth is, everyone is going to hurt you."],
+  [328, "Life wisdom", "You just have to find the ones worth suffering for."],
+  [329, "Life wisdom", "On a day when you don't come across any problems, you can be sure that you are traveling the wrong path."],
+  [330, "Work and achievement", "The magic you are looking for is in the work you are avoiding."],
+  [331, "Mindset and self-knowledge", "You must discipline yourself carefully."],
+  [332, "Relationships", "You must keep the promises you make to yourself and reward yourself so that you can trust and motivate yourself."],
+  [333, "Life wisdom", "Our lives are defined by opportunities, even the ones we miss."],
+  [334, "Life wisdom", "When you build in silence, no one knows where to attack."],
+  [335, "Resilience and healing", "Pain only leaves you when it teaches you something."],
+  [336, "Life wisdom", "Some lessons have to be learned twice."],
+  [337, "Time and priorities", "Being cool, calm, and collected in a stressful situation is extremely important."],
+  [338, "Life wisdom", "This doesn't mean you need to suppress your emotions."],
+  [339, "Life wisdom", "Just don't let them get the better of you."],
+  [340, "Time and priorities", "The more you spend clinging to the past, the less likely your future will be any brighter."],
+  [341, "Resilience and healing", "The only failure is not trying."],
+  [342, "Life wisdom", "The only rejection is not asking."],
+  [343, "Life wisdom", "The only mistake is not risking anything."],
+  [344, "Life wisdom", "If you can't say no, then your yes means nothing."],
+  [345, "Relationships", "People want you to succeed, but often no more than they want to succeed for themselves."],
+  [346, "Mindset and self-knowledge", "Stop overestimating others and underestimating yourself."],
+  [347, "Life wisdom", "You give power to someone you blame for your problems."],
+  [348, "Work and achievement", "Life has a way of working out even when it seems impossible."],
+  [349, "Life wisdom", "You should never sacrifice what you could be for what you are."],
+  [350, "Mindset and self-knowledge", "You don't have to prove anything to anyone, including yourself."],
+  [351, "Work and achievement", "Luck comes to those who work hard."],
+  [352, "Life wisdom", "Good things do not come to those who wait."],
+  [353, "Mindset and self-knowledge", "Don't make one person the center of all your happiness."],
+  [354, "Time and priorities", "Don't make them the reason why you are happy, because once that person walks away from your life, you're left with nothing."],
+  [355, "Life wisdom", "When you feel like giving up, remember why you held on for so long in the first place."],
+  [356, "Relationships", "Never put relationships before your goals."],
+  [357, "Life wisdom", "You may lose them both."],
+  [358, "Relationships", "You can fall in love more than once."],
+  [359, "Relationships", "You don't need to worry much when someone you love leaves you."],
+  [360, "Time and priorities", "Most of the time, it's for the good."],
+  [361, "Time and priorities", "You will have to make very practical decisions about what you want from life and what you're willing to give up, and if you don't make them, then life will make them for you."],
+  [362, "Life wisdom", "Changes happen when we go against everything we're used to doing."],
+  [363, "Resilience and healing", "Failure shows us the way by showing us what isn't the way."],
+  [364, "Life wisdom", "It's normal to feel bad after making the right decision."],
+  [365, "Relationships", "No matter how nice and friendly you are, some people will dislike you no matter what."],
+  [366, "Time and priorities", "Don't waste your time on them."],
+  [367, "Life wisdom", "Later often means never."],
+  [368, "Time and priorities", "Bad times are actually a boon because they wake you up to the good things you never paid attention to."],
+  [369, "Life wisdom", "Never try to gain somebody's sympathy."],
+  [370, "Relationships", "The people who care about you will be there for you when you need them."],
+  [371, "Relationships", "You don't need to show them that you are their best friend."],
+  [372, "Relationships", "You can't make someone love you by giving them more of what they already don't appreciate."],
+  [373, "Mindset and self-knowledge", "Most of the time, you have to swallow the pain and learn to grow up by yourself."],
+  [374, "Mindset and self-knowledge", "Money doesn't guarantee happiness, but poverty can bring significant challenges."],
+  [375, "Life wisdom", "Hiding from your problems won't make them disappear."],
+  [376, "Life wisdom", "Facing them is the only way to grow."],
+  [377, "Mindset and self-knowledge", "Regrets can linger for a lifetime if you don't learn to forgive yourself and others."],
+  [378, "Mindset and self-knowledge", "Time spent comparing yourself to others is time spent on wasteful thoughts."],
+  [379, "Relationships", "People will often take advantage of your kindness if you let them."],
+  [380, "Life wisdom", "Problems are rarely as bad as we think, or rather, they are precisely as bad as we think."],
+  [381, "Mindset and self-knowledge", "Your obsession with finding happiness is what prevents its attainment."],
+  [382, "Mindset and self-knowledge", "Treat yourself like someone you are responsible for helping."],
+  [383, "Relationships", "If you are in your twenties, many relationships will fail and not work but function as learning exercises."],
+  [384, "Life wisdom", "Because of this, don't stress so much."],
+  [385, "Relationships", "It's all just practice until you are married."],
+  [386, "Relationships", "Your friends and family do not always know what is best for you."],
+  [387, "Mindset and self-knowledge", "The greatest sin is to think of yourself as weak."],
+  [388, "Relationships", "Don't allow anyone to treat you badly just because you love them."],
+  [389, "Mindset and self-knowledge", "Knowing when to mind your own business and when to speak up is a life lesson that takes time to master."],
+  [390, "Time and priorities", "But once you know when to react or retract, life flows much more smoothly."],
+  [391, "Time and priorities", "You have to take chances sometimes, and although it can be scary and outside your comfort zone, you'll never know what could have been unless you go for it."],
+  [392, "Time and priorities", "The big secret in life is that there is no big secret."],
+  [393, "Work and achievement", "Whatever your goal, you can get there if you're willing to work."],
+  [394, "Mindset and self-knowledge", "If you do not make yourself indispensable, you will be unemployed soon."],
+  [395, "Mindset and self-knowledge", "Never let yourself become completely dependent on anyone."],
+  [396, "Mindset and self-knowledge", "Always be able to support yourself financially, mentally, and physically."],
+  [397, "Relationships", "A wise man can learn more from his enemies than a fool from his friends."],
+  [398, "Life wisdom", "We walk away from our dreams afraid we may fail, or worse yet, afraid we may succeed."],
+  [399, "Time and priorities", "You can't expect everyone to be good to you, and at the same time, you can't be good to everyone."],
+  [400, "Relationships", "It is during the worst times of your life that you will get to see the true colors of the people who say they care for you."],
+  [401, "Relationships", "If you never heal from what hurt you, you'll bleed on people who didn't cut you."],
+  [402, "Relationships", "Never expect and never put too much trust in anyone."],
+  [403, "Relationships", "Don't stick with bad friends just because you've known them for a long time."],
+  [404, "Life wisdom", "Our wounds are often the openings into the best and most beautiful part of us."],
+  [405, "Relationships", "Usually, people only want to hear the good, not the bad."],
+  [406, "Relationships", "So if you have issues, it'll be hard to find people to confide in."],
+  [407, "Resilience and healing", "Numbing the pain for a while will make it worse when you finally feel it."],
+  [408, "Time and priorities", "When a defining moment comes along, you can do one of two things: define the moment or let the moment define you."],
+  [409, "Life wisdom", "Stay away from narcissists."],
+  [410, "Life wisdom", "They don't play by any rules."],
+  [411, "Time and priorities", "They will suck the life out of you slowly."],
+  [412, "Mindset and self-knowledge", "You need to learn how to select your thoughts just the same way you select your clothes every day."],
+  [413, "Life wisdom", "This is a power you can cultivate."],
+  [414, "Mindset and self-knowledge", "If you want to control things in your life so badly, work on the mind."],
+  [415, "Life wisdom", "That's the only thing you should be trying to control."],
+  [416, "Relationships", "No matter what good you do to people, they will only remember your mistakes."],
+  [417, "Work and achievement", "In every situation, life is asking us a question, and our actions are the answer."],
+  [418, "Work and achievement", "Our job is simply to answer well."],
+  [419, "Life wisdom", "Say no to your desire to be perfect."],
+  [420, "Life wisdom", "Otherwise, you won't be able to improve further."],
+  [421, "Resilience and healing", "The regret of putting first those who don't put you first makes your life painful."],
+  [422, "Time and priorities", "You must determine where you are going in your life because you cannot get there unless you move in that direction."],
+  [423, "Life wisdom", "Random wandering will not move you forward."],
+  [424, "Resilience and healing", "It will instead disappoint and frustrate you and make you anxious and unhappy and hard to get along with."],
+  [425, "Work and achievement", "Dreams without goals are just dreams."],
+  [426, "Life wisdom", "The second you feel like you're hanging on by a thread, let go."],
+  [427, "Life wisdom", "You shouldn't be holding on to something that makes you feel that way in the first place."],
+  [428, "Life wisdom", "The truth is, the bad things don't affect us as profoundly as we expect them to."],
+  [429, "Life wisdom", "That's true of good things too."],
+  [430, "Life wisdom", "We adapt very quickly to either."],
+  [431, "Life wisdom", "Never overlook contempt."],
+  [432, "Life wisdom", "When someone views you with contempt and talks to you like you're beneath them, they will likely do you harm, whether relationally, socially, or physically."],
+  [433, "Time and priorities", "Remove that person from your life."],
+  [434, "Time and priorities", "Even a happy life cannot be without a measure of darkness, and the word happy would lose its meaning if it were not balanced by sadness."],
+  [435, "Mindset and self-knowledge", "You can't be happy with someone else if you aren't happy with yourself."],
+  [436, "Time and priorities", "Be not afraid of life."],
+  [437, "Time and priorities", "Believe that life is worth living, and your belief will help create the fact."],
+  [438, "Relationships", "Holding grudges will never harm people you hate, only you."],
+  [439, "Resilience and healing", "There is only one thing that makes a dream impossible to achieve: fear of failure."],
+  [440, "Time and priorities", "You don't realize the true value of a moment until it becomes a memory."],
+  [441, "Life wisdom", "Emotion, which is suffering, ceases to be suffering as soon as we form a clear and precise picture of it."],
+  [442, "Relationships", "People's actions tell the truth about them, not their words."],
+  [443, "Mindset and self-knowledge", "Real growth is when you start checking and correcting yourself instead of blaming others."],
+  [444, "Time and priorities", "You take your power back by being responsible for your life."],
+  [445, "Work and achievement", "If you can't understand why someone is doing something, look at the consequences of their actions, whatever they might be, and then infer the motivations from their consequences."],
+  [446, "Life wisdom", "The biggest risk is not taking any risk."],
+  [447, "Life wisdom", "In a world that is changing really quickly, the only strategy that is guaranteed to fail is not taking risks."],
+  [448, "Time and priorities", "Tomorrow never comes because it's always today."],
+  [449, "Work and achievement", "Make every day a deliberate investment in who you are becoming."],
+  [450, "Mindset and self-knowledge", "Your character is tested when nobody is watching."],
+  [451, "Resilience and healing", "What hurts you today makes you unshakeable tomorrow."],
+  [452, "Relationships", "Do not lower your standards to fit in with people who refuse to rise."],
+  [453, "Life wisdom", "Silence in the face of foolishness is true strength."],
+  [454, "Work and achievement", "The secret to getting ahead is getting started before you feel ready."],
+  [455, "Time and priorities", "If you win the morning, you win the day."],
+  [456, "Mindset and self-knowledge", "A disciplined mind cannot be easily defeated."],
+  [457, "Life wisdom", "Be faithful in the small daily habits, and the great victories will take care of themselves."],
+  [458, "Mindset and self-knowledge", "When pride increases, wisdom departs. Stay humble and keep learning."],
+  [459, "Life wisdom", "Guard your heart and your eyes; they are the gates to your future."],
+  [460, "Work and achievement", "The cost of discipline is always less than the cost of regret."],
+  [461, "Work and achievement", "Let your results do the talking while you keep working in silence."],
+  [462, "Resilience and healing", "Never let short-term impulses rob you of your long-term destiny."],
+  [463, "Mindset and self-knowledge", "You are not what happened to you; you are what you choose to become today."],
+  [464, "Work and achievement", "Consistency is the mother of mastery."],
+  [465, "Mindset and self-knowledge", "Keep your promises to yourself; self-respect is built on kept vows."],
+  [466, "Resilience and healing", "The strongest trees grow in the strongest winds."],
+  [467, "Mindset and self-knowledge", "Your thoughts are seeds: plant truth, harvest freedom."],
+  [468, "Life wisdom", "Peace of mind is the greatest wealth you can possess."],
+  [469, "Relationships", "Walk away from arguments that do not bear fruit."],
+  [470, "Life wisdom", "Gratitude turns what you have into more than enough."],
+  [471, "Work and achievement", "Do the hard work especially when you do not feel like doing it."],
+  [472, "Mindset and self-knowledge", "True freedom is the power to say no to your lower desires."],
+  [473, "Resilience and healing", "Step out in faith; courage is action in the presence of fear."],
+  [474, "Time and priorities", "Tomorrow never comes because it is always today — seize this day."]
+];
+
+// Expanded Objects with helper getters
+const ALL_WISDOM_QUOTES = RAW_WISDOM_QUOTES.map(([id, theme, quote]) => ({
+  id,
+  t: theme,
+  q: quote,
+  themeMeta: WISDOM_THEMES[theme] || { label: theme, color: '#F59E0B', icon: '💡' }
+}));
+
+const TOTAL_WISDOM_QUOTES = ALL_WISDOM_QUOTES.length; // 474
+
+// Sequential daily progression calculation
+// Guaranteed to cycle from 1 to 474 without repeating until completed
+const WISDOM_EPOCH = new Date('2026-01-01T00:00:00');
+
+function getWisdomDayIndex(dateObj) {
+  const d = dateObj || new Date();
+  const diffDays = Math.floor((d - WISDOM_EPOCH) / 864e5);
+  return Math.max(0, diffDays);
+}
+
+function getDailyWisdomQuote(sessionOffset, userCycleOffset) {
+  const baseDay = getWisdomDayIndex();
+  const effectiveIndex = (baseDay + (sessionOffset || 0) + (userCycleOffset || 0));
+  const normalizedIdx = ((effectiveIndex % TOTAL_WISDOM_QUOTES) + TOTAL_WISDOM_QUOTES) % TOTAL_WISDOM_QUOTES;
+  const cycleNumber = Math.floor(effectiveIndex / TOTAL_WISDOM_QUOTES) + 1;
+  return {
+    quote: ALL_WISDOM_QUOTES[normalizedIdx],
+    index: normalizedIdx + 1,
+    total: TOTAL_WISDOM_QUOTES,
+    cycle: cycleNumber,
+    isFinalInCycle: (normalizedIdx + 1) === TOTAL_WISDOM_QUOTES
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    WISDOM_THEMES,
+    RAW_WISDOM_QUOTES,
+    ALL_WISDOM_QUOTES,
+    TOTAL_WISDOM_QUOTES,
+    getDailyWisdomQuote,
+    getWisdomDayIndex
+  };
 }
 
 </script>
@@ -3539,7 +3981,9 @@ const PROMPTS = [
 const HABITS = [
   { id: 'ondo', n: 'Learn Ondo language', s: 'Priority — a few new words or phrases today', block: 'morning' },
   { id: 'prayer', n: 'Prayer / quiet reflection', s: 'Set your mind before the day begins', block: 'morning' },
-  { id: 'pushups', n: '50 push-ups', s: "You've done 60. This is easy for you now.", block: 'morning' },
+  { id: 'pushups', n: '50 Push-ups', s: 'Chest, arms & upper body power', block: 'morning' },
+  { id: 'situps', n: '50 Sit-ups / Crunches', s: 'Abs & core strength — controlled reps', block: 'morning' },
+  { id: 'squats', n: '50 Squats', s: 'Legs & lower foundation — full depth squats', block: 'morning' },
   { id: 'water', n: 'Drink 3 bottles of water', s: 'Spread it through the day, not all at once', block: 'midday' },
   { id: 'study', n: 'Skill study / Shopify', s: '30 min — anything that compounds your craft', block: 'midday' },
   { id: 'wisdombooks', n: 'Daily dose of wisdom books', s: 'A portion of Proverbs, Psalms, or wisdom literature', block: 'evening' },
@@ -3702,7 +4146,10 @@ function def() {
     cachedQuoteText: null,
     cachedQuoteDate: null,
     meditatedVerses: [],
-    verseDailyIndex: 0
+    verseDailyIndex: 0,
+    wisdomSessionOffset: 0,
+    wisdomUserOffset: 0,
+    growthHorizon: 'daily'
   };
 }
 
@@ -3746,10 +4193,15 @@ let urgeOpen = false;
 let tInt = null;
 let tSecs = 600;
 let mFil = 'all';
-let currentVerseCat = 'all';
+let currentVerseSec = 'all';
 let verseSearchQuery = '';
 let identitySessionOffset = 0;
 let rqSessionOffset = 0;
+let currentGrowthHorizon = 'daily';
+let wisdomSessionOffset = 0;
+let vaultThemeFilter = 'all';
+let currentFocusHubTab = 'wisdom';
+let promptSessionOffset = 0;
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -3811,6 +4263,8 @@ function render() {
   document.getElementById('pq').textContent = PROMPTS[(now.getDate() + now.getMonth() * 3) % PROMPTS.length];
   document.getElementById('idtxt').textContent = currentIdentity();
 
+  renderGrowthEngine();
+  renderMasterWisdom();
   renderRQ();
   if (!S.checked) S.checked = [];
   renderHabits();
@@ -3872,6 +4326,16 @@ function renderHabits() {
     lbl.innerHTML = `<span class="tb-dot" style="background:${tb.color}"></span>${tb.label}`;
     list.appendChild(lbl);
 
+    if (bk === 'morning') {
+      const triadDone = ['pushups', 'situps', 'squats'].every(id => (S.checked || []).includes(id));
+      if (triadDone) {
+        const badge = document.createElement('div');
+        badge.className = 'triad-badge';
+        badge.innerHTML = `💪 Physical Triad Complete &bull; 150 Reps (50 Push / 50 Sit-ups / 50 Squats)`;
+        list.appendChild(badge);
+      }
+    }
+
     items.forEach(h => {
       const i = HABITS.indexOf(h);
       const isDone = (S.checked || []).includes(h.id);
@@ -3927,6 +4391,7 @@ function tog(el) {
   save();
   renderHabits();
   renderTodayProg();
+  renderGrowthEngine();
   renderWeekG();
 }
 
@@ -3937,9 +4402,368 @@ function currentIdentity() {
 
 function nextIdentity() {
   identitySessionOffset++;
-  document.getElementById('idtxt').textContent = currentIdentity();
+  const el = document.getElementById('idtxt');
+  if (el) el.textContent = currentIdentity();
+  showToast('Next identity declaration ✝');
 }
 
+function currentPrompt() {
+  const now = new Date();
+  const base = (now.getDate() + now.getMonth() * 3 + promptSessionOffset) % PROMPTS.length;
+  return PROMPTS[(base + PROMPTS.length) % PROMPTS.length];
+}
+
+function nextPrompt() {
+  promptSessionOffset++;
+  const el = document.getElementById('pq');
+  if (el) el.textContent = currentPrompt();
+  showToast('Next reflection question 🎯');
+}
+
+function setFocusHubTab(tabName, btn) {
+  currentFocusHubTab = tabName;
+  document.querySelectorAll('#focus-hub-tabs .focus-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.focus-hub-pane').forEach(p => p.classList.remove('active'));
+  const targetPane = document.getElementById('pane-' + tabName);
+  if (targetPane) targetPane.classList.add('active');
+  if (tabName === 'reflection') {
+    fetchQ();
+  }
+}
+
+// ==========================================================================
+// LIFE GROWTH ENGINE (Daily, Monthly, Annual, Decadal Progress)
+// ==========================================================================
+function setGrowthHorizon(horizon, btn) {
+  currentGrowthHorizon = horizon;
+  if (S) S.growthHorizon = horizon;
+  document.querySelectorAll('#horizon-tabs .horizon-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderGrowthEngine();
+}
+
+function renderGrowthEngine() {
+  const card = document.getElementById('growth-card');
+  if (!card) return;
+
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const curMonthName = monthNames[curMonth];
+
+  // 1. Daily Calculation
+  const habitsDone = (S.checked || []).filter(id => HABITS.some(h => h.id === id)).length;
+  const totHabits = HABITS.length;
+  const habitPct = Math.round((habitsDone / totHabits) * 100);
+
+  // Daily growth velocity percentage
+  let baseVelocity = (habitsDone / totHabits) * 1.5;
+  if ((S.streak || 0) > 0) baseVelocity += Math.min(0.5, (S.streak || 0) * 0.05);
+  if ((S.totalMins || 0) > 0) baseVelocity += 0.2;
+  if ((S.meditatedVerses || []).length > 0) baseVelocity += 0.15;
+  const dailyGain = Math.round(baseVelocity * 10) / 10;
+
+  const velBadge = document.getElementById('growth-velocity-badge');
+  if (velBadge) velBadge.textContent = `+${dailyGain.toFixed(1)}% Velocity`;
+
+  // 2. Monthly Calculation
+  const dayOfMonth = now.getDate();
+  const monthPrefix = `${curYear}-${String(curMonth + 1).padStart(2, '0')}`;
+  const monthWins = (S.wins || []).filter(w => w.startsWith(monthPrefix)).length;
+
+  let monthDoneHabitsTotal = 0;
+  let trackedDaysInMonth = 0;
+  for (let d = 1; d <= dayOfMonth; d++) {
+    const dStr = `${curYear}-${String(curMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const hList = (S.habitDoneByDay && S.habitDoneByDay[dStr]) ? S.habitDoneByDay[dStr] : (dStr === today ? S.checked : null);
+    if (hList) {
+      monthDoneHabitsTotal += hList.filter(id => HABITS.some(h => h.id === id)).length;
+      trackedDaysInMonth++;
+    }
+  }
+  const monthHabitPct = trackedDaysInMonth > 0 ? Math.round((monthDoneHabitsTotal / (trackedDaysInMonth * totHabits)) * 100) : habitPct;
+  const monthCompoundGain = Math.round((Math.pow(1.01, monthWins) - 1) * 100 * 10) / 10;
+
+  // 3. Annual (2026 Arise Journey) Calculation
+  const yearWins = (S.wins || []).filter(w => w.startsWith(String(curYear))).length;
+  const annualTargetDays = 214;
+  const annualTargetPct = Math.min(100, Math.round((yearWins / annualTargetDays) * 100));
+  const yearDaysElapsed = Math.floor((now - new Date(curYear, 0, 1)) / 864e5) + 1;
+  const yearWinRate = Math.round((yearWins / Math.max(1, yearDaysElapsed)) * 100);
+
+  // 4. Decadal (10-Year Horizon 2026–2036) Calculation
+  const totalLifetimeWins = (S.wins || []).length;
+  const decadalTargetWins = 3650;
+
+  let tierLevel = 1;
+  let tierName = 'Spark of Discipline';
+  let nextTierTarget = 100;
+  let tierProgressPct = Math.min(100, Math.round((totalLifetimeWins / 100) * 100));
+
+  if (totalLifetimeWins >= 1000) {
+    tierLevel = 5;
+    tierName = 'Legacy Architect';
+    nextTierTarget = 3650;
+    tierProgressPct = Math.min(100, Math.round((totalLifetimeWins / 3650) * 100));
+  } else if (totalLifetimeWins >= 500) {
+    tierLevel = 4;
+    tierName = 'Master of Systems';
+    nextTierTarget = 1000;
+    tierProgressPct = Math.min(100, Math.round(((totalLifetimeWins - 500) / 500) * 100));
+  } else if (totalLifetimeWins >= 250) {
+    tierLevel = 3;
+    tierName = 'Sovereign Disciple';
+    nextTierTarget = 500;
+    tierProgressPct = Math.min(100, Math.round(((totalLifetimeWins - 250) / 250) * 100));
+  } else if (totalLifetimeWins >= 100) {
+    tierLevel = 2;
+    tierName = 'Iron Will Builder';
+    nextTierTarget = 250;
+    tierProgressPct = Math.min(100, Math.round(((totalLifetimeWins - 100) / 150) * 100));
+  }
+
+  let totalLifetimeHabits = (S.checked || []).length;
+  if (S.habitDoneByDay) {
+    Object.values(S.habitDoneByDay).forEach(arr => {
+      if (Array.isArray(arr)) totalLifetimeHabits += arr.length;
+    });
+  }
+
+  // Update UI Elements
+  const stageLbl = document.getElementById('horizon-stage-label');
+  const pctVal = document.getElementById('horizon-pct-val');
+  const barFill = document.getElementById('horizon-bar-fill');
+  const m1Val = document.getElementById('h-met-1'), m1Lbl = document.getElementById('h-lbl-1');
+  const m2Val = document.getElementById('h-met-2'), m2Lbl = document.getElementById('h-lbl-2');
+  const m3Val = document.getElementById('h-met-3'), m3Lbl = document.getElementById('h-lbl-3');
+  const insText = document.getElementById('horizon-insight-text');
+
+  if (!stageLbl || !pctVal || !barFill) return;
+
+  const h = currentGrowthHorizon || 'daily';
+
+  document.querySelectorAll('#horizon-tabs .horizon-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.horizon === h);
+  });
+
+  if (h === 'daily') {
+    stageLbl.textContent = "Today's Discipline Execution";
+    pctVal.textContent = `${habitPct}%`;
+    pctVal.style.color = habitPct >= 100 ? 'var(--green)' : habitPct >= 50 ? 'var(--amber)' : '#38BDF8';
+    barFill.style.width = `${Math.max(4, habitPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #10B981, #06B6D4)';
+
+    m1Val.textContent = `${habitsDone} / ${totHabits}`;
+    m1Lbl.textContent = 'Habits Done';
+    m2Val.textContent = `+${dailyGain.toFixed(1)}%`;
+    m2Val.style.color = 'var(--green-light)';
+    m2Lbl.textContent = 'Daily Gain';
+    const isWonToday = (S.wins || []).includes(today);
+    m3Val.textContent = isWonToday ? 'Won ✓' : (habitsDone >= 10 ? 'Ready to Log' : 'In Progress');
+    m3Val.style.color = isWonToday ? 'var(--green)' : 'var(--amber)';
+    m3Lbl.textContent = 'Day Status';
+
+    insText.textContent = habitPct >= 100 
+      ? '🔥 Perfect daily execution. Your discipline is actively re-wiring your baseline.'
+      : habitPct >= 60 
+      ? `⚡ Strong momentum today. Complete ${totHabits - habitsDone} more habits to seal the win.`
+      : 'Focus on one timeblock at a time. Every completed habit adds compound growth velocity.';
+
+  } else if (h === 'monthly') {
+    stageLbl.textContent = `${curMonthName} Consistency & Compounding`;
+    pctVal.textContent = `${monthHabitPct}%`;
+    pctVal.style.color = '#38BDF8';
+    barFill.style.width = `${Math.max(4, monthHabitPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #0284C7, #38BDF8)';
+
+    m1Val.textContent = `${monthWins} / ${dayOfMonth}`;
+    m1Lbl.textContent = 'Days Won';
+    m2Val.textContent = `${monthHabitPct}%`;
+    m2Val.style.color = '#38BDF8';
+    m2Lbl.textContent = 'Consistency';
+    m3Val.textContent = `+${monthCompoundGain.toFixed(1)}%`;
+    m3Val.style.color = 'var(--green)';
+    m3Lbl.textContent = '30-Day Growth';
+
+    insText.textContent = `You have locked in ${monthWins} full day wins in ${curMonthName}. Consistency is compounding into unshakable character.`;
+
+  } else if (h === 'annual') {
+    stageLbl.textContent = `2026 Arise Journey Target`;
+    pctVal.textContent = `${annualTargetPct}%`;
+    pctVal.style.color = 'var(--amber-light)';
+    barFill.style.width = `${Math.max(4, annualTargetPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #D97706, #F59E0B)';
+
+    m1Val.textContent = `${yearWins} Wins`;
+    m1Lbl.textContent = 'Total in 2026';
+    m2Val.textContent = `${yearWinRate}%`;
+    m2Val.style.color = 'var(--amber)';
+    m2Lbl.textContent = 'Win Rate';
+    m3Val.textContent = `${S.streak || 0} Days`;
+    m3Val.style.color = 'var(--green-light)';
+    m3Lbl.textContent = 'Active Streak';
+
+    insText.textContent = `2026 Transformation: ${yearWins} wins achieved towards your 214-day Arise milestone. Keep stacking daily victories.`;
+
+  } else if (h === 'decadal') {
+    stageLbl.textContent = `10-Year Decadal Mastery (Tier ${tierLevel})`;
+    pctVal.textContent = `Level ${tierLevel}`;
+    pctVal.style.color = '#C084FC';
+    barFill.style.width = `${Math.max(4, tierProgressPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #7C3AED, #C084FC)';
+
+    m1Val.textContent = tierName;
+    m1Val.style.fontSize = '12px';
+    m1Lbl.textContent = `Tier ${tierLevel} Title`;
+    m2Val.textContent = `${totalLifetimeWins} Wins`;
+    m2Val.style.color = '#C084FC';
+    m2Lbl.textContent = 'Lifetime Wins';
+    m3Val.textContent = `${totalLifetimeHabits}`;
+    m3Val.style.color = 'var(--green-light)';
+    m3Lbl.textContent = 'Habits Checked';
+
+    insText.textContent = `10-Year Horizon (2026–2036): ${totalLifetimeWins} / ${decadalTargetWins} days towards full decadal self-sovereignty. Next tier unlocked at ${nextTierTarget} wins.`;
+  }
+}
+
+// ==========================================================================
+// 474 MASTER WISDOM LESSONS & DAILY PROGRESSION ENGINE
+// ==========================================================================
+function currentMasterWisdom() {
+  if (typeof getDailyWisdomQuote === 'function') {
+    return getDailyWisdomQuote(wisdomSessionOffset, S.wisdomUserOffset || 0);
+  }
+  return {
+    quote: { id: 1, t: 'Life wisdom', q: 'The average of five is real. Look at the five people you spend the most time with.' },
+    index: 1,
+    total: 474,
+    cycle: 1,
+    isFinalInCycle: false
+  };
+}
+
+function renderMasterWisdom() {
+  const data = currentMasterWisdom();
+  const qItem = data.quote;
+  
+  const themeTag = document.getElementById('wisdom-theme-tag');
+  const progTag = document.getElementById('wisdom-prog-tag');
+  const bodyEl = document.getElementById('wisdom-quote-body');
+
+  if (themeTag && qItem) {
+    const meta = (typeof WISDOM_THEMES !== 'undefined' && WISDOM_THEMES[qItem.t]) ? WISDOM_THEMES[qItem.t] : { label: qItem.t, color: '#60A5FA', icon: '💡' };
+    themeTag.innerHTML = `${meta.icon || '💡'} ${meta.label.toUpperCase()}`;
+    themeTag.style.color = meta.color;
+    themeTag.style.background = `${meta.color}22`;
+  }
+
+  if (progTag) {
+    progTag.textContent = `Quote #${data.index} of ${data.total} \u00b7 Cycle ${data.cycle}`;
+  }
+
+  if (bodyEl && qItem) {
+    bodyEl.textContent = `"${qItem.q}"`;
+  }
+}
+
+function navWisdom(dir) {
+  wisdomSessionOffset += dir;
+  renderMasterWisdom();
+}
+
+function shuffleWisdom() {
+  if (typeof TOTAL_WISDOM_QUOTES !== 'undefined' && TOTAL_WISDOM_QUOTES > 0) {
+    wisdomSessionOffset = Math.floor(Math.random() * TOTAL_WISDOM_QUOTES);
+    renderMasterWisdom();
+    showToast('Shuffled wisdom lesson 🔀');
+  }
+}
+
+function toggleAIPerspective() {
+  const box = document.getElementById('ai-perspective-box');
+  if (!box) return;
+  const isHidden = box.style.display === 'none' || !box.style.display;
+  box.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) fetchQ();
+}
+
+// ==========================================================================
+// QUOTES VAULT MODAL (Search & Filter all 474 Wisdom Quotes)
+// ==========================================================================
+function openQuotesVault() {
+  const modal = document.getElementById('vault-modal');
+  if (modal) {
+    modal.classList.add('open');
+    filterVaultQuotes();
+  }
+}
+
+function closeQuotesVault() {
+  const modal = document.getElementById('vault-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function setVaultThemeFilter(theme, btn) {
+  vaultThemeFilter = theme;
+  document.querySelectorAll('#vault-theme-filters .filter-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  filterVaultQuotes();
+}
+
+function filterVaultQuotes() {
+  const container = document.getElementById('vault-list-container');
+  const searchInput = document.getElementById('vault-search-input');
+  const countBadge = document.getElementById('vault-results-count');
+  if (!container || typeof ALL_WISDOM_QUOTES === 'undefined') return;
+
+  const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+  
+  let list = ALL_WISDOM_QUOTES;
+  if (vaultThemeFilter !== 'all') {
+    list = list.filter(item => item.t === vaultThemeFilter);
+  }
+
+  if (query) {
+    list = list.filter(item => item.q.toLowerCase().includes(query) || item.t.toLowerCase().includes(query));
+  }
+
+  if (countBadge) {
+    countBadge.textContent = `${list.length} of 474 Quotes`;
+  }
+
+  if (!list.length) {
+    container.innerHTML = '<div style="font-size:13px;color:var(--text-muted);font-style:italic;padding:24px 0;text-align:center;">No quotes match your search.</div>';
+    return;
+  }
+
+  container.innerHTML = list.slice(0, 100).map(item => {
+    const meta = item.themeMeta || { label: item.t, color: '#F59E0B', icon: '💡' };
+    return `
+      <div class="vault-item-card" onclick="selectVaultQuote(${item.id})">
+        <div class="vault-item-top">
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:${meta.color};font-weight:700;">${meta.icon} ${meta.label}</span>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);">#${item.id}</span>
+        </div>
+        <div class="vault-item-quote">"${item.q}"</div>
+      </div>
+    `;
+  }).join('') + (list.length > 100 ? `<div style="text-align:center;font-size:11px;color:var(--text-muted);padding:10px 0;">Showing first 100 of ${list.length} quotes. Type to refine search.</div>` : '');
+}
+
+function selectVaultQuote(id) {
+  if (typeof getWisdomDayIndex === 'function' && typeof ALL_WISDOM_QUOTES !== 'undefined') {
+    const baseDay = getWisdomDayIndex();
+    const targetIdx = id - 1;
+    wisdomSessionOffset = (targetIdx - (baseDay % TOTAL_WISDOM_QUOTES) + TOTAL_WISDOM_QUOTES) % TOTAL_WISDOM_QUOTES;
+    renderMasterWisdom();
+    closeQuotesVault();
+    showToast(`Quote #${id} loaded on dashboard ✓`);
+  }
+}
+
+// Backwards compatibility helpers for RQ
 const RQ_EPOCH = new Date('2026-01-01T00:00:00');
 function currentRQ() {
   const dayIdx = Math.floor((new Date() - RQ_EPOCH) / 864e5);
@@ -4065,8 +4889,164 @@ function addMins() {
   }
 }
 
+// ==========================================================================
+// VICTORY CELEBRATION ENGINE (Confetti & Audio Fanfare)
+// ==========================================================================
+let confettiActive = false;
+let confettiReqId = null;
+
+function playVictorySound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    // Victory fanfare chords (C5, E5, G5, C6)
+    const notes = [
+      { freq: 523.25, time: 0.00, dur: 0.18 }, // C5
+      { freq: 659.25, time: 0.12, dur: 0.18 }, // E5
+      { freq: 783.99, time: 0.24, dur: 0.22 }, // G5
+      { freq: 1046.50, time: 0.38, dur: 0.60 } // C6
+    ];
+
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.freq, now + n.time);
+      
+      gain.gain.setValueAtTime(0, now + n.time);
+      gain.gain.linearRampToValueAtTime(0.25, now + n.time + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.time + n.dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.time);
+      osc.stop(now + n.time + n.dur);
+    });
+  } catch (e) {
+    // Audio context may require user interaction
+  }
+}
+
+function startConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#10B981', '#3B82F6', '#F59E0B', '#EC4899', '#8B5CF6', '#FDE68A', '#06B6D4'];
+  const particles = [];
+  const particleCount = 130;
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 220,
+      y: window.innerHeight * 0.45 + (Math.random() - 0.5) * 120,
+      w: Math.random() * 8 + 5,
+      h: Math.random() * 6 + 4,
+      vx: (Math.random() - 0.5) * 18,
+      vy: Math.random() * -14 - 6,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 12,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      opacity: 1,
+      gravity: 0.36 + Math.random() * 0.14
+    });
+  }
+
+  confettiActive = true;
+  let startTime = Date.now();
+
+  function renderFrame() {
+    if (!confettiActive) return;
+    const elapsed = Date.now() - startTime;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let aliveCount = 0;
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.985;
+      p.rot += p.vrot;
+
+      if (elapsed > 2000) {
+        p.opacity = Math.max(0, p.opacity - 0.015);
+      }
+
+      if (p.y < canvas.height + 50 && p.opacity > 0) {
+        aliveCount++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+    });
+
+    if (aliveCount > 0 && elapsed < 4500) {
+      confettiReqId = requestAnimationFrame(renderFrame);
+    } else {
+      stopConfetti();
+    }
+  }
+
+  if (confettiReqId) cancelAnimationFrame(confettiReqId);
+  confettiReqId = requestAnimationFrame(renderFrame);
+}
+
+function stopConfetti() {
+  confettiActive = false;
+  if (confettiReqId) cancelAnimationFrame(confettiReqId);
+  const canvas = document.getElementById('confetti-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = 'none';
+  }
+}
+
+function triggerCelebrationModal() {
+  const modal = document.getElementById('celebration-modal');
+  if (!modal) return;
+
+  const streakEl = document.getElementById('cel-streak-val');
+  const habitsEl = document.getElementById('cel-habits-val');
+  const workoutEl = document.getElementById('cel-workout-val');
+  const winsEl = document.getElementById('cel-wins-val');
+  const declEl = document.getElementById('cel-decl-text');
+
+  const habitsDone = (S.checked || []).filter(id => HABITS.some(h => h.id === id)).length;
+  const isWorkoutDone = ['pushups', 'situps', 'squats'].every(id => (S.checked || []).includes(id));
+
+  if (streakEl) streakEl.textContent = `🔥 ${S.streak || 1} Days`;
+  if (habitsEl) habitsEl.textContent = `${habitsDone} / ${HABITS.length}`;
+  if (workoutEl) workoutEl.textContent = isWorkoutDone ? '150 Reps (Triad ✓)' : '150 Reps Target';
+  if (winsEl) winsEl.textContent = `${(S.wins || []).length} Days`;
+  if (declEl) declEl.textContent = `"${currentIdentity()}"`;
+
+  modal.classList.add('open');
+  startConfetti();
+  playVictorySound();
+}
+
+function closeCelebrationModal() {
+  const modal = document.getElementById('celebration-modal');
+  if (modal) modal.classList.remove('open');
+  stopConfetti();
+}
+
 function logDay() {
-  if ((S.wins || []).includes(today)) return;
+  if ((S.wins || []).includes(today)) {
+    triggerCelebrationModal();
+    return;
+  }
   if (!S.wins) S.wins = [];
   S.wins.push(today);
   if (!S.habitDoneByDay) S.habitDoneByDay = {};
@@ -4079,6 +5059,7 @@ function logDay() {
 
   save();
   render();
+  triggerCelebrationModal();
   showToast('Day Logged as Won! 🔥 Streak: ' + S.streak);
 }
 
@@ -4095,27 +5076,34 @@ async function resetAll() {
 }
 
 // ==========================================================================
-// WHO I AM IN CHRIST (140 VERSES) SECTION
+// WHO I AM IN CHRIST (140 NLT NEW TESTAMENT GUIDE)
 // ==========================================================================
 function renderIdentitySection() {
   if (typeof IDENTITY_VERSES === 'undefined' || !IDENTITY_VERSES.length) return;
   if (!S.meditatedVerses) S.meditatedVerses = [];
   if (S.verseDailyIndex == null) S.verseDailyIndex = 0;
 
-  // Daily highlighted verse
+  // Daily highlighted passage
   const now = new Date();
   const dayOffset = Math.floor((now - new Date('2026-01-01T00:00:00')) / 864e5);
   const dailyIdx = (dayOffset + S.verseDailyIndex) % IDENTITY_VERSES.length;
-  const dailyVerse = IDENTITY_VERSES[dailyIdx];
+  const item = IDENTITY_VERSES[dailyIdx];
 
-  document.getElementById('daily-id-ref').textContent = dailyVerse.ref;
-  document.getElementById('daily-id-verse').textContent = `"${dailyVerse.verse}"`;
-  document.getElementById('daily-id-decl').textContent = `"${dailyVerse.declaration}"`;
+  document.getElementById('daily-id-tag').textContent = `TODAY'S DECLARATION (#${item.id})`;
+  document.getElementById('daily-id-sec').textContent = `${item.secNum}. ${item.secTitle}`;
+  document.getElementById('daily-id-ref').textContent = item.ref;
+  document.getElementById('daily-id-summary').textContent = item.summary;
+  document.getElementById('daily-id-decl').textContent = `"${item.declaration}"`;
+
+  const nltLink = document.getElementById('daily-nlt-link');
+  if (nltLink) {
+    nltLink.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(item.ref.replace('–', '-'))}&version=NLT`;
+  }
 
   renderFilteredVerses();
 }
 
-function nextDailyVerse() {
+function shuffleDailyPassage() {
   S.verseDailyIndex = (S.verseDailyIndex || 0) + 1;
   save();
   renderIdentitySection();
@@ -4129,8 +5117,8 @@ function markDailyMeditated() {
   toggleVerseMeditated(v.id);
 }
 
-function setVerseCategory(cat, btn) {
-  currentVerseCat = cat;
+function setVerseSection(secId, btn) {
+  currentVerseSec = secId;
   document.querySelectorAll('#verse-categories .filter-chip').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderFilteredVerses();
@@ -4146,16 +5134,16 @@ function renderFilteredVerses() {
   if (!container || typeof IDENTITY_VERSES === 'undefined') return;
 
   let list = IDENTITY_VERSES;
-  if (currentVerseCat !== 'all') {
-    list = list.filter(v => v.cat === currentVerseCat);
+  if (currentVerseSec !== 'all') {
+    list = list.filter(v => v.secId === currentVerseSec);
   }
 
   if (verseSearchQuery) {
     list = list.filter(v => 
       v.ref.toLowerCase().includes(verseSearchQuery) ||
-      v.verse.toLowerCase().includes(verseSearchQuery) ||
+      v.summary.toLowerCase().includes(verseSearchQuery) ||
       v.declaration.toLowerCase().includes(verseSearchQuery) ||
-      v.catLabel.toLowerCase().includes(verseSearchQuery)
+      v.secTitle.toLowerCase().includes(verseSearchQuery)
     );
   }
 
@@ -4163,25 +5151,30 @@ function renderFilteredVerses() {
   document.getElementById('verse-count-badge').textContent = `${totalMeditated} / 140 Meditated`;
 
   if (!list.length) {
-    container.innerHTML = '<div style="font-size:13px;color:var(--text-muted);font-style:italic;padding:16px 0;text-align:center;">No declarations match your search.</div>';
+    container.innerHTML = '<div style="font-size:13px;color:var(--text-muted);font-style:italic;padding:16px 0;text-align:center;">No passages match your search.</div>';
     return;
   }
 
   container.innerHTML = list.map(v => {
     const isMed = (S.meditatedVerses || []).includes(v.id);
+    const nltUrl = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(v.ref.replace('–', '-'))}&version=NLT`;
     return `
       <div class="scripture-card ${isMed ? 'memorized' : ''}">
         <div class="sc-header">
           <div class="sc-ref">${v.ref}</div>
-          <span class="sc-badge">${v.catLabel}</span>
+          <span class="sc-badge">#${v.id} &bull; Section ${v.secNum}</span>
         </div>
-        <div class="sc-verse">"${v.verse}"</div>
-        <div class="sc-decl"><strong>I AM:</strong> ${v.declaration}</div>
+        <div class="sc-verse" style="color:#CBD5E1;font-style:normal;">${v.summary}</div>
+        <div class="sc-decl" style="background:var(--bg-surface);margin-top:8px;">
+          <span style="color:var(--amber);font-weight:700;">DECLARATION:</span> "${v.declaration}"
+        </div>
         <div class="sc-footer">
           <button class="btn-text ${isMed ? 'active' : ''}" onclick="toggleVerseMeditated(${v.id})">
             ${isMed ? '✓ Meditated' : '○ Mark as Meditated'}
           </button>
-          <span class="font-mono" style="font-size:10px;color:var(--text-dim);">#${String(v.id).padStart(3, '0')}</span>
+          <a href="${nltUrl}" target="_blank" rel="noopener noreferrer" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--amber);text-decoration:none;">
+            Read in NLT ↗
+          </a>
         </div>
       </div>
     `;
@@ -4195,10 +5188,19 @@ function toggleVerseMeditated(id) {
     S.meditatedVerses.splice(idx, 1);
   } else {
     S.meditatedVerses.push(id);
-    showToast('Declaration meditated ✓ Identity strengthened');
+    showToast('Passage meditated ✓ Identity rooted in Christ');
   }
   save();
   renderFilteredVerses();
+}
+
+function copyConfession() {
+  if (typeof COMPACT_CONFESSION === 'undefined') return;
+  navigator.clipboard.writeText(COMPACT_CONFESSION).then(() => {
+    showToast('Compact Confession copied to clipboard ✓');
+  }).catch(() => {
+    showToast('Selected confession text.');
+  });
 }
 
 // ==========================================================================
@@ -4372,7 +5374,7 @@ function renderMonthlyRelapseChart() {
   });
 
   const totalSlips = counts.reduce((a, b) => a + b, 0);
-  const totalEl = document.getElementById('monthlyRelapseTotal');
+  const totalEl = document.getElementById('monthly-relapse-total');
   if (totalEl) totalEl.textContent = `${totalSlips} Total in ${curYear}`;
 
   if (window._mrc) window._mrc.destroy();

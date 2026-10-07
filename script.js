@@ -94,7 +94,9 @@ const PROMPTS = [
 const HABITS = [
   { id: 'ondo', n: 'Learn Ondo language', s: 'Priority — a few new words or phrases today', block: 'morning' },
   { id: 'prayer', n: 'Prayer / quiet reflection', s: 'Set your mind before the day begins', block: 'morning' },
-  { id: 'pushups', n: '50 push-ups', s: "You've done 60. This is easy for you now.", block: 'morning' },
+  { id: 'pushups', n: '50 Push-ups', s: 'Chest, arms & upper body power', block: 'morning' },
+  { id: 'situps', n: '50 Sit-ups / Crunches', s: 'Abs & core strength — controlled reps', block: 'morning' },
+  { id: 'squats', n: '50 Squats', s: 'Legs & lower foundation — full depth squats', block: 'morning' },
   { id: 'water', n: 'Drink 3 bottles of water', s: 'Spread it through the day, not all at once', block: 'midday' },
   { id: 'study', n: 'Skill study / Shopify', s: '30 min — anything that compounds your craft', block: 'midday' },
   { id: 'wisdombooks', n: 'Daily dose of wisdom books', s: 'A portion of Proverbs, Psalms, or wisdom literature', block: 'evening' },
@@ -257,7 +259,10 @@ function def() {
     cachedQuoteText: null,
     cachedQuoteDate: null,
     meditatedVerses: [],
-    verseDailyIndex: 0
+    verseDailyIndex: 0,
+    wisdomSessionOffset: 0,
+    wisdomUserOffset: 0,
+    growthHorizon: 'daily'
   };
 }
 
@@ -305,6 +310,11 @@ let currentVerseSec = 'all';
 let verseSearchQuery = '';
 let identitySessionOffset = 0;
 let rqSessionOffset = 0;
+let currentGrowthHorizon = 'daily';
+let wisdomSessionOffset = 0;
+let vaultThemeFilter = 'all';
+let currentFocusHubTab = 'wisdom';
+let promptSessionOffset = 0;
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -366,6 +376,8 @@ function render() {
   document.getElementById('pq').textContent = PROMPTS[(now.getDate() + now.getMonth() * 3) % PROMPTS.length];
   document.getElementById('idtxt').textContent = currentIdentity();
 
+  renderGrowthEngine();
+  renderMasterWisdom();
   renderRQ();
   if (!S.checked) S.checked = [];
   renderHabits();
@@ -427,6 +439,16 @@ function renderHabits() {
     lbl.innerHTML = `<span class="tb-dot" style="background:${tb.color}"></span>${tb.label}`;
     list.appendChild(lbl);
 
+    if (bk === 'morning') {
+      const triadDone = ['pushups', 'situps', 'squats'].every(id => (S.checked || []).includes(id));
+      if (triadDone) {
+        const badge = document.createElement('div');
+        badge.className = 'triad-badge';
+        badge.innerHTML = `💪 Physical Triad Complete &bull; 150 Reps (50 Push / 50 Sit-ups / 50 Squats)`;
+        list.appendChild(badge);
+      }
+    }
+
     items.forEach(h => {
       const i = HABITS.indexOf(h);
       const isDone = (S.checked || []).includes(h.id);
@@ -482,6 +504,7 @@ function tog(el) {
   save();
   renderHabits();
   renderTodayProg();
+  renderGrowthEngine();
   renderWeekG();
 }
 
@@ -492,9 +515,368 @@ function currentIdentity() {
 
 function nextIdentity() {
   identitySessionOffset++;
-  document.getElementById('idtxt').textContent = currentIdentity();
+  const el = document.getElementById('idtxt');
+  if (el) el.textContent = currentIdentity();
+  showToast('Next identity declaration ✝');
 }
 
+function currentPrompt() {
+  const now = new Date();
+  const base = (now.getDate() + now.getMonth() * 3 + promptSessionOffset) % PROMPTS.length;
+  return PROMPTS[(base + PROMPTS.length) % PROMPTS.length];
+}
+
+function nextPrompt() {
+  promptSessionOffset++;
+  const el = document.getElementById('pq');
+  if (el) el.textContent = currentPrompt();
+  showToast('Next reflection question 🎯');
+}
+
+function setFocusHubTab(tabName, btn) {
+  currentFocusHubTab = tabName;
+  document.querySelectorAll('#focus-hub-tabs .focus-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.focus-hub-pane').forEach(p => p.classList.remove('active'));
+  const targetPane = document.getElementById('pane-' + tabName);
+  if (targetPane) targetPane.classList.add('active');
+  if (tabName === 'reflection') {
+    fetchQ();
+  }
+}
+
+// ==========================================================================
+// LIFE GROWTH ENGINE (Daily, Monthly, Annual, Decadal Progress)
+// ==========================================================================
+function setGrowthHorizon(horizon, btn) {
+  currentGrowthHorizon = horizon;
+  if (S) S.growthHorizon = horizon;
+  document.querySelectorAll('#horizon-tabs .horizon-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderGrowthEngine();
+}
+
+function renderGrowthEngine() {
+  const card = document.getElementById('growth-card');
+  if (!card) return;
+
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const curMonthName = monthNames[curMonth];
+
+  // 1. Daily Calculation
+  const habitsDone = (S.checked || []).filter(id => HABITS.some(h => h.id === id)).length;
+  const totHabits = HABITS.length;
+  const habitPct = Math.round((habitsDone / totHabits) * 100);
+
+  // Daily growth velocity percentage
+  let baseVelocity = (habitsDone / totHabits) * 1.5;
+  if ((S.streak || 0) > 0) baseVelocity += Math.min(0.5, (S.streak || 0) * 0.05);
+  if ((S.totalMins || 0) > 0) baseVelocity += 0.2;
+  if ((S.meditatedVerses || []).length > 0) baseVelocity += 0.15;
+  const dailyGain = Math.round(baseVelocity * 10) / 10;
+
+  const velBadge = document.getElementById('growth-velocity-badge');
+  if (velBadge) velBadge.textContent = `+${dailyGain.toFixed(1)}% Velocity`;
+
+  // 2. Monthly Calculation
+  const dayOfMonth = now.getDate();
+  const monthPrefix = `${curYear}-${String(curMonth + 1).padStart(2, '0')}`;
+  const monthWins = (S.wins || []).filter(w => w.startsWith(monthPrefix)).length;
+
+  let monthDoneHabitsTotal = 0;
+  let trackedDaysInMonth = 0;
+  for (let d = 1; d <= dayOfMonth; d++) {
+    const dStr = `${curYear}-${String(curMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const hList = (S.habitDoneByDay && S.habitDoneByDay[dStr]) ? S.habitDoneByDay[dStr] : (dStr === today ? S.checked : null);
+    if (hList) {
+      monthDoneHabitsTotal += hList.filter(id => HABITS.some(h => h.id === id)).length;
+      trackedDaysInMonth++;
+    }
+  }
+  const monthHabitPct = trackedDaysInMonth > 0 ? Math.round((monthDoneHabitsTotal / (trackedDaysInMonth * totHabits)) * 100) : habitPct;
+  const monthCompoundGain = Math.round((Math.pow(1.01, monthWins) - 1) * 100 * 10) / 10;
+
+  // 3. Annual (2026 Arise Journey) Calculation
+  const yearWins = (S.wins || []).filter(w => w.startsWith(String(curYear))).length;
+  const annualTargetDays = 214;
+  const annualTargetPct = Math.min(100, Math.round((yearWins / annualTargetDays) * 100));
+  const yearDaysElapsed = Math.floor((now - new Date(curYear, 0, 1)) / 864e5) + 1;
+  const yearWinRate = Math.round((yearWins / Math.max(1, yearDaysElapsed)) * 100);
+
+  // 4. Decadal (10-Year Horizon 2026–2036) Calculation
+  const totalLifetimeWins = (S.wins || []).length;
+  const decadalTargetWins = 3650;
+
+  let tierLevel = 1;
+  let tierName = 'Spark of Discipline';
+  let nextTierTarget = 100;
+  let tierProgressPct = Math.min(100, Math.round((totalLifetimeWins / 100) * 100));
+
+  if (totalLifetimeWins >= 1000) {
+    tierLevel = 5;
+    tierName = 'Legacy Architect';
+    nextTierTarget = 3650;
+    tierProgressPct = Math.min(100, Math.round((totalLifetimeWins / 3650) * 100));
+  } else if (totalLifetimeWins >= 500) {
+    tierLevel = 4;
+    tierName = 'Master of Systems';
+    nextTierTarget = 1000;
+    tierProgressPct = Math.min(100, Math.round(((totalLifetimeWins - 500) / 500) * 100));
+  } else if (totalLifetimeWins >= 250) {
+    tierLevel = 3;
+    tierName = 'Sovereign Disciple';
+    nextTierTarget = 500;
+    tierProgressPct = Math.min(100, Math.round(((totalLifetimeWins - 250) / 250) * 100));
+  } else if (totalLifetimeWins >= 100) {
+    tierLevel = 2;
+    tierName = 'Iron Will Builder';
+    nextTierTarget = 250;
+    tierProgressPct = Math.min(100, Math.round(((totalLifetimeWins - 100) / 150) * 100));
+  }
+
+  let totalLifetimeHabits = (S.checked || []).length;
+  if (S.habitDoneByDay) {
+    Object.values(S.habitDoneByDay).forEach(arr => {
+      if (Array.isArray(arr)) totalLifetimeHabits += arr.length;
+    });
+  }
+
+  // Update UI Elements
+  const stageLbl = document.getElementById('horizon-stage-label');
+  const pctVal = document.getElementById('horizon-pct-val');
+  const barFill = document.getElementById('horizon-bar-fill');
+  const m1Val = document.getElementById('h-met-1'), m1Lbl = document.getElementById('h-lbl-1');
+  const m2Val = document.getElementById('h-met-2'), m2Lbl = document.getElementById('h-lbl-2');
+  const m3Val = document.getElementById('h-met-3'), m3Lbl = document.getElementById('h-lbl-3');
+  const insText = document.getElementById('horizon-insight-text');
+
+  if (!stageLbl || !pctVal || !barFill) return;
+
+  const h = currentGrowthHorizon || 'daily';
+
+  document.querySelectorAll('#horizon-tabs .horizon-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.horizon === h);
+  });
+
+  if (h === 'daily') {
+    stageLbl.textContent = "Today's Discipline Execution";
+    pctVal.textContent = `${habitPct}%`;
+    pctVal.style.color = habitPct >= 100 ? 'var(--green)' : habitPct >= 50 ? 'var(--amber)' : '#38BDF8';
+    barFill.style.width = `${Math.max(4, habitPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #10B981, #06B6D4)';
+
+    m1Val.textContent = `${habitsDone} / ${totHabits}`;
+    m1Lbl.textContent = 'Habits Done';
+    m2Val.textContent = `+${dailyGain.toFixed(1)}%`;
+    m2Val.style.color = 'var(--green-light)';
+    m2Lbl.textContent = 'Daily Gain';
+    const isWonToday = (S.wins || []).includes(today);
+    m3Val.textContent = isWonToday ? 'Won ✓' : (habitsDone >= 10 ? 'Ready to Log' : 'In Progress');
+    m3Val.style.color = isWonToday ? 'var(--green)' : 'var(--amber)';
+    m3Lbl.textContent = 'Day Status';
+
+    insText.textContent = habitPct >= 100 
+      ? '🔥 Perfect daily execution. Your discipline is actively re-wiring your baseline.'
+      : habitPct >= 60 
+      ? `⚡ Strong momentum today. Complete ${totHabits - habitsDone} more habits to seal the win.`
+      : 'Focus on one timeblock at a time. Every completed habit adds compound growth velocity.';
+
+  } else if (h === 'monthly') {
+    stageLbl.textContent = `${curMonthName} Consistency & Compounding`;
+    pctVal.textContent = `${monthHabitPct}%`;
+    pctVal.style.color = '#38BDF8';
+    barFill.style.width = `${Math.max(4, monthHabitPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #0284C7, #38BDF8)';
+
+    m1Val.textContent = `${monthWins} / ${dayOfMonth}`;
+    m1Lbl.textContent = 'Days Won';
+    m2Val.textContent = `${monthHabitPct}%`;
+    m2Val.style.color = '#38BDF8';
+    m2Lbl.textContent = 'Consistency';
+    m3Val.textContent = `+${monthCompoundGain.toFixed(1)}%`;
+    m3Val.style.color = 'var(--green)';
+    m3Lbl.textContent = '30-Day Growth';
+
+    insText.textContent = `You have locked in ${monthWins} full day wins in ${curMonthName}. Consistency is compounding into unshakable character.`;
+
+  } else if (h === 'annual') {
+    stageLbl.textContent = `2026 Arise Journey Target`;
+    pctVal.textContent = `${annualTargetPct}%`;
+    pctVal.style.color = 'var(--amber-light)';
+    barFill.style.width = `${Math.max(4, annualTargetPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #D97706, #F59E0B)';
+
+    m1Val.textContent = `${yearWins} Wins`;
+    m1Lbl.textContent = 'Total in 2026';
+    m2Val.textContent = `${yearWinRate}%`;
+    m2Val.style.color = 'var(--amber)';
+    m2Lbl.textContent = 'Win Rate';
+    m3Val.textContent = `${S.streak || 0} Days`;
+    m3Val.style.color = 'var(--green-light)';
+    m3Lbl.textContent = 'Active Streak';
+
+    insText.textContent = `2026 Transformation: ${yearWins} wins achieved towards your 214-day Arise milestone. Keep stacking daily victories.`;
+
+  } else if (h === 'decadal') {
+    stageLbl.textContent = `10-Year Decadal Mastery (Tier ${tierLevel})`;
+    pctVal.textContent = `Level ${tierLevel}`;
+    pctVal.style.color = '#C084FC';
+    barFill.style.width = `${Math.max(4, tierProgressPct)}%`;
+    barFill.style.background = 'linear-gradient(90deg, #7C3AED, #C084FC)';
+
+    m1Val.textContent = tierName;
+    m1Val.style.fontSize = '12px';
+    m1Lbl.textContent = `Tier ${tierLevel} Title`;
+    m2Val.textContent = `${totalLifetimeWins} Wins`;
+    m2Val.style.color = '#C084FC';
+    m2Lbl.textContent = 'Lifetime Wins';
+    m3Val.textContent = `${totalLifetimeHabits}`;
+    m3Val.style.color = 'var(--green-light)';
+    m3Lbl.textContent = 'Habits Checked';
+
+    insText.textContent = `10-Year Horizon (2026–2036): ${totalLifetimeWins} / ${decadalTargetWins} days towards full decadal self-sovereignty. Next tier unlocked at ${nextTierTarget} wins.`;
+  }
+}
+
+// ==========================================================================
+// 474 MASTER WISDOM LESSONS & DAILY PROGRESSION ENGINE
+// ==========================================================================
+function currentMasterWisdom() {
+  if (typeof getDailyWisdomQuote === 'function') {
+    return getDailyWisdomQuote(wisdomSessionOffset, S.wisdomUserOffset || 0);
+  }
+  return {
+    quote: { id: 1, t: 'Life wisdom', q: 'The average of five is real. Look at the five people you spend the most time with.' },
+    index: 1,
+    total: 474,
+    cycle: 1,
+    isFinalInCycle: false
+  };
+}
+
+function renderMasterWisdom() {
+  const data = currentMasterWisdom();
+  const qItem = data.quote;
+  
+  const themeTag = document.getElementById('wisdom-theme-tag');
+  const progTag = document.getElementById('wisdom-prog-tag');
+  const bodyEl = document.getElementById('wisdom-quote-body');
+
+  if (themeTag && qItem) {
+    const meta = (typeof WISDOM_THEMES !== 'undefined' && WISDOM_THEMES[qItem.t]) ? WISDOM_THEMES[qItem.t] : { label: qItem.t, color: '#60A5FA', icon: '💡' };
+    themeTag.innerHTML = `${meta.icon || '💡'} ${meta.label.toUpperCase()}`;
+    themeTag.style.color = meta.color;
+    themeTag.style.background = `${meta.color}22`;
+  }
+
+  if (progTag) {
+    progTag.textContent = `Quote #${data.index} of ${data.total} \u00b7 Cycle ${data.cycle}`;
+  }
+
+  if (bodyEl && qItem) {
+    bodyEl.textContent = `"${qItem.q}"`;
+  }
+}
+
+function navWisdom(dir) {
+  wisdomSessionOffset += dir;
+  renderMasterWisdom();
+}
+
+function shuffleWisdom() {
+  if (typeof TOTAL_WISDOM_QUOTES !== 'undefined' && TOTAL_WISDOM_QUOTES > 0) {
+    wisdomSessionOffset = Math.floor(Math.random() * TOTAL_WISDOM_QUOTES);
+    renderMasterWisdom();
+    showToast('Shuffled wisdom lesson 🔀');
+  }
+}
+
+function toggleAIPerspective() {
+  const box = document.getElementById('ai-perspective-box');
+  if (!box) return;
+  const isHidden = box.style.display === 'none' || !box.style.display;
+  box.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) fetchQ();
+}
+
+// ==========================================================================
+// QUOTES VAULT MODAL (Search & Filter all 474 Wisdom Quotes)
+// ==========================================================================
+function openQuotesVault() {
+  const modal = document.getElementById('vault-modal');
+  if (modal) {
+    modal.classList.add('open');
+    filterVaultQuotes();
+  }
+}
+
+function closeQuotesVault() {
+  const modal = document.getElementById('vault-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function setVaultThemeFilter(theme, btn) {
+  vaultThemeFilter = theme;
+  document.querySelectorAll('#vault-theme-filters .filter-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  filterVaultQuotes();
+}
+
+function filterVaultQuotes() {
+  const container = document.getElementById('vault-list-container');
+  const searchInput = document.getElementById('vault-search-input');
+  const countBadge = document.getElementById('vault-results-count');
+  if (!container || typeof ALL_WISDOM_QUOTES === 'undefined') return;
+
+  const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+  
+  let list = ALL_WISDOM_QUOTES;
+  if (vaultThemeFilter !== 'all') {
+    list = list.filter(item => item.t === vaultThemeFilter);
+  }
+
+  if (query) {
+    list = list.filter(item => item.q.toLowerCase().includes(query) || item.t.toLowerCase().includes(query));
+  }
+
+  if (countBadge) {
+    countBadge.textContent = `${list.length} of 474 Quotes`;
+  }
+
+  if (!list.length) {
+    container.innerHTML = '<div style="font-size:13px;color:var(--text-muted);font-style:italic;padding:24px 0;text-align:center;">No quotes match your search.</div>';
+    return;
+  }
+
+  container.innerHTML = list.slice(0, 100).map(item => {
+    const meta = item.themeMeta || { label: item.t, color: '#F59E0B', icon: '💡' };
+    return `
+      <div class="vault-item-card" onclick="selectVaultQuote(${item.id})">
+        <div class="vault-item-top">
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:${meta.color};font-weight:700;">${meta.icon} ${meta.label}</span>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);">#${item.id}</span>
+        </div>
+        <div class="vault-item-quote">"${item.q}"</div>
+      </div>
+    `;
+  }).join('') + (list.length > 100 ? `<div style="text-align:center;font-size:11px;color:var(--text-muted);padding:10px 0;">Showing first 100 of ${list.length} quotes. Type to refine search.</div>` : '');
+}
+
+function selectVaultQuote(id) {
+  if (typeof getWisdomDayIndex === 'function' && typeof ALL_WISDOM_QUOTES !== 'undefined') {
+    const baseDay = getWisdomDayIndex();
+    const targetIdx = id - 1;
+    wisdomSessionOffset = (targetIdx - (baseDay % TOTAL_WISDOM_QUOTES) + TOTAL_WISDOM_QUOTES) % TOTAL_WISDOM_QUOTES;
+    renderMasterWisdom();
+    closeQuotesVault();
+    showToast(`Quote #${id} loaded on dashboard ✓`);
+  }
+}
+
+// Backwards compatibility helpers for RQ
 const RQ_EPOCH = new Date('2026-01-01T00:00:00');
 function currentRQ() {
   const dayIdx = Math.floor((new Date() - RQ_EPOCH) / 864e5);
@@ -620,8 +1002,164 @@ function addMins() {
   }
 }
 
+// ==========================================================================
+// VICTORY CELEBRATION ENGINE (Confetti & Audio Fanfare)
+// ==========================================================================
+let confettiActive = false;
+let confettiReqId = null;
+
+function playVictorySound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    // Victory fanfare chords (C5, E5, G5, C6)
+    const notes = [
+      { freq: 523.25, time: 0.00, dur: 0.18 }, // C5
+      { freq: 659.25, time: 0.12, dur: 0.18 }, // E5
+      { freq: 783.99, time: 0.24, dur: 0.22 }, // G5
+      { freq: 1046.50, time: 0.38, dur: 0.60 } // C6
+    ];
+
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.freq, now + n.time);
+      
+      gain.gain.setValueAtTime(0, now + n.time);
+      gain.gain.linearRampToValueAtTime(0.25, now + n.time + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.time + n.dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.time);
+      osc.stop(now + n.time + n.dur);
+    });
+  } catch (e) {
+    // Audio context may require user interaction
+  }
+}
+
+function startConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#10B981', '#3B82F6', '#F59E0B', '#EC4899', '#8B5CF6', '#FDE68A', '#06B6D4'];
+  const particles = [];
+  const particleCount = 130;
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 220,
+      y: window.innerHeight * 0.45 + (Math.random() - 0.5) * 120,
+      w: Math.random() * 8 + 5,
+      h: Math.random() * 6 + 4,
+      vx: (Math.random() - 0.5) * 18,
+      vy: Math.random() * -14 - 6,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 12,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      opacity: 1,
+      gravity: 0.36 + Math.random() * 0.14
+    });
+  }
+
+  confettiActive = true;
+  let startTime = Date.now();
+
+  function renderFrame() {
+    if (!confettiActive) return;
+    const elapsed = Date.now() - startTime;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let aliveCount = 0;
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.985;
+      p.rot += p.vrot;
+
+      if (elapsed > 2000) {
+        p.opacity = Math.max(0, p.opacity - 0.015);
+      }
+
+      if (p.y < canvas.height + 50 && p.opacity > 0) {
+        aliveCount++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+    });
+
+    if (aliveCount > 0 && elapsed < 4500) {
+      confettiReqId = requestAnimationFrame(renderFrame);
+    } else {
+      stopConfetti();
+    }
+  }
+
+  if (confettiReqId) cancelAnimationFrame(confettiReqId);
+  confettiReqId = requestAnimationFrame(renderFrame);
+}
+
+function stopConfetti() {
+  confettiActive = false;
+  if (confettiReqId) cancelAnimationFrame(confettiReqId);
+  const canvas = document.getElementById('confetti-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = 'none';
+  }
+}
+
+function triggerCelebrationModal() {
+  const modal = document.getElementById('celebration-modal');
+  if (!modal) return;
+
+  const streakEl = document.getElementById('cel-streak-val');
+  const habitsEl = document.getElementById('cel-habits-val');
+  const workoutEl = document.getElementById('cel-workout-val');
+  const winsEl = document.getElementById('cel-wins-val');
+  const declEl = document.getElementById('cel-decl-text');
+
+  const habitsDone = (S.checked || []).filter(id => HABITS.some(h => h.id === id)).length;
+  const isWorkoutDone = ['pushups', 'situps', 'squats'].every(id => (S.checked || []).includes(id));
+
+  if (streakEl) streakEl.textContent = `🔥 ${S.streak || 1} Days`;
+  if (habitsEl) habitsEl.textContent = `${habitsDone} / ${HABITS.length}`;
+  if (workoutEl) workoutEl.textContent = isWorkoutDone ? '150 Reps (Triad ✓)' : '150 Reps Target';
+  if (winsEl) winsEl.textContent = `${(S.wins || []).length} Days`;
+  if (declEl) declEl.textContent = `"${currentIdentity()}"`;
+
+  modal.classList.add('open');
+  startConfetti();
+  playVictorySound();
+}
+
+function closeCelebrationModal() {
+  const modal = document.getElementById('celebration-modal');
+  if (modal) modal.classList.remove('open');
+  stopConfetti();
+}
+
 function logDay() {
-  if ((S.wins || []).includes(today)) return;
+  if ((S.wins || []).includes(today)) {
+    triggerCelebrationModal();
+    return;
+  }
   if (!S.wins) S.wins = [];
   S.wins.push(today);
   if (!S.habitDoneByDay) S.habitDoneByDay = {};
@@ -634,6 +1172,7 @@ function logDay() {
 
   save();
   render();
+  triggerCelebrationModal();
   showToast('Day Logged as Won! 🔥 Streak: ' + S.streak);
 }
 
