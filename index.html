@@ -52,6 +52,11 @@
       <div class="t-date" id="tdate">--</div>
     </div>
     <div class="top-actions">
+      <button class="autosave-pill active" id="autosave-pill" onclick="toggleAutoSave()" title="Toggle Auto-Save">
+        <span class="autosave-dot"></span>
+        <span id="autosave-label">Auto-Save ON</span>
+      </button>
+      <button class="manual-save-btn" id="manual-save-btn" onclick="manualSaveNow()" style="display:none;">💾 Save</button>
       <div class="streak-badge">
         <span class="flame">🔥</span>
         <span id="snum">0</span> Day Streak
@@ -224,14 +229,82 @@
         <div id="gbars" style="display: flex; align-items: flex-end; gap: 6px; height: 75px;"></div>
       </div>
 
+      <!-- Consistency Scoreboard & Milestone Rewards Card -->
+      <div class="rewards-summary-card" id="consistency-rewards-card">
+        <div class="rewards-card-top">
+          <div class="rewards-card-title">🏆 CONSISTENCY & REWARDS</div>
+          <button class="btn-icon-sm" style="color: var(--amber); border-color: rgba(245, 158, 11, 0.3);" onclick="openRewardsModal()">View Trophies →</button>
+        </div>
+        <div class="rewards-scores-row">
+          <div class="reward-score-pill">
+            <div class="rsp-label">THIS WEEK</div>
+            <div class="rsp-val" id="home-week-score">0%</div>
+            <div class="rsp-sub" id="home-week-grade">Building</div>
+          </div>
+          <div class="reward-score-pill">
+            <div class="rsp-label">THIS MONTH</div>
+            <div class="rsp-val" id="home-month-score" style="color: #60A5FA;">0%</div>
+            <div class="rsp-sub" id="home-month-tier">Bronze Path</div>
+          </div>
+          <div class="reward-score-pill">
+            <div class="rsp-label">THIS YEAR</div>
+            <div class="rsp-val" id="home-year-score" style="color: var(--amber);">0%</div>
+            <div class="rsp-sub" id="home-year-wins">0 Wins</div>
+          </div>
+        </div>
+        <div class="next-reward-bar-wrap" id="next-reward-wrap">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-main);" id="next-reward-title">🔥 Next: 3-Day Spark</span>
+            <span class="font-mono" style="font-size: 10px; color: var(--amber);" id="next-reward-prog">0 / 3 days</span>
+          </div>
+          <div class="progress-track" style="height: 5px;">
+            <div class="progress-fill" id="next-reward-fill" style="width: 0%; background: linear-gradient(90deg, var(--amber), var(--green));"></div>
+          </div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 6px;" id="next-reward-msg">Stay consistent — even half a habit counts over zero!</div>
+        </div>
+      </div>
+
       <!-- Today's Habits Section -->
       <div class="section-header">
         <div class="section-title">TODAY'S HABITS</div>
-        <div class="section-extra" id="hcount">0 / 0</div>
+        <div class="habits-header-actions">
+          <div class="section-extra" id="hcount">0 / 0</div>
+          <button class="btn-habit-ctrl" id="add-habit-toggle-btn" onclick="toggleAddHabitPanel()">+ Add</button>
+          <button class="btn-habit-ctrl" id="manage-habits-btn" onclick="toggleManageHabits()">✏️ Edit</button>
+        </div>
+      </div>
+
+      <!-- Inline Add Habit Drawer (First Page) -->
+      <div class="add-habit-panel" id="add-habit-panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: var(--text-main);">Add New Daily Habit</span>
+          <button class="btn-icon-sm" style="padding: 2px 8px; font-size: 10px;" onclick="toggleAddHabitPanel(false)">✕</button>
+        </div>
+        <input class="app-input" type="text" id="new-habit-name" placeholder="Habit name (e.g. Read 10 pages, Cold shower)..." style="width: 100%; margin-bottom: 8px;" onkeydown="if(event.key==='Enter')addCustomHabit()"/>
+        <input class="app-input" type="text" id="new-habit-avg" placeholder="Average / Half version (optional, e.g. 5 pages or 2 min)..." style="width: 100%; margin-bottom: 10px;" onkeydown="if(event.key==='Enter')addCustomHabit()"/>
+        <div class="block-picker-row" id="new-habit-block-pills">
+          <button type="button" class="block-pick-btn active" data-block="morning" onclick="selectNewHabitBlock('morning', this)">🌅 Morning</button>
+          <button type="button" class="block-pick-btn" data-block="midday" onclick="selectNewHabitBlock('midday', this)">☀️ Afternoon</button>
+          <button type="button" class="block-pick-btn" data-block="evening" onclick="selectNewHabitBlock('evening', this)">🌆 Evening</button>
+          <button type="button" class="block-pick-btn" data-block="night" onclick="selectNewHabitBlock('night', this)">🌙 Night</button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 10px;">
+          <button class="btn-primary" style="flex: 1; height: 40px;" onclick="addCustomHabit()">Save Habit</button>
+          <button class="btn-cancel" style="flex: 0 0 80px; height: 40px;" onclick="toggleAddHabitPanel(false)">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Habit Mode Legend -->
+      <div class="habit-legend-strip">
+        <span>Tap row: <strong>✓ Full (1.0)</strong> &bull; Tap again to undo</span>
+        <span><strong>½ Avg</strong> = Half effort (0.5)</span>
       </div>
       
       <div id="tdprog"></div>
       <div id="hlist"></div>
+      <div id="restore-habits-wrap" style="display: none; text-align: center; margin-top: 8px;">
+        <button class="btn-icon-sm" onclick="restoreDefaultHabits()">↺ Restore Missing Default Habits</button>
+      </div>
 
       <!-- Accountability & Relapse Status -->
       <div class="section-header" style="margin-top: 22px;">
@@ -256,8 +329,9 @@
         <div class="font-mono" style="font-size: 10px; color: var(--text-muted); margin-top: 10px;" id="cmeta">0 / 1080 min</div>
       </div>
 
-      <!-- Log Day Button -->
+      <!-- Log Day Button + Revert -->
       <button class="btn-complete-day" id="logbtn" onclick="logDay()">Mark Today Complete</button>
+      <button class="btn-undo-day" id="unlogbtn" onclick="unlogDay()" style="display: none;">↩ Undo Today's Completion (Clicked by Mistake?)</button>
 
       <div class="app-footer">
         <button onclick="resetAll()">Reset All Data</button>
@@ -390,6 +464,13 @@
           <div class="stat-box-sub">Days Logged Won</div>
         </div>
       </div>
+
+      <!-- Consistency Scores & Monthly Rewards Trophy Cabinet -->
+      <div class="section-header" style="margin-top: 20px;">
+        <div class="section-title">CONSISTENCY SCORES & REWARDS</div>
+        <div class="section-extra" id="stats-rewards-count">0 Unlocked</div>
+      </div>
+      <div class="card" id="stats-rewards-cabinet" style="margin-bottom: 14px;"></div>
 
       <!-- 28-Day Heatmap Calendar -->
       <div class="card">
@@ -749,7 +830,16 @@
 
       <!-- Data Backup & Sync -->
       <div class="section-header" style="margin-top: 24px;">
-        <div class="section-title">DATA BACKUP & PORTABILITY</div>
+        <div class="section-title">SETTINGS, AUTO-SAVE & BACKUP</div>
+      </div>
+      <div class="card" style="margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Auto-Save Every Click</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Save immediately on every habit tap, or turn OFF to save manually.</div>
+          </div>
+          <button class="btn-habit-ctrl active" id="settings-autosave-btn" onclick="toggleAutoSave()">ON</button>
+        </div>
       </div>
       <div class="card">
         <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; margin-bottom: 4px;">Export & Sync Your Data</div>
@@ -830,12 +920,31 @@
       </div>
     </div>
 
+    <div class="celebration-declaration-box" id="cel-reward-banner" style="display: none; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); margin-bottom: 12px;">
+      <div class="cel-decl-tag" style="color: var(--amber);">🏆 NEW MILESTONE UNLOCKED!</div>
+      <div class="cel-decl-text" id="cel-reward-text" style="color: #FEF3C7; font-style: normal; font-weight: 600;"></div>
+    </div>
+
     <div class="celebration-declaration-box">
       <div class="cel-decl-tag">✝ IDENTITY SEALED</div>
       <div class="cel-decl-text" id="cel-decl-text">"I am God's workmanship, created in Christ Jesus for good works. Sin has no dominion over me."</div>
     </div>
 
     <button class="btn-celebration-close" onclick="closeCelebrationModal()">Lock In & Rest Well 🛡️</button>
+  </div>
+</div>
+
+<!-- Rewards & Consistency Modal -->
+<div class="vault-modal-overlay" id="rewards-modal">
+  <div class="vault-modal-box">
+    <div class="vault-modal-header">
+      <div class="vault-modal-title">
+        <span>🏆</span>
+        <span>Consistency Scores & Rewards</span>
+      </div>
+      <button class="btn-icon-sm" onclick="closeRewardsModal()">✕ Close</button>
+    </div>
+    <div class="vault-modal-body" id="rewards-modal-body"></div>
   </div>
 </div>
 

@@ -2280,6 +2280,395 @@ h1, h2, h3, h4, .font-heading {
   margin-bottom: 8px;
 }
 
+/* ==========================================================================
+   AUTO-SAVE CONTROLS & MANUAL SAVE
+   ========================================================================== */
+.autosave-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 5px 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.autosave-pill.active {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--green-light);
+}
+
+.autosave-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.autosave-pill.active .autosave-dot {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.manual-save-btn {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #090D16;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 5px 11px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+  animation: pulseSave 1.5s infinite;
+}
+
+@keyframes pulseSave {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* ==========================================================================
+   HABIT CONTROLS: HALF / AVERAGE MODE, UNDO, ADD & REMOVE HABITS
+   ========================================================================== */
+.habits-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-habit-ctrl {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-habit-ctrl:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-main);
+}
+
+.btn-habit-ctrl.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--green-light);
+}
+
+.add-habit-panel {
+  background: linear-gradient(145deg, rgba(16, 28, 48, 0.96), rgba(10, 17, 30, 0.98));
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.block-picker-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.block-pick-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  padding: 7px 4px;
+  font-size: 11px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.block-pick-btn.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: var(--green);
+  color: var(--green-light);
+}
+
+.habit-legend-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 2px 2px 10px;
+}
+
+/* Half / Average Completed State */
+.habit-item.half {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.habit-item.half .habit-checkbox {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: var(--amber);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+}
+
+.half-icon {
+  display: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber-light);
+}
+
+.habit-item.half .half-icon {
+  display: block;
+}
+
+.habit-item.half .habit-title {
+  color: #FDE68A;
+}
+
+.habit-avg-tag {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--amber-light);
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: var(--radius-full);
+  padding: 1px 7px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.habit-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.habit-half-btn,
+.habit-miss-btn,
+.habit-del-btn {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.habit-half-btn:hover {
+  border-color: var(--amber);
+  color: var(--amber-light);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.habit-item.half .habit-half-btn {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #090D16;
+}
+
+.habit-miss-btn:hover {
+  border-color: var(--red);
+  color: #FCA5A5;
+  background: var(--red-dim);
+}
+
+.habit-item.missed .habit-miss-btn {
+  background: var(--red);
+  border-color: var(--red);
+  color: #FFFFFF;
+}
+
+.habit-del-btn {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #FCA5A5;
+}
+
+.habit-del-btn:hover {
+  background: var(--red);
+  color: #FFFFFF;
+}
+
+.btn-undo-day {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius-md);
+  color: var(--amber-light);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-undo-day:hover {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: var(--amber);
+}
+
+/* ==========================================================================
+   CONSISTENCY SCOREBOARD & REWARDS SYSTEM
+   ========================================================================== */
+.rewards-summary-card {
+  background: linear-gradient(140deg, rgba(22, 26, 44, 0.96), rgba(10, 14, 24, 0.98));
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.rewards-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.rewards-card-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--amber-light);
+}
+
+.rewards-scores-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.reward-score-pill {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.rsp-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.rsp-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--green);
+  margin: 2px 0;
+}
+
+.rsp-sub {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.next-reward-bar-wrap {
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.trophy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.trophy-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  opacity: 0.55;
+  transition: all 0.2s;
+}
+
+.trophy-card.unlocked {
+  opacity: 1;
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.12), rgba(16, 185, 129, 0.06));
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.1);
+}
+
+.trophy-icon {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.trophy-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.trophy-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 3px;
+}
+
+.trophy-status {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.trophy-card.unlocked .trophy-status {
+  color: var(--green-light);
+}
+
+.monthly-archive-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-top: 6px;
+}
+
 /* Mobile Responsiveness adjustments */
 @media (max-width: 480px) {
   .hero-heading { font-size: 27px; }
@@ -2292,6 +2681,10 @@ h1, h2, h3, h4, .font-heading {
   .focus-tab { font-size: 10.5px; padding: 5px 10px; }
   .celebration-modal-box { padding: 22px 16px; }
   .celebration-title { font-size: 22px; }
+  .autosave-pill { padding: 4px 8px; font-size: 9px; }
+  .streak-badge { padding: 5px 9px; font-size: 10px; }
+  .block-picker-row { grid-template-columns: repeat(2, 1fr); }
+  .trophy-grid { grid-template-columns: 1fr; }
 }
 
 

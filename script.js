@@ -91,35 +91,50 @@ const PROMPTS = [
   "You learned web design, Shopify, WordPress, football — none of that came easy at first. What does that prove about chess, or anything else you're starting now?"
 ];
 
-const HABITS = [
-  { id: 'ondo', n: 'Learn Ondo language', s: 'Priority — a few new words or phrases today', block: 'morning' },
-  { id: 'prayer', n: 'Prayer / quiet reflection', s: 'Set your mind before the day begins', block: 'morning' },
-  { id: 'pushups', n: '50 Push-ups', s: 'Chest, arms & upper body power', block: 'morning' },
-  { id: 'situps', n: '50 Sit-ups / Crunches', s: 'Abs & core strength — controlled reps', block: 'morning' },
-  { id: 'squats', n: '50 Squats', s: 'Legs & lower foundation — full depth squats', block: 'morning' },
-  { id: 'water', n: 'Drink 3 bottles of water', s: 'Spread it through the day, not all at once', block: 'midday' },
-  { id: 'study', n: 'Skill study / Shopify', s: '30 min — anything that compounds your craft', block: 'midday' },
-  { id: 'wisdombooks', n: 'Daily dose of wisdom books', s: 'A portion of Proverbs, Psalms, or wisdom literature', block: 'evening' },
-  { id: 'reading', n: '10 pages of a book', s: 'Any book that builds your character or skill', block: 'evening' },
-  { id: 'journal', n: '10 min journaling', s: "Write it down, don't just keep it in your head", block: 'evening' },
-  { id: 'chess', n: 'Chess practice', s: 'A puzzle or a match — just keep learning tactical foresight', block: 'evening' },
-  { id: 'reflect', n: '10 min quiet reflection', s: 'Quiet. No phone. Just you and God.', block: 'evening' },
-  { id: 'nomovie', n: 'No movie-into-sleep tonight', s: 'Eat, then walk away from the screen', block: 'night' },
-  { id: 'noporn', n: 'No porn · No masturbation', s: 'The battle that matters most tonight', block: 'night' }
+const DEFAULT_HABITS = [
+  { id: 'ondo', n: 'Learn Ondo language', s: 'Priority — a few new words or phrases today', avg: '1-2 new words', block: 'morning' },
+  { id: 'prayer', n: 'Prayer / quiet reflection', s: 'Set your mind before the day begins', avg: '2 min short prayer', block: 'morning' },
+  { id: 'water_morning', n: 'Drink 1 bottle of water (Morning)', s: 'Hydrate first thing — 1st of 3 daily bottles', avg: 'Half bottle / 1 glass', block: 'morning' },
+  { id: 'pushups', n: '50 Push-ups', s: 'Chest, arms & upper body power', avg: '20-25 push-ups', block: 'morning' },
+  { id: 'situps', n: '50 Sit-ups / Crunches', s: 'Abs & core strength — controlled reps', avg: '20-25 sit-ups', block: 'morning' },
+  { id: 'squats', n: '50 Squats', s: 'Legs & lower foundation — full depth squats', avg: '20-25 squats', block: 'morning' },
+  { id: 'water_afternoon', n: 'Drink 1 bottle of water (Afternoon)', s: 'Stay sharp midday — 2nd of 3 daily bottles', avg: 'Half bottle / 1 glass', block: 'midday' },
+  { id: 'study', n: 'Skill study / Shopify', s: '30 min — anything that compounds your craft', avg: '10-15 min focused study', block: 'midday' },
+  { id: 'wisdombooks', n: 'Daily dose of wisdom books', s: 'A portion of Proverbs, Psalms, or wisdom literature', avg: '3 verses / 1 short passage', block: 'evening' },
+  { id: 'reading', n: '10 pages of a book', s: 'Any book that builds your character or skill', avg: '3-5 pages (even 1 > 0)', block: 'evening' },
+  { id: 'journal', n: '10 min journaling', s: "Write it down, don't just keep it in your head", avg: '3-5 min / a few lines', block: 'evening' },
+  { id: 'chess', n: 'Chess practice', s: 'A puzzle or a match — just keep learning tactical foresight', avg: '1 quick puzzle', block: 'evening' },
+  { id: 'reflect', n: '10 min quiet reflection', s: 'Quiet. No phone. Just you and God.', avg: '3-5 min stillness', block: 'evening' },
+  { id: 'water_night', n: 'Drink 1 bottle of water (Night)', s: 'Finish hydrated — 3rd of 3 daily bottles', avg: 'Half bottle / 1 glass', block: 'night' },
+  { id: 'nomovie', n: 'No movie-into-sleep tonight', s: 'Eat, then walk away from the screen', avg: 'Delayed screen / stopped early', block: 'night' },
+  { id: 'noporn', n: 'No porn · No masturbation', s: 'The battle that matters most tonight', avg: 'Resisted urges & reset fast', block: 'night' }
 ];
 
 const TBLOCKS = {
   morning: { label: 'MORNING', color: '#F59E0B' },
-  midday: { label: 'MIDDAY', color: '#10B981' },
+  midday: { label: 'AFTERNOON', color: '#10B981' },
   evening: { label: 'EVENING', color: '#6366F1' },
   night: { label: 'NIGHT', color: '#8B5CF6' }
 };
 
 const BLOCKS = [
-  { id: 'morning', label: 'MORNING', color: '#F59E0B', tasks: ['Wake up at same time', 'Prayer / quiet reflection', 'Cold shower or splash water on face', '50 push-ups'] },
-  { id: 'midday', label: 'MIDDAY', color: '#10B981', tasks: ['Deep work / client stores session', 'Shopify course (30 min)'] },
+  { id: 'morning', label: 'MORNING', color: '#F59E0B', tasks: ['Wake up at same time', '1 bottle of water', 'Prayer / quiet reflection', 'Cold shower or splash water on face', '50 push-ups / 50 sit-ups / 50 squats'] },
+  { id: 'midday', label: 'AFTERNOON', color: '#10B981', tasks: ['1 bottle of water', 'Deep work / client stores session', 'Shopify course (30 min)'] },
   { id: 'evening', label: 'EVENING', color: '#6366F1', tasks: ['Reading (10 pages)', '10 min journaling', '10 min reflection', 'Chess puzzle'] },
-  { id: 'night', label: 'NIGHT', color: '#8B5CF6', tasks: ['Wash face + moisturize', 'Eat, then walk away from screens — no movie into sleep', 'Phone outside the bedroom', 'Screens off 30 min before bed', 'Sleep before midnight'] }
+  { id: 'night', label: 'NIGHT', color: '#8B5CF6', tasks: ['1 bottle of water', 'Wash face + moisturize', 'Eat, then walk away from screens — no movie into sleep', 'Phone outside the bedroom', 'Screens off 30 min before bed', 'Sleep before midnight'] }
+];
+
+const REWARD_MILESTONES = [
+  { id: 'streak_3', type: 'streak', target: 3, icon: '🔥', title: '3-Day Spark', msg: 'You broke the inertia and showed up 3 days in a row. Keep stacking!' },
+  { id: 'streak_7', type: 'streak', target: 7, icon: '⚡', title: '7-Day Warrior', msg: 'A full week of showing up! You are building real, undeniable momentum.' },
+  { id: 'streak_10', type: 'streak', target: 10, icon: '🛡️', title: '10-Day Unbreakable', msg: '10 DAYS CONSISTENT! Most people quit before day 10 — you are that guy who keeps going.' },
+  { id: 'streak_14', type: 'streak', target: 14, icon: '⚔️', title: '14-Day Fortnight', msg: 'Two full weeks locked in. Discipline is turning into your natural default.' },
+  { id: 'streak_21', type: 'streak', target: 21, icon: '🧠', title: '21-Day Neural Rewire', msg: 'Three straight weeks! Your brain is physically rewiring around your new standard.' },
+  { id: 'streak_30', type: 'streak', target: 30, icon: '👑', title: '30-Day Monthly King', msg: 'A full month of mastery! This is no longer hype — this is who you are.' },
+  { id: 'streak_60', type: 'streak', target: 60, icon: '💎', title: '60-Day Iron Will', msg: 'Two whole months clean & consistent. Pressure came and you refused to fold.' },
+  { id: 'streak_90', type: 'streak', target: 90, icon: '🦅', title: '90-Day Transformed', msg: 'Quarter-year mastery achieved. The old version of you no longer runs the show.' },
+  { id: 'month_active_10', type: 'month_active', target: 10, icon: '🌟', title: '10+ Active Days This Month', msg: 'You showed up at least 10 days this month — consistency compounds fast!' },
+  { id: 'month_gold', type: 'month_score', target: 75, icon: '🥇', title: 'Gold Month (75%+ Score)', msg: 'Over 75% consistency this month! Elite execution and self-respect.' }
 ];
 
 const SPIRITUAL = [
@@ -240,9 +255,14 @@ function def() {
     streak: 0,
     totalMins: 0,
     checked: [],
+    halfChecked: [],
     todos: { morning: [], midday: [], evening: [], night: [] },
     habitMisses: {},
     habitDoneByDay: {},
+    habitHalfByDay: {},
+    habits: DEFAULT_HABITS.map(h => ({ ...h })),
+    autoSave: true,
+    unlockedRewards: [],
     reviews: [],
     spRead: [],
     relapses: [],
@@ -266,6 +286,53 @@ function def() {
   };
 }
 
+function migrateState(state) {
+  if (!Array.isArray(state.habits)) {
+    state.habits = DEFAULT_HABITS.map(h => ({ ...h }));
+  } else {
+    // Migrate legacy single 'water' habit to 3 spread-out water habits if still present unmodified
+    const legacyWaterIdx = state.habits.findIndex(h => h.id === 'water');
+    if (legacyWaterIdx > -1) {
+      const morningWater = DEFAULT_HABITS.find(h => h.id === 'water_morning');
+      const afternoonWater = DEFAULT_HABITS.find(h => h.id === 'water_afternoon');
+      const nightWater = DEFAULT_HABITS.find(h => h.id === 'water_night');
+      state.habits.splice(legacyWaterIdx, 1);
+      if (morningWater && !state.habits.some(h => h.id === 'water_morning')) state.habits.splice(2, 0, { ...morningWater });
+      if (afternoonWater && !state.habits.some(h => h.id === 'water_afternoon')) state.habits.splice(6, 0, { ...afternoonWater });
+      if (nightWater && !state.habits.some(h => h.id === 'water_night')) state.habits.push({ ...nightWater });
+    }
+    // Backfill default avg hints for existing default habits
+    state.habits.forEach(h => {
+      if (!h.avg) {
+        const match = DEFAULT_HABITS.find(dh => dh.id === h.id);
+        if (match && match.avg) h.avg = match.avg;
+      }
+    });
+  }
+  if (!Array.isArray(state.checked)) state.checked = [];
+  if (!Array.isArray(state.halfChecked)) state.halfChecked = [];
+  if (!state.habitDoneByDay) state.habitDoneByDay = {};
+  if (!state.habitHalfByDay) state.habitHalfByDay = {};
+  if (!state.habitMisses) state.habitMisses = {};
+  if (!Array.isArray(state.unlockedRewards)) state.unlockedRewards = [];
+  if (typeof state.autoSave !== 'boolean') state.autoSave = true;
+  return state;
+}
+
+function getActiveHabits() {
+  return Array.isArray(S.habits) ? S.habits : DEFAULT_HABITS;
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+
 function hasWS() {
   return typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function';
 }
@@ -274,18 +341,26 @@ async function load() {
   if (hasWS()) {
     try {
       const r = await window.storage.get('progress', false);
-      if (r) return Object.assign(def(), JSON.parse(r.value));
+      if (r) return migrateState(Object.assign(def(), JSON.parse(r.value)));
     } catch (e) {}
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? Object.assign(def(), JSON.parse(raw)) : def();
+    return raw ? migrateState(Object.assign(def(), JSON.parse(raw))) : migrateState(def());
   } catch (e) {
-    return def();
+    return migrateState(def());
   }
 }
 
-async function save() {
+let hasUnsavedChanges = false;
+
+async function save(force = false) {
+  if (!force && S.autoSave === false) {
+    hasUnsavedChanges = true;
+    updAutoSaveUI();
+    return;
+  }
+
   if (hasWS()) {
     try {
       await window.storage.set('progress', JSON.stringify(S), false);
@@ -298,10 +373,39 @@ async function save() {
   } catch (e) {
     console.error('localStorage save failed:', e);
   }
+  hasUnsavedChanges = false;
+  updAutoSaveUI();
   updBK();
 }
 
-let S = def();
+function updAutoSaveUI() {
+  const isOn = S.autoSave !== false;
+  const pill = document.getElementById('autosave-pill');
+  const lbl = document.getElementById('autosave-label');
+  const manualBtn = document.getElementById('manual-save-btn');
+  const settingsBtn = document.getElementById('settings-autosave-btn');
+
+  if (pill) pill.classList.toggle('active', isOn);
+  if (lbl) lbl.textContent = isOn ? 'Auto-Save ON' : (hasUnsavedChanges ? 'Auto-Save OFF*' : 'Auto-Save OFF');
+  if (manualBtn) manualBtn.style.display = (!isOn && hasUnsavedChanges) ? 'inline-flex' : 'none';
+  if (settingsBtn) {
+    settingsBtn.textContent = isOn ? 'ON' : 'OFF';
+    settingsBtn.classList.toggle('active', isOn);
+  }
+}
+
+function toggleAutoSave() {
+  S.autoSave = !(S.autoSave !== false);
+  save(true);
+  showToast(S.autoSave ? 'Auto-Save ON ✓ Every tap saves instantly.' : 'Auto-Save OFF — use Save button to store changes.');
+}
+
+function manualSaveNow() {
+  save(true);
+  showToast('All changes saved ✓');
+}
+
+let S = migrateState(def());
 let urgeOpen = false;
 let tInt = null;
 let tSecs = 600;
@@ -315,6 +419,8 @@ let wisdomSessionOffset = 0;
 let vaultThemeFilter = 'all';
 let currentFocusHubTab = 'wisdom';
 let promptSessionOffset = 0;
+let manageHabitsMode = false;
+let newHabitBlock = 'morning';
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -322,19 +428,197 @@ function updBK() {
   const el = document.getElementById('bknote');
   if (el) {
     const l = S.lastExport ? new Date(S.lastExport).toLocaleDateString() : 'never';
-    el.textContent = 'Last export: ' + l + ' \u00b7 Auto-saves on every tap.';
+    const modeNote = S.autoSave !== false ? 'Auto-saves on every tap.' : 'Manual save mode active.';
+    el.textContent = 'Last export: ' + l + ' \u00b7 ' + modeNote;
   }
 }
 
 function autoClose() {
   if (!S.habitDoneByDay) S.habitDoneByDay = {};
+  if (!S.habitHalfByDay) S.habitHalfByDay = {};
   const lcd = S.lastCheckedDate;
-  if (lcd && lcd !== today && S.checked && S.checked.length > 0) {
-    S.habitDoneByDay[lcd] = S.checked.slice();
-    S.checked = [];
+  if (lcd && lcd !== today) {
+    if (S.checked && S.checked.length > 0) {
+      S.habitDoneByDay[lcd] = S.checked.slice();
+      S.checked = [];
+    }
+    if (S.halfChecked && S.halfChecked.length > 0) {
+      S.habitHalfByDay[lcd] = S.halfChecked.slice();
+      S.halfChecked = [];
+    }
   }
   S.lastCheckedDate = today;
-  save();
+  save(true);
+}
+
+// ==========================================================================
+// UNIFIED SCORING, STREAK & CONSISTENCY REWARDS ENGINE
+// ==========================================================================
+function formatScore(val) {
+  return Number.isInteger(val) ? String(val) : val.toFixed(1);
+}
+
+function getDayHabitArrays(dateStr) {
+  if (dateStr === today) {
+    return {
+      fullIds: Array.isArray(S.checked) ? S.checked : [],
+      halfIds: Array.isArray(S.halfChecked) ? S.halfChecked : [],
+      missIds: (S.habitMisses && S.habitMisses[today]) || []
+    };
+  }
+  return {
+    fullIds: (S.habitDoneByDay && S.habitDoneByDay[dateStr]) || [],
+    halfIds: (S.habitHalfByDay && S.habitHalfByDay[dateStr]) || [],
+    missIds: (S.habitMisses && S.habitMisses[dateStr]) || []
+  };
+}
+
+function getDayScore(dateStr) {
+  const activeHabits = getActiveHabits();
+  const activeIds = new Set(activeHabits.map(h => h.id));
+  const { fullIds, halfIds } = getDayHabitArrays(dateStr);
+
+  const uniqueFull = new Set(fullIds.filter(id => activeIds.has(id)));
+  const uniqueHalf = new Set(halfIds.filter(id => activeIds.has(id) && !uniqueFull.has(id)));
+
+  const fullCount = uniqueFull.size;
+  const halfCount = uniqueHalf.size;
+  const score = fullCount + halfCount * 0.5;
+  const total = activeHabits.length;
+  const pct = total > 0 ? Math.min(100, Math.round((score / total) * 100)) : 0;
+
+  return {
+    score,
+    fullCount,
+    halfCount,
+    total,
+    pct,
+    hasActivity: score > 0
+  };
+}
+
+function getFirstTrackedDate() {
+  const candidates = [today];
+  (S.wins || []).forEach(d => { if (d) candidates.push(d); });
+  Object.keys(S.habitDoneByDay || {}).forEach(d => { if ((S.habitDoneByDay[d] || []).length) candidates.push(d); });
+  Object.keys(S.habitHalfByDay || {}).forEach(d => { if ((S.habitHalfByDay[d] || []).length) candidates.push(d); });
+  candidates.sort();
+  return candidates[0] || today;
+}
+
+function getScoreGrade(pct) {
+  if (pct >= 90) return 'S (Elite)';
+  if (pct >= 80) return 'A+';
+  if (pct >= 70) return 'A';
+  if (pct >= 55) return 'B';
+  if (pct >= 35) return 'C';
+  return 'Starter';
+}
+
+function getMonthTier(pct) {
+  if (pct >= 90) return '💎 Diamond';
+  if (pct >= 75) return '🥇 Gold';
+  if (pct >= 60) return '🥈 Silver';
+  if (pct >= 40) return '🥉 Bronze';
+  return '🌱 Building';
+}
+
+function getPeriodConsistency(startDateStr, endDateStr) {
+  const firstTracked = getFirstTrackedDate();
+  const effectiveStart = startDateStr > firstTracked ? startDateStr : firstTracked;
+  if (effectiveStart > endDateStr) {
+    return { avgPct: 0, wins: 0, activeDays: 0, dayCount: 0, grade: 'Starter', tier: '🌱 Building', totalScore: 0 };
+  }
+
+  let sumPct = 0;
+  let wins = 0;
+  let activeDays = 0;
+  let dayCount = 0;
+  let totalScore = 0;
+
+  const cur = new Date(effectiveStart + 'T12:00:00');
+  const end = new Date(endDateStr + 'T12:00:00');
+
+  while (cur <= end) {
+    const ds = cur.toISOString().slice(0, 10);
+    const dayRes = getDayScore(ds);
+    const isWin = (S.wins || []).includes(ds);
+    const dayPct = isWin && dayRes.pct === 0 ? 100 : dayRes.pct;
+    sumPct += dayPct;
+    totalScore += dayRes.score;
+    if (isWin) wins++;
+    if (dayRes.score > 0 || isWin) activeDays++;
+    dayCount++;
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  const avgPct = dayCount > 0 ? Math.round(sumPct / dayCount) : 0;
+  return {
+    avgPct,
+    wins,
+    activeDays,
+    dayCount,
+    totalScore,
+    grade: getScoreGrade(avgPct),
+    tier: getMonthTier(avgPct)
+  };
+}
+
+function getAllConsistencySnapshots() {
+  const now = new Date();
+  const wkStart = getWK(now);
+  const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  const yearStart = `${now.getFullYear()}-01-01`;
+
+  return {
+    week: getPeriodConsistency(wkStart, today),
+    month: getPeriodConsistency(monthStart, today),
+    year: getPeriodConsistency(yearStart, today)
+  };
+}
+
+function checkAndUnlockRewards(notify = false) {
+  if (!Array.isArray(S.unlockedRewards)) S.unlockedRewards = [];
+  const snaps = getAllConsistencySnapshots();
+  const streak = S.streak || 0;
+  const newlyUnlocked = [];
+
+  REWARD_MILESTONES.forEach(m => {
+    let met = false;
+    if (m.type === 'streak') met = streak >= m.target;
+    if (m.type === 'month_active') met = snaps.month.activeDays >= m.target;
+    if (m.type === 'month_score') met = snaps.month.activeDays >= 5 && snaps.month.avgPct >= m.target;
+
+    if (met && !S.unlockedRewards.includes(m.id)) {
+      S.unlockedRewards.push(m.id);
+      newlyUnlocked.push(m);
+    }
+  });
+
+  if (notify && newlyUnlocked.length > 0) {
+    const latest = newlyUnlocked[newlyUnlocked.length - 1];
+    showToast(`${latest.icon} Reward Unlocked: ${latest.title}!`);
+  }
+  return newlyUnlocked;
+}
+
+function recomputeStreak() {
+  const winSet = new Set(S.wins || []);
+  let cursor = new Date();
+  if (!winSet.has(today)) {
+    cursor.setDate(cursor.getDate() - 1);
+    const yStr = cursor.toISOString().slice(0, 10);
+    if (!winSet.has(yStr)) {
+      S.streak = 0;
+      return;
+    }
+  }
+  let count = 0;
+  while (winSet.has(cursor.toISOString().slice(0, 10))) {
+    count++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  S.streak = count;
 }
 
 // ==========================================================================
@@ -373,15 +657,18 @@ function render() {
   document.getElementById('hnw').textContent = (S.wins || []).length;
   document.getElementById('snum').textContent = S.streak || 0;
 
-  document.getElementById('pq').textContent = PROMPTS[(now.getDate() + now.getMonth() * 3) % PROMPTS.length];
+  document.getElementById('pq').textContent = currentPrompt();
   document.getElementById('idtxt').textContent = currentIdentity();
 
+  updAutoSaveUI();
   renderGrowthEngine();
   renderMasterWisdom();
   renderRQ();
   if (!S.checked) S.checked = [];
+  if (!S.halfChecked) S.halfChecked = [];
   renderHabits();
   renderTodayProg();
+  renderConsistencyRewardsCard();
   renderTodayR();
   renderWeekG();
 
@@ -398,23 +685,26 @@ function render() {
 
   const won = (S.wins || []).includes(today);
   const btn = document.getElementById('logbtn');
-  btn.textContent = won ? 'Today Logged As Won ✓' : 'Mark Today Complete';
-  btn.disabled = won;
+  const unlogBtn = document.getElementById('unlogbtn');
+  btn.textContent = won ? 'Today Logged As Won ✓ (Tap to Celebrate)' : 'Mark Today Complete';
+  btn.disabled = false;
   won ? btn.classList.add('won') : btn.classList.remove('won');
+  if (unlogBtn) unlogBtn.style.display = won ? 'block' : 'none';
 }
 
 function renderTodayProg() {
-  const done = (S.checked || []).filter(id => HABITS.find(h => h.id === id)).length;
-  const pct = Math.round((done / HABITS.length) * 100);
+  const { score, fullCount, halfCount, total, pct } = getDayScore(today);
   const wrap = document.getElementById('tdprog');
-  if (done === 0) {
+  if (!wrap) return;
+  if (score === 0 || total === 0) {
     wrap.innerHTML = '';
     return;
   }
   const c = pct >= 100 ? 'var(--green)' : pct >= 50 ? 'var(--amber)' : 'var(--red)';
+  const halfNote = halfCount > 0 ? ` (${fullCount} full · ${halfCount} half)` : '';
   wrap.innerHTML = `
     <div class="progress-summary-bar">
-      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);">${done}/${HABITS.length} Habits</div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);">${formatScore(score)}/${total} Pts${halfNote}</div>
       <div class="progress-track">
         <div class="progress-fill" style="width:${pct}%;background:${c};"></div>
       </div>
@@ -425,12 +715,32 @@ function renderTodayProg() {
 
 function renderHabits() {
   const list = document.getElementById('hlist');
+  if (!list) return;
   list.innerHTML = '';
-  let done = 0;
+  const activeHabits = getActiveHabits();
+  const { score, total } = getDayScore(today);
   const order = ['morning', 'midday', 'evening', 'night'];
 
+  const manageBtn = document.getElementById('manage-habits-btn');
+  if (manageBtn) {
+    manageBtn.classList.toggle('active', manageHabitsMode);
+    manageBtn.textContent = manageHabitsMode ? '✓ Done' : '✏️ Edit';
+  }
+
+  const restoreWrap = document.getElementById('restore-habits-wrap');
+  if (restoreWrap) {
+    const missingDefaults = DEFAULT_HABITS.some(dh => !activeHabits.some(h => h.id === dh.id));
+    restoreWrap.style.display = (manageHabitsMode && missingDefaults) ? 'block' : 'none';
+  }
+
+  if (activeHabits.length === 0) {
+    list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-size:13px;">No habits yet. Tap <strong>+ Add</strong> above to create your first daily habit!</div>`;
+    document.getElementById('hcount').textContent = '0 / 0';
+    return;
+  }
+
   order.forEach(bk => {
-    const items = HABITS.filter(h => h.block === bk);
+    const items = activeHabits.filter(h => h.block === bk);
     if (!items.length) return;
     const tb = TBLOCKS[bk];
 
@@ -440,7 +750,9 @@ function renderHabits() {
     list.appendChild(lbl);
 
     if (bk === 'morning') {
-      const triadDone = ['pushups', 'situps', 'squats'].every(id => (S.checked || []).includes(id));
+      const triadIds = ['pushups', 'situps', 'squats'];
+      const hasTriad = triadIds.every(id => activeHabits.some(h => h.id === id));
+      const triadDone = hasTriad && triadIds.every(id => (S.checked || []).includes(id));
       if (triadDone) {
         const badge = document.createElement('div');
         badge.className = 'triad-badge';
@@ -450,62 +762,325 @@ function renderHabits() {
     }
 
     items.forEach(h => {
-      const i = HABITS.indexOf(h);
+      const i = activeHabits.indexOf(h);
       const isDone = (S.checked || []).includes(h.id);
-      const isMissed = (S.habitMisses || {})[today] && S.habitMisses[today].includes(h.id);
-      const shopifyDone = (S.totalMins || 0) >= 1080;
-      const dispName = (h.id === 'study') ? (shopifyDone ? 'Skill study' : 'Skill study / Shopify') : h.n;
-      const dispSub = (h.id === 'study' && shopifyDone) ? 'Shopify course completed — pick your next skill' : h.s;
+      const isHalf = !isDone && (S.halfChecked || []).includes(h.id);
+      const isMissed = !isDone && !isHalf && (S.habitMisses || {})[today] && S.habitMisses[today].includes(h.id);
 
-      if (isDone) done++;
+      const shopifyDone = (S.totalMins || 0) >= 1080;
+      const dispName = (h.id === 'study') ? (shopifyDone ? 'Skill study' : 'Skill study / Shopify') : escapeHtml(h.n);
+      const dispSub = (h.id === 'study' && shopifyDone) ? 'Shopify course completed — pick your next skill' : escapeHtml(h.s || '');
+      const avgTag = isHalf
+        ? `<span class="habit-avg-tag">½ Avg (0.5)${h.avg ? ' · ' + escapeHtml(h.avg) : ''}</span>`
+        : (h.avg ? ` <span style="opacity:0.65;">· Avg: ${escapeHtml(h.avg)}</span>` : '');
+
       const d = document.createElement('div');
-      d.className = 'habit-item' + (isDone ? ' done' : isMissed ? ' missed' : '');
+      d.className = 'habit-item' + (isDone ? ' done' : isHalf ? ' half' : isMissed ? ' missed' : '');
       d.dataset.id = h.id;
-      d.onclick = () => tog(d);
+      d.onclick = () => toggleHabitFull(h.id);
 
       d.innerHTML = `
         <div class="habit-checkbox">
           <svg class="check-icon" viewBox="0 0 10 10" fill="none" stroke="#042F1A" stroke-width="2.5" width="12" height="12">
             <polyline points="1.5,5 4,7.5 8.5,2.5"/>
           </svg>
+          <span class="half-icon">½</span>
           <span class="cross-icon">&#x2715;</span>
         </div>
         <div class="habit-info">
-          <div class="habit-title">${dispName}</div>
-          <div class="habit-desc">${dispSub}</div>
+          <div class="habit-title">${dispName}${isHalf ? '<span class="habit-avg-tag">0.5 pt</span>' : ''}</div>
+          <div class="habit-desc">${dispSub}${!isHalf && h.avg ? avgTag : (isHalf && h.avg ? 'Half logged: ' + escapeHtml(h.avg) : '')}</div>
         </div>
-        <div class="habit-num">${String(i + 1).padStart(2, '0')}</div>
+        <div class="habit-actions-group">
+          <button type="button" class="habit-half-btn" title="Log Average / Half Version (0.5)" onclick="event.stopPropagation();toggleHabitHalf('${h.id}')">½</button>
+          <button type="button" class="habit-miss-btn" title="Mark Missed" onclick="event.stopPropagation();toggleHabitMiss('${h.id}')">✕</button>
+          ${manageHabitsMode ? `<button type="button" class="habit-del-btn" title="Remove Habit" onclick="event.stopPropagation();removeCustomHabit('${h.id}')">−</button>` : `<div class="habit-num">${String(i + 1).padStart(2, '0')}</div>`}
+        </div>
       `;
       list.appendChild(d);
     });
   });
 
-  document.getElementById('hcount').textContent = done + ' / ' + HABITS.length;
+  document.getElementById('hcount').textContent = `${formatScore(score)} / ${total}`;
 }
 
-function tog(el) {
-  const id = el.dataset.id;
-  if (!S.checked) S.checked = [];
-  if (!S.habitMisses) S.habitMisses = {};
-
-  const wc = S.checked.includes(id);
-  const wm = (S.habitMisses[today] || []).includes(id);
-
-  if (!wc && !wm) {
-    S.checked.push(id);
-  } else if (wc) {
-    S.checked = S.checked.filter(x => x !== id);
-    if (!S.habitMisses[today]) S.habitMisses[today] = [];
-    S.habitMisses[today].push(id);
-  } else {
+function clearHabitStateForId(id) {
+  S.checked = (S.checked || []).filter(x => x !== id);
+  S.halfChecked = (S.halfChecked || []).filter(x => x !== id);
+  if (S.habitMisses && S.habitMisses[today]) {
     S.habitMisses[today] = S.habitMisses[today].filter(x => x !== id);
   }
+}
 
+function refreshHabitViews() {
   save();
   renderHabits();
   renderTodayProg();
   renderGrowthEngine();
+  renderConsistencyRewardsCard();
   renderWeekG();
+}
+
+function toggleHabitFull(id) {
+  if (!S.checked) S.checked = [];
+  if (!S.halfChecked) S.halfChecked = [];
+  const wasFull = S.checked.includes(id);
+
+  clearHabitStateForId(id);
+  if (!wasFull) {
+    S.checked.push(id);
+    checkAndUnlockRewards(true);
+  } else {
+    showToast('Habit reverted to undone ↩');
+  }
+
+  refreshHabitViews();
+}
+
+function toggleHabitHalf(id) {
+  if (!S.checked) S.checked = [];
+  if (!S.halfChecked) S.halfChecked = [];
+  const wasHalf = S.halfChecked.includes(id);
+
+  clearHabitStateForId(id);
+  if (!wasHalf) {
+    S.halfChecked.push(id);
+    checkAndUnlockRewards(true);
+    showToast('Average / Half logged (0.5) — better than zero! ⚡');
+  } else {
+    showToast('Half habit reverted ↩');
+  }
+
+  refreshHabitViews();
+}
+
+function toggleHabitMiss(id) {
+  if (!S.habitMisses) S.habitMisses = {};
+  if (!S.habitMisses[today]) S.habitMisses[today] = [];
+  const wasMissed = S.habitMisses[today].includes(id);
+
+  clearHabitStateForId(id);
+  if (!wasMissed) {
+    S.habitMisses[today].push(id);
+  } else {
+    showToast('Miss mark cleared ↩');
+  }
+
+  refreshHabitViews();
+}
+
+function toggleAddHabitPanel(forceState) {
+  const panel = document.getElementById('add-habit-panel');
+  if (!panel) return;
+  const show = typeof forceState === 'boolean' ? forceState : (panel.style.display === 'none' || !panel.style.display);
+  panel.style.display = show ? 'block' : 'none';
+  if (show) {
+    const inp = document.getElementById('new-habit-name');
+    if (inp) inp.focus();
+  }
+}
+
+function selectNewHabitBlock(blockId, btn) {
+  newHabitBlock = blockId;
+  document.querySelectorAll('#new-habit-block-pills .block-pick-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function addCustomHabit() {
+  const nameInp = document.getElementById('new-habit-name');
+  const avgInp = document.getElementById('new-habit-avg');
+  const name = nameInp ? nameInp.value.trim() : '';
+  const avg = avgInp ? avgInp.value.trim() : '';
+
+  if (!name) {
+    showToast('Please enter a habit name.');
+    return;
+  }
+
+  if (!Array.isArray(S.habits)) S.habits = DEFAULT_HABITS.map(h => ({ ...h }));
+  const newHabit = {
+    id: 'custom_' + Date.now(),
+    n: name,
+    s: 'Custom daily discipline',
+    avg: avg || 'Half effort',
+    block: newHabitBlock || 'morning'
+  };
+
+  S.habits.push(newHabit);
+  if (nameInp) nameInp.value = '';
+  if (avgInp) avgInp.value = '';
+  toggleAddHabitPanel(false);
+  refreshHabitViews();
+  showToast(`Added "${name}" to ${TBLOCKS[newHabit.block].label} ✓`);
+}
+
+function toggleManageHabits() {
+  manageHabitsMode = !manageHabitsMode;
+  renderHabits();
+}
+
+function removeCustomHabit(id) {
+  const active = getActiveHabits();
+  const target = active.find(h => h.id === id);
+  if (!target) return;
+  if (!confirm(`Remove "${target.n}" from your daily habits? Percentages will readjust automatically.`)) return;
+
+  S.habits = active.filter(h => h.id !== id);
+  clearHabitStateForId(id);
+  refreshHabitViews();
+  showToast(`Removed "${target.n}". Scores readjusted.`);
+}
+
+function restoreDefaultHabits() {
+  if (!Array.isArray(S.habits)) S.habits = [];
+  let added = 0;
+  DEFAULT_HABITS.forEach(dh => {
+    if (!S.habits.some(h => h.id === dh.id)) {
+      S.habits.push({ ...dh });
+      added++;
+    }
+  });
+  if (added > 0) {
+    refreshHabitViews();
+    showToast(`Restored ${added} default habit(s) ✓`);
+  }
+}
+
+function renderConsistencyRewardsCard() {
+  const snaps = getAllConsistencySnapshots();
+  const wScoreEl = document.getElementById('home-week-score');
+  const wGradeEl = document.getElementById('home-week-grade');
+  const mScoreEl = document.getElementById('home-month-score');
+  const mTierEl = document.getElementById('home-month-tier');
+  const yScoreEl = document.getElementById('home-year-score');
+  const yWinsEl = document.getElementById('home-year-wins');
+
+  if (wScoreEl) wScoreEl.textContent = `${snaps.week.avgPct}%`;
+  if (wGradeEl) wGradeEl.textContent = `Grade: ${snaps.week.grade}`;
+  if (mScoreEl) mScoreEl.textContent = `${snaps.month.avgPct}%`;
+  if (mTierEl) mTierEl.textContent = snaps.month.tier;
+  if (yScoreEl) yScoreEl.textContent = `${snaps.year.avgPct}%`;
+  if (yWinsEl) yWinsEl.textContent = `${snaps.year.wins} Wins`;
+
+  const streak = S.streak || 0;
+  const streakRewards = REWARD_MILESTONES.filter(m => m.type === 'streak');
+  const nextReward = streakRewards.find(m => streak < m.target) || streakRewards[streakRewards.length - 1];
+  const unlockedCount = (S.unlockedRewards || []).length;
+
+  const titleEl = document.getElementById('next-reward-title');
+  const progEl = document.getElementById('next-reward-prog');
+  const fillEl = document.getElementById('next-reward-fill');
+  const msgEl = document.getElementById('next-reward-msg');
+
+  if (nextReward && titleEl && progEl && fillEl && msgEl) {
+    const pct = Math.min(100, Math.round((streak / nextReward.target) * 100));
+    if (streak >= nextReward.target) {
+      titleEl.textContent = `${nextReward.icon} All Streak Tiers Unlocked! (${unlockedCount} Badges)`;
+      progEl.textContent = `${streak} Day Streak`;
+      fillEl.style.width = '100%';
+      msgEl.textContent = 'You are living at the highest standard. Keep guarding your streak!';
+    } else {
+      const daysLeft = nextReward.target - streak;
+      titleEl.textContent = `${nextReward.icon} Next Reward: ${nextReward.title}`;
+      progEl.textContent = `${streak} / ${nextReward.target} days`;
+      fillEl.style.width = `${Math.max(4, pct)}%`;
+      msgEl.textContent = `${daysLeft} more consistent day${daysLeft === 1 ? '' : 's'} to unlock! Even half habits keep you moving.`;
+    }
+  }
+}
+
+function buildRewardsHTML() {
+  const snaps = getAllConsistencySnapshots();
+  const streak = S.streak || 0;
+  const unlockedSet = new Set(S.unlockedRewards || []);
+
+  // Also ensure any live earned milestones show unlocked
+  checkAndUnlockRewards(false);
+  (S.unlockedRewards || []).forEach(id => unlockedSet.add(id));
+
+  // Monthly archive for current year
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const MNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const firstTracked = getFirstTrackedDate();
+  const firstMonth = firstTracked.startsWith(String(curYear)) ? parseInt(firstTracked.slice(5, 7), 10) - 1 : 0;
+
+  let monthRowsHtml = '';
+  for (let m = now.getMonth(); m >= firstMonth; m--) {
+    const mPrefix = `${curYear}-${String(m + 1).padStart(2, '0')}`;
+    const mStart = `${mPrefix}-01`;
+    const lastDayObj = new Date(curYear, m + 1, 0);
+    const mEnd = m === now.getMonth() ? today : `${mPrefix}-${String(lastDayObj.getDate()).padStart(2, '0')}`;
+    const mSnap = getPeriodConsistency(mStart, mEnd);
+    monthRowsHtml += `
+      <div class="monthly-archive-row">
+        <div>
+          <div style="font-size:13px;font-weight:700;font-family:'Space Grotesk',sans-serif;">${MNames[m]} ${curYear}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${mSnap.activeDays} active days &bull; ${mSnap.wins} full wins</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:800;color:var(--green);">${mSnap.avgPct}%</div>
+          <div style="font-size:10px;color:var(--amber-light);">${mSnap.tier}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const trophiesHtml = REWARD_MILESTONES.map(m => {
+    const isUnlocked = unlockedSet.has(m.id);
+    let progressTxt = '';
+    if (!isUnlocked) {
+      if (m.type === 'streak') progressTxt = `${streak}/${m.target} days`;
+      else if (m.type === 'month_active') progressTxt = `${snaps.month.activeDays}/${m.target} days`;
+      else progressTxt = `${snaps.month.avgPct}%/${m.target}%`;
+    }
+    return `
+      <div class="trophy-card ${isUnlocked ? 'unlocked' : ''}">
+        <div class="trophy-icon">${m.icon}</div>
+        <div class="trophy-name">${m.title}</div>
+        <div class="trophy-desc">${m.msg}</div>
+        <div class="trophy-status">${isUnlocked ? '✓ UNLOCKED' : '🔒 ' + progressTxt}</div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="rewards-scores-row">
+      <div class="reward-score-pill">
+        <div class="rsp-label">WEEK SCORE</div>
+        <div class="rsp-val">${snaps.week.avgPct}%</div>
+        <div class="rsp-sub">${snaps.week.grade}</div>
+      </div>
+      <div class="reward-score-pill">
+        <div class="rsp-label">MONTH SCORE</div>
+        <div class="rsp-val" style="color:#60A5FA;">${snaps.month.avgPct}%</div>
+        <div class="rsp-sub">${snaps.month.tier}</div>
+      </div>
+      <div class="reward-score-pill">
+        <div class="rsp-label">YEAR SCORE</div>
+        <div class="rsp-val" style="color:var(--amber);">${snaps.year.avgPct}%</div>
+        <div class="rsp-sub">${snaps.year.wins} Wins</div>
+      </div>
+    </div>
+    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.12em;margin:14px 0 6px;">MONTHLY CONSISTENCY REPORT</div>
+    ${monthRowsHtml}
+    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.12em;margin:16px 0 4px;">MILESTONE TROPHIES (${unlockedSet.size} / ${REWARD_MILESTONES.length})</div>
+    <div class="trophy-grid">${trophiesHtml}</div>
+  `;
+}
+
+function openRewardsModal() {
+  const modal = document.getElementById('rewards-modal');
+  const body = document.getElementById('rewards-modal-body');
+  if (modal && body) {
+    body.innerHTML = buildRewardsHTML();
+    modal.classList.add('open');
+  }
+}
+
+function closeRewardsModal() {
+  const modal = document.getElementById('rewards-modal');
+  if (modal) modal.classList.remove('open');
 }
 
 function currentIdentity() {
@@ -566,13 +1141,14 @@ function renderGrowthEngine() {
   const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const curMonthName = monthNames[curMonth];
 
-  // 1. Daily Calculation
-  const habitsDone = (S.checked || []).filter(id => HABITS.some(h => h.id === id)).length;
-  const totHabits = HABITS.length;
-  const habitPct = Math.round((habitsDone / totHabits) * 100);
+  // 1. Daily Calculation (uses unified full + half scoring)
+  const dayRes = getDayScore(today);
+  const habitsDone = dayRes.score;
+  const totHabits = dayRes.total;
+  const habitPct = dayRes.pct;
 
   // Daily growth velocity percentage
-  let baseVelocity = (habitsDone / totHabits) * 1.5;
+  let baseVelocity = totHabits > 0 ? (habitsDone / totHabits) * 1.5 : 0;
   if ((S.streak || 0) > 0) baseVelocity += Math.min(0.5, (S.streak || 0) * 0.05);
   if ((S.totalMins || 0) > 0) baseVelocity += 0.2;
   if ((S.meditatedVerses || []).length > 0) baseVelocity += 0.15;
@@ -590,13 +1166,13 @@ function renderGrowthEngine() {
   let trackedDaysInMonth = 0;
   for (let d = 1; d <= dayOfMonth; d++) {
     const dStr = `${curYear}-${String(curMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const hList = (S.habitDoneByDay && S.habitDoneByDay[dStr]) ? S.habitDoneByDay[dStr] : (dStr === today ? S.checked : null);
-    if (hList) {
-      monthDoneHabitsTotal += hList.filter(id => HABITS.some(h => h.id === id)).length;
+    const dScore = getDayScore(dStr);
+    if (dScore.hasActivity || dStr === today) {
+      monthDoneHabitsTotal += dScore.score;
       trackedDaysInMonth++;
     }
   }
-  const monthHabitPct = trackedDaysInMonth > 0 ? Math.round((monthDoneHabitsTotal / (trackedDaysInMonth * totHabits)) * 100) : habitPct;
+  const monthHabitPct = (trackedDaysInMonth > 0 && totHabits > 0) ? Math.min(100, Math.round((monthDoneHabitsTotal / (trackedDaysInMonth * totHabits)) * 100)) : habitPct;
   const monthCompoundGain = Math.round((Math.pow(1.01, monthWins) - 1) * 100 * 10) / 10;
 
   // 3. Annual (2026 Arise Journey) Calculation
@@ -637,10 +1213,15 @@ function renderGrowthEngine() {
     tierProgressPct = Math.min(100, Math.round(((totalLifetimeWins - 100) / 150) * 100));
   }
 
-  let totalLifetimeHabits = (S.checked || []).length;
+  let totalLifetimeHabits = (S.checked || []).length + ((S.halfChecked || []).length * 0.5);
   if (S.habitDoneByDay) {
-    Object.values(S.habitDoneByDay).forEach(arr => {
-      if (Array.isArray(arr)) totalLifetimeHabits += arr.length;
+    Object.entries(S.habitDoneByDay).forEach(([ds, arr]) => {
+      if (ds !== today && Array.isArray(arr)) totalLifetimeHabits += arr.length;
+    });
+  }
+  if (S.habitHalfByDay) {
+    Object.entries(S.habitHalfByDay).forEach(([ds, arr]) => {
+      if (ds !== today && Array.isArray(arr)) totalLifetimeHabits += arr.length * 0.5;
     });
   }
 
@@ -668,21 +1249,22 @@ function renderGrowthEngine() {
     barFill.style.width = `${Math.max(4, habitPct)}%`;
     barFill.style.background = 'linear-gradient(90deg, #10B981, #06B6D4)';
 
-    m1Val.textContent = `${habitsDone} / ${totHabits}`;
-    m1Lbl.textContent = 'Habits Done';
+    m1Val.textContent = `${formatScore(habitsDone)} / ${totHabits}`;
+    m1Lbl.textContent = 'Habits Pts';
     m2Val.textContent = `+${dailyGain.toFixed(1)}%`;
     m2Val.style.color = 'var(--green-light)';
     m2Lbl.textContent = 'Daily Gain';
     const isWonToday = (S.wins || []).includes(today);
-    m3Val.textContent = isWonToday ? 'Won ✓' : (habitsDone >= 10 ? 'Ready to Log' : 'In Progress');
+    const readyThreshold = Math.max(1, Math.ceil(totHabits * 0.75));
+    m3Val.textContent = isWonToday ? 'Won ✓' : (habitsDone >= readyThreshold ? 'Ready to Log' : 'In Progress');
     m3Val.style.color = isWonToday ? 'var(--green)' : 'var(--amber)';
     m3Lbl.textContent = 'Day Status';
 
     insText.textContent = habitPct >= 100 
       ? '🔥 Perfect daily execution. Your discipline is actively re-wiring your baseline.'
       : habitPct >= 60 
-      ? `⚡ Strong momentum today. Complete ${totHabits - habitsDone} more habits to seal the win.`
-      : 'Focus on one timeblock at a time. Every completed habit adds compound growth velocity.';
+      ? `⚡ Strong momentum today. ${formatScore(Math.max(0, totHabits - habitsDone))} pts left to hit 100%.`
+      : 'Focus on one timeblock at a time. Even half habits add real compound velocity.';
 
   } else if (h === 'monthly') {
     stageLbl.textContent = `${curMonthName} Consistency & Compounding`;
@@ -733,7 +1315,7 @@ function renderGrowthEngine() {
     m2Val.textContent = `${totalLifetimeWins} Wins`;
     m2Val.style.color = '#C084FC';
     m2Lbl.textContent = 'Lifetime Wins';
-    m3Val.textContent = `${totalLifetimeHabits}`;
+    m3Val.textContent = formatScore(totalLifetimeHabits);
     m3Val.style.color = 'var(--green-light)';
     m3Lbl.textContent = 'Habits Checked';
 
@@ -904,22 +1486,21 @@ function nextRQ() {
 
 function renderWeekG() {
   const c = document.getElementById('gbars');
-  const tot = HABITS.length;
+  if (!c) return;
   const days = [];
-  let totalDoneInWeek = 0;
+  let sumPct = 0;
 
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const k = d.toISOString().slice(0, 10);
-    const h = S.habitDoneByDay && S.habitDoneByDay[k] ? S.habitDoneByDay[k] : (k === today ? S.checked : []);
-    const done = HABITS.filter(x => h.includes(x.id)).length;
-    totalDoneInWeek += done;
-    const pct = Math.round((done / tot) * 100);
+    const dayScore = getDayScore(k);
+    const pct = (S.wins || []).includes(k) && dayScore.pct === 0 ? 100 : dayScore.pct;
+    sumPct += pct;
     days.push({ pct, label: ['S', 'M', 'T', 'W', 'T', 'F', 'S'][d.getDay()], isToday: i === 0 });
   }
 
-  const avgPct = Math.round((totalDoneInWeek / (tot * 7)) * 100);
+  const avgPct = Math.round(sumPct / 7);
   const sumEl = document.getElementById('week-summary-pct');
   if (sumEl) sumEl.textContent = avgPct + '% 7-day avg';
 
@@ -1125,7 +1706,7 @@ function stopConfetti() {
   }
 }
 
-function triggerCelebrationModal() {
+function triggerCelebrationModal(newlyUnlocked = []) {
   const modal = document.getElementById('celebration-modal');
   if (!modal) return;
 
@@ -1134,15 +1715,27 @@ function triggerCelebrationModal() {
   const workoutEl = document.getElementById('cel-workout-val');
   const winsEl = document.getElementById('cel-wins-val');
   const declEl = document.getElementById('cel-decl-text');
+  const rewardBanner = document.getElementById('cel-reward-banner');
+  const rewardText = document.getElementById('cel-reward-text');
 
-  const habitsDone = (S.checked || []).filter(id => HABITS.some(h => h.id === id)).length;
+  const dayRes = getDayScore(today);
   const isWorkoutDone = ['pushups', 'situps', 'squats'].every(id => (S.checked || []).includes(id));
 
   if (streakEl) streakEl.textContent = `🔥 ${S.streak || 1} Days`;
-  if (habitsEl) habitsEl.textContent = `${habitsDone} / ${HABITS.length}`;
+  if (habitsEl) habitsEl.textContent = `${formatScore(dayRes.score)} / ${dayRes.total} (${dayRes.pct}%)`;
   if (workoutEl) workoutEl.textContent = isWorkoutDone ? '150 Reps (Triad ✓)' : '150 Reps Target';
   if (winsEl) winsEl.textContent = `${(S.wins || []).length} Days`;
   if (declEl) declEl.textContent = `"${currentIdentity()}"`;
+
+  if (rewardBanner && rewardText) {
+    if (Array.isArray(newlyUnlocked) && newlyUnlocked.length > 0) {
+      const m = newlyUnlocked[newlyUnlocked.length - 1];
+      rewardBanner.style.display = 'block';
+      rewardText.textContent = `${m.icon} ${m.title} — ${m.msg}`;
+    } else {
+      rewardBanner.style.display = 'none';
+    }
+  }
 
   modal.classList.add('open');
   startConfetti();
@@ -1157,23 +1750,34 @@ function closeCelebrationModal() {
 
 function logDay() {
   if ((S.wins || []).includes(today)) {
-    triggerCelebrationModal();
+    triggerCelebrationModal([]);
     return;
   }
   if (!S.wins) S.wins = [];
   S.wins.push(today);
   if (!S.habitDoneByDay) S.habitDoneByDay = {};
+  if (!S.habitHalfByDay) S.habitHalfByDay = {};
   S.habitDoneByDay[today] = (S.checked || []).slice();
+  S.habitHalfByDay[today] = (S.halfChecked || []).slice();
 
-  const y = new Date();
-  y.setDate(y.getDate() - 1);
-  const ys = y.toISOString().slice(0, 10);
-  S.streak = S.wins.includes(ys) ? (S.streak || 0) + 1 : 1;
+  recomputeStreak();
+  const newlyUnlocked = checkAndUnlockRewards(false);
 
   save();
   render();
-  triggerCelebrationModal();
+  triggerCelebrationModal(newlyUnlocked);
   showToast('Day Logged as Won! 🔥 Streak: ' + S.streak);
+}
+
+function unlogDay() {
+  if (!(S.wins || []).includes(today)) return;
+  if (!confirm("Revert today's completion? Use this if you tapped Mark Today Complete by mistake.")) return;
+
+  S.wins = (S.wins || []).filter(d => d !== today);
+  recomputeStreak();
+  save();
+  render();
+  showToast("Today's completion reverted ↩");
 }
 
 async function resetAll() {
@@ -1182,7 +1786,8 @@ async function resetAll() {
       try { await window.storage.delete('progress', false); } catch (e) {}
     }
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-    S = def();
+    S = migrateState(def());
+    hasUnsavedChanges = false;
     render();
     showToast('All progress reset.');
   }
@@ -1433,8 +2038,8 @@ function renderStats() {
     } else if (ds === today) {
       div.classList.add('current');
     } else {
-      const done = getHD(ds);
-      if (done && done.length > 0 && done.length < HABITS.length) {
+      const dayScore = getDayScore(ds);
+      if (dayScore.score > 0 && dayScore.score < dayScore.total) {
         div.classList.add('partial');
       }
     }
@@ -1446,6 +2051,16 @@ function renderStats() {
   document.getElementById('stat-win-rate').textContent = winRate + '%';
   document.getElementById('stat-streak').textContent = S.streak || 0;
   document.getElementById('stat-total-wins').textContent = (S.wins || []).length;
+
+  // Render Consistency Scores & Trophy Cabinet in Analytics
+  const cabinetEl = document.getElementById('stats-rewards-cabinet');
+  const rewardsCountEl = document.getElementById('stats-rewards-count');
+  if (cabinetEl) {
+    cabinetEl.innerHTML = buildRewardsHTML();
+  }
+  if (rewardsCountEl) {
+    rewardsCountEl.textContent = `${(S.unlockedRewards || []).length} / ${REWARD_MILESTONES.length} Unlocked`;
+  }
 
   // Monthly Slips Calculation
   const currentMonthPrefix = today.slice(0, 7); // e.g. "2026-09"
@@ -1618,9 +2233,10 @@ function renderHabitMatrix() {
   if (!hb) return;
   hb.innerHTML = '';
   if (!S.habitMisses) S.habitMisses = {};
+  const activeHabits = getActiveHabits();
   let tm = 0;
 
-  HABITS.forEach(h => {
+  activeHabits.forEach(h => {
     const ms = Object.values(S.habitMisses).filter(a => a.includes(h.id)).length;
     tm += ms;
     const td = (S.wins || []).length;
@@ -1629,7 +2245,7 @@ function renderHabitMatrix() {
     row.className = 'habit-matrix-row';
     row.innerHTML = `
       <div style="flex:1;min-width:0;">
-        <div class="matrix-label">${h.n}</div>
+        <div class="matrix-label">${escapeHtml(h.n)}</div>
         <div class="matrix-bar-track">
           <div class="matrix-bar-fill" style="width:${pct}%;"></div>
         </div>
@@ -1649,6 +2265,7 @@ function renderPDList() {
   if (!wrap) return;
   wrap.innerHTML = '';
   const now = new Date();
+  const activeHabits = getActiveHabits();
   const all = [];
 
   for (let i = 1; i <= 60; i++) {
@@ -1656,9 +2273,10 @@ function renderPDList() {
     d.setDate(d.getDate() - i);
     const ds = d.toISOString().slice(0, 10);
     const dh = getHD(ds) || [];
+    const hh = (S.habitHalfByDay && S.habitHalfByDay[ds]) || [];
     const mh = (S.habitMisses && S.habitMisses[ds]) || [];
-    if (dh.length > 0 || mh.length > 0 || (S.wins || []).includes(ds) || (S.relapses || []).some(r => r.date === ds)) {
-      all.push({ ds, dh, mh });
+    if (dh.length > 0 || hh.length > 0 || mh.length > 0 || (S.wins || []).includes(ds) || (S.relapses || []).some(r => r.date === ds)) {
+      all.push({ ds, dh, hh, mh });
     }
   }
 
@@ -1671,32 +2289,34 @@ function renderPDList() {
   const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  all.forEach(({ ds, dh, mh }) => {
+  all.forEach(({ ds, dh, hh, mh }) => {
     const d = new Date(ds + 'T12:00:00');
     const iw = (S.wins || []).includes(ds);
     const hr = (S.relapses || []).some(r => r.date === ds);
-    const pct = Math.round((dh.length / HABITS.length) * 100);
+    const dayScore = getDayScore(ds);
+    const pct = dayScore.pct;
 
     const card = document.createElement('div');
     card.className = 'card';
     card.style.padding = '14px 16px';
     card.style.marginBottom = '8px';
 
-    const dots = HABITS.map(h => {
-      const c = dh.includes(h.id) ? 'var(--green)' : mh.includes(h.id) ? 'var(--red)' : 'var(--bg-surface)';
+    const dots = activeHabits.map(h => {
+      const c = dh.includes(h.id) ? 'var(--green)' : hh.includes(h.id) ? 'var(--amber)' : mh.includes(h.id) ? 'var(--red)' : 'var(--bg-surface)';
       return `<div style="width:7px;height:7px;border-radius:50%;background:${c};"></div>`;
     }).join('');
 
     const sc = iw ? 'var(--green)' : hr ? 'var(--red)' : pct >= 50 ? 'var(--amber)' : 'var(--text-muted)';
-    const hrows = HABITS.map(h => {
+    const hrows = activeHabits.map(h => {
       const dn = dh.includes(h.id);
-      const ms = mh.includes(h.id);
-      const c = dn ? 'var(--green)' : ms ? 'var(--red)' : 'var(--border-medium)';
+      const hf = !dn && hh.includes(h.id);
+      const ms = !dn && !hf && mh.includes(h.id);
+      const c = dn ? 'var(--green)' : hf ? 'var(--amber)' : ms ? 'var(--red)' : 'var(--border-medium)';
       return `
         <div style="display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12px;">
           <div style="width:6px;height:6px;border-radius:50%;background:${c};"></div>
-          <span style="color:${dn ? 'var(--text-main)' : 'var(--text-muted)'};">${h.n}</span>
-          <span class="font-mono" style="margin-left:auto;font-size:10px;color:${c};font-weight:700;">${dn ? '✓' : ms ? '✗' : '—'}</span>
+          <span style="color:${(dn || hf) ? 'var(--text-main)' : 'var(--text-muted)'};">${escapeHtml(h.n)}</span>
+          <span class="font-mono" style="margin-left:auto;font-size:10px;color:${c};font-weight:700;">${dn ? '✓' : hf ? '½' : ms ? '✗' : '—'}</span>
         </div>
       `;
     }).join('');
@@ -2243,8 +2863,8 @@ function importD(e) {
       const data = JSON.parse(ev.target.result);
       if (!data.wins && !data.streak) throw new Error();
       if (confirm('Restore backup? Existing data will be replaced.')) {
-        S = Object.assign(def(), data);
-        save();
+        S = migrateState(Object.assign(def(), data));
+        save(true);
         render();
         showToast('Backup Restored Successfully ✓');
       }
@@ -2341,5 +2961,7 @@ async function init() {
 
 window.addEventListener('DOMContentLoaded', () => {
   init();
-  setInterval(() => save(), 60000);
+  setInterval(() => {
+    if (S && S.autoSave !== false) save();
+  }, 60000);
 });
