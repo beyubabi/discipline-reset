@@ -2669,6 +2669,162 @@ h1, h2, h3, h4, .font-heading {
   margin-top: 6px;
 }
 
+/* ==========================================================================
+   CLEAN / PORN-FREE VICTORY TRACKER & WIN CALCULATION MODAL
+   ========================================================================== */
+.clean-victory-card {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(11, 18, 32, 0.96));
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.clean-victory-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.clean-stats-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.btn-clean-day {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--green-light);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-clean-day:hover {
+  background: rgba(16, 185, 129, 0.24);
+  transform: translateY(-1px);
+}
+
+.btn-clean-day.active {
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #042F1A;
+  border-color: var(--green);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+}
+
+.btn-clean-calendar {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-clean-calendar:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-main);
+  border-color: var(--border-medium);
+}
+
+.winmode-option-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.winmode-option-card:hover {
+  border-color: var(--border-medium);
+  background: var(--bg-card-hover);
+}
+
+.winmode-option-card.active {
+  border-color: var(--green);
+  background: rgba(16, 185, 129, 0.1);
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.15);
+}
+
+.click-target-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.cleanday-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.cleanday-cell {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+
+.cleanday-cell:hover {
+  border-color: var(--border-medium);
+  transform: scale(1.04);
+}
+
+.cleanday-cell.clean {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: var(--green);
+  color: var(--green-light);
+}
+
+.cleanday-cell.relapse {
+  background: var(--red-dim);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #FCA5A5;
+}
+
+.cleanday-cell.today-cell {
+  box-shadow: 0 0 0 1.5px var(--amber);
+}
+
 /* Mobile Responsiveness adjustments */
 @media (max-width: 480px) {
   .hero-heading { font-size: 27px; }

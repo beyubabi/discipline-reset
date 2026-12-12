@@ -309,7 +309,28 @@
       <!-- Accountability & Relapse Status -->
       <div class="section-header" style="margin-top: 22px;">
         <div class="section-title">ACCOUNTABILITY & RECOVERY</div>
+        <button class="btn-habit-ctrl" id="win-mode-badge-btn" onclick="openWinModeModal()">⚙️ Win Rule</button>
       </div>
+
+      <div class="clean-victory-card" id="clean-victory-card">
+        <div class="clean-victory-top">
+          <div>
+            <div class="aff-tag" style="color: var(--green); margin-bottom: 2px;">PORN-FREE VICTORY TRACKER</div>
+            <div style="font-size: 12px; color: var(--text-secondary);" id="clean-mode-desc">Clean days without porn or masturbation count as Wins.</div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0;">
+            <div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 800; color: var(--green);" id="clean-days-total">0</div>
+            <div style="font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text-muted);">CLEAN DAYS</div>
+          </div>
+        </div>
+        <div class="clean-stats-strip">
+          <span id="clean-streak-pill">🛡️ Porn-Free Streak: <strong>0</strong> days</span>
+          <span id="clean-today-pill">Today: <strong>Pending</strong></span>
+        </div>
+        <button class="btn-clean-day" id="cleanbtn" onclick="toggleCleanToday()">🛡️ I Overcame Today — Clean & Porn-Free ✓</button>
+        <button class="btn-clean-calendar" onclick="openCleanDaysModal()">📅 Mark / Review Past Clean Days (Without Porn & Masturbation)</button>
+      </div>
+
       <div id="rstatus"></div>
       <button class="btn-slip-trigger" id="rbtn" onclick="openRM()">I watched porn / masturbated today</button>
 
@@ -841,6 +862,15 @@
           <button class="btn-habit-ctrl active" id="settings-autosave-btn" onclick="toggleAutoSave()">ON</button>
         </div>
       </div>
+      <div class="card" style="margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;">Successful Day / Win System</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;" id="settings-winmode-desc">Clean / Porn-Free Day = Win</div>
+          </div>
+          <button class="btn-habit-ctrl active" onclick="openWinModeModal()">Configure</button>
+        </div>
+      </div>
       <div class="card">
         <div style="font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; margin-bottom: 4px;">Export & Sync Your Data</div>
         <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">Save your entire history — streaks, habits, reviews, scriptures meditated — as JSON. Easily restore on your phone, laptop, or new browser.</div>
@@ -945,6 +975,34 @@
       <button class="btn-icon-sm" onclick="closeRewardsModal()">✕ Close</button>
     </div>
     <div class="vault-modal-body" id="rewards-modal-body"></div>
+  </div>
+</div>
+
+<!-- Win Calculation System Settings Modal -->
+<div class="vault-modal-overlay" id="winmode-modal">
+  <div class="vault-modal-box">
+    <div class="vault-modal-header">
+      <div class="vault-modal-title">
+        <span>⚙️</span>
+        <span>Overcome & Win Calculation Rule</span>
+      </div>
+      <button class="btn-icon-sm" onclick="closeWinModeModal()">✕ Close</button>
+    </div>
+    <div class="vault-modal-body" id="winmode-modal-body"></div>
+  </div>
+</div>
+
+<!-- Clean / Porn-Free Days Calendar Modal -->
+<div class="vault-modal-overlay" id="cleandays-modal">
+  <div class="vault-modal-box">
+    <div class="vault-modal-header">
+      <div class="vault-modal-title">
+        <span>🛡️</span>
+        <span>Mark Clean Overcome Days</span>
+      </div>
+      <button class="btn-icon-sm" onclick="closeCleanDaysModal()">✕ Close</button>
+    </div>
+    <div class="vault-modal-body" id="cleandays-modal-body"></div>
   </div>
 </div>
 

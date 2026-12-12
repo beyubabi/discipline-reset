@@ -252,6 +252,10 @@ function proverbsRef(pos) {
 function def() {
   return {
     wins: [],
+    manualWins: [],
+    cleanDays: [],
+    winMode: 'clean_day',
+    habitClickTarget: 1,
     streak: 0,
     totalMins: 0,
     checked: [],
@@ -309,6 +313,11 @@ function migrateState(state) {
       }
     });
   }
+  if (!Array.isArray(state.wins)) state.wins = [];
+  if (!Array.isArray(state.manualWins)) state.manualWins = state.wins.slice();
+  if (!Array.isArray(state.cleanDays)) state.cleanDays = [];
+  if (!state.winMode) state.winMode = 'clean_day';
+  if (state.habitClickTarget == null) state.habitClickTarget = 1;
   if (!Array.isArray(state.checked)) state.checked = [];
   if (!Array.isArray(state.halfChecked)) state.halfChecked = [];
   if (!state.habitDoneByDay) state.habitDoneByDay = {};
@@ -622,6 +631,359 @@ function recomputeStreak() {
 }
 
 // ==========================================================================
+// CLEAN / PORN-FREE OVERCOME TRACKING & WIN CALCULATION ENGINE
+// ==========================================================================
+function hasRelapseOn(ds) {
+  return (S.relapses || []).some(r => r.date === ds);
+}
+
+function getCleanStreak() {
+  const cleanSet = new Set((S.cleanDays || []).filter(ds => !hasRelapseOn(ds)));
+  let cursor = new Date();
+  if (!cleanSet.has(today)) {
+    cursor.setDate(cursor.getDate() - 1);
+    const yStr = cursor.toISOString().slice(0, 10);
+    if (!cleanSet.has(yStr)) return 0;
+  }
+  let count = 0;
+  while (cleanSet.has(cursor.toISOString().slice(0, 10))) {
+    count++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return count;
+}
+
+function getWinModeLabel() {
+  if (S.winMode === 'clean_day') return 'Porn-Free Day = Win';
+  if (S.winMode === 'habit_clicks') {
+    if (S.habitClickTarget === 'half_pct') return '50%+ Habits = Win';
+    const t = Number(S.habitClickTarget) || 1;
+    return `${t}+ Habit Click${t === 1 ? '' : 's'} = Win`;
+  }
+  return 'Manual Complete Only';
+}
+
+function syncWinForDate(ds) {
+  if (!Array.isArray(S.wins)) S.wins = [];
+  if (!Array.isArray(S.manualWins)) S.manualWins = [];
+  if (!Array.isArray(S.cleanDays)) S.cleanDays = [];
+
+  if (hasRelapseOn(ds)) {
+    S.cleanDays = S.cleanDays.filter(d => d !== ds);
+    S.wins = S.wins.filter(d => d !== ds);
+    S.manualWins = S.manualWins.filter(d => d !== ds);
+    return;
+  }
+
+  let shouldWin = S.manualWins.includes(ds);
+  if (S.winMode === 'clean_day') {
+    shouldWin = shouldWin || S.cleanDays.includes(ds);
+  } else if (S.winMode === 'habit_clicks') {
+    const { fullIds, halfIds } = getDayHabitArrays(ds);
+    const activeIds = new Set(getActiveHabits().map(h => h.id));
+    const clicks = new Set([...fullIds, ...halfIds].filter(id => activeIds.has(id))).size;
+    const met = S.habitClickTarget === 'half_pct'
+      ? getDayScore(ds).pct >= 50
+      : clicks >= (Number(S.habitClickTarget) || 1);
+    shouldWin = shouldWin || met;
+  }
+
+  if (shouldWin && !S.wins.includes(ds)) {
+    S.wins.push(ds);
+  } else if (!shouldWin && S.wins.includes(ds)) {
+    S.wins = S.wins.filter(d => d !== ds);
+  }
+}
+
+function recomputeAllWinsForMode() {
+  const allDates = new Set([
+    ...(S.wins || []),
+    ...(S.manualWins || []),
+    ...(S.cleanDays || []),
+    ...Object.keys(S.habitDoneByDay || {}),
+    ...Object.keys(S.habitHalfByDay || {}),
+    today
+  ]);
+  allDates.forEach(ds => syncWinForDate(ds));
+  recomputeStreak();
+  checkAndUnlockRewards(false);
+}
+
+function updateHeroAndWinButtons() {
+  const hnsEl = document.getElementById('hns');
+  const hnwEl = document.getElementById('hnw');
+  const snumEl = document.getElementById('snum');
+  if (hnsEl) hnsEl.textContent = S.streak || 0;
+  if (hnwEl) hnwEl.textContent = (S.wins || []).length;
+  if (snumEl) snumEl.textContent = S.streak || 0;
+
+  const won = (S.wins || []).includes(today);
+  const btn = document.getElementById('logbtn');
+  const unlogBtn = document.getElementById('unlogbtn');
+  if (btn) {
+    btn.textContent = won ? 'Today Logged As Won ✓ (Tap to Celebrate)' : 'Mark Today Complete';
+    btn.disabled = false;
+    won ? btn.classList.add('won') : btn.classList.remove('won');
+  }
+  if (unlogBtn) unlogBtn.style.display = won ? 'block' : 'none';
+}
+
+function renderCleanVictoryCard() {
+  const totalEl = document.getElementById('clean-days-total');
+  const streakEl = document.getElementById('clean-streak-pill');
+  const todayEl = document.getElementById('clean-today-pill');
+  const cleanBtn = document.getElementById('cleanbtn');
+  const modeDescEl = document.getElementById('clean-mode-desc');
+  const modeBadgeBtn = document.getElementById('win-mode-badge-btn');
+  const settingsModeDesc = document.getElementById('settings-winmode-desc');
+
+  const cleanList = (S.cleanDays || []).filter(ds => !hasRelapseOn(ds));
+  const cleanStreak = getCleanStreak();
+  const isCleanToday = cleanList.includes(today);
+  const relapsedToday = hasRelapseOn(today);
+  const modeLbl = getWinModeLabel();
+
+  if (totalEl) totalEl.textContent = cleanList.length;
+  if (streakEl) streakEl.innerHTML = `🛡️ Porn-Free Streak: <strong>${cleanStreak}</strong> day${cleanStreak === 1 ? '' : 's'}`;
+  if (todayEl) {
+    todayEl.innerHTML = relapsedToday
+      ? `Today: <strong style="color:#F87171;">Slip Logged</strong>`
+      : isCleanToday
+      ? `Today: <strong style="color:var(--green-light);">Clean & Overcome ✓</strong>`
+      : `Today: <strong style="color:var(--amber-light);">Pending</strong>`;
+  }
+  if (cleanBtn) {
+    cleanBtn.classList.toggle('active', isCleanToday);
+    cleanBtn.textContent = isCleanToday
+      ? '🛡️ Today Marked Clean & Overcome ✓ (Tap to Undo)'
+      : '🛡️ I Overcame Today — Clean & Porn-Free ✓';
+  }
+  if (modeBadgeBtn) modeBadgeBtn.textContent = `⚙️ ${modeLbl}`;
+  if (settingsModeDesc) settingsModeDesc.textContent = modeLbl;
+  if (modeDescEl) {
+    modeDescEl.textContent = S.winMode === 'clean_day'
+      ? 'Clean days without porn or masturbation automatically count as Wins.'
+      : S.winMode === 'habit_clicks'
+      ? `Active rule: ${modeLbl} (clean days still tracked here).`
+      : 'Manual Win rule active — clean days tracked independently here.';
+  }
+}
+
+function toggleCleanDay(ds, fromModal = false) {
+  if (!Array.isArray(S.cleanDays)) S.cleanDays = [];
+  if (!Array.isArray(S.manualWins)) S.manualWins = [];
+  if (!Array.isArray(S.checked)) S.checked = [];
+
+  if (hasRelapseOn(ds)) {
+    if (!confirm(`A slip was logged on ${ds}. Clear that slip log and mark ${ds} as Clean & Overcome instead?`)) {
+      return;
+    }
+    S.relapses = (S.relapses || []).filter(r => r.date !== ds);
+  }
+
+  const wasClean = S.cleanDays.includes(ds);
+  if (wasClean) {
+    S.cleanDays = S.cleanDays.filter(d => d !== ds);
+    if (ds === today) {
+      S.checked = S.checked.filter(id => id !== 'noporn');
+    }
+    if (S.winMode === 'clean_day') {
+      S.manualWins = S.manualWins.filter(d => d !== ds);
+    }
+    syncWinForDate(ds);
+    recomputeStreak();
+    save();
+    render();
+    if (fromModal) renderCleanDaysModalBody();
+    showToast(`Unmarked ${ds === today ? 'today' : ds} ↩`);
+  } else {
+    S.cleanDays.push(ds);
+    if (ds === today && getActiveHabits().some(h => h.id === 'noporn')) {
+      clearHabitStateForId('noporn');
+      S.checked.push('noporn');
+    }
+    syncWinForDate(ds);
+    recomputeStreak();
+    const newly = checkAndUnlockRewards(true);
+    save();
+    render();
+    if (fromModal) renderCleanDaysModalBody();
+    if (!newly.length) {
+      showToast(S.winMode === 'clean_day'
+        ? `🛡️ ${ds === today ? 'Today' : ds} marked Clean & counted as a Win! 🔥`
+        : `🛡️ ${ds === today ? 'Today' : ds} marked Clean & Porn-Free ✓`);
+    }
+  }
+}
+
+function toggleCleanToday() {
+  toggleCleanDay(today, false);
+}
+
+function openWinModeModal() {
+  const modal = document.getElementById('winmode-modal');
+  if (!modal) return;
+  renderWinModeModalBody();
+  modal.classList.add('open');
+}
+
+function closeWinModeModal() {
+  const modal = document.getElementById('winmode-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function renderWinModeModalBody() {
+  const body = document.getElementById('winmode-modal-body');
+  if (!body) return;
+
+  const mode = S.winMode || 'clean_day';
+  const target = S.habitClickTarget ?? 1;
+  const targets = [
+    { val: 1, label: '1+ Click' },
+    { val: 3, label: '3+ Clicks' },
+    { val: 5, label: '5+ Clicks' },
+    { val: 'half_pct', label: '50%+ Habits' }
+  ];
+
+  body.innerHTML = `
+    <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px;">
+      Choose how the system calculates your <strong>Total Wins & Streak</strong> when you click through your day:
+    </div>
+
+    <div class="winmode-option-card ${mode === 'clean_day' ? 'active' : ''}" onclick="setWinMode('clean_day')">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--text-main);">🛡️ Porn-Free / Overcome Day = Win</div>
+        <span class="font-mono" style="font-size:10px;color:${mode === 'clean_day' ? 'var(--green)' : 'var(--text-muted)'};">${mode === 'clean_day' ? 'ACTIVE ✓' : 'SELECT'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+        Every day you mark <strong>Clean (no porn & no masturbation)</strong> or check off <em>No porn · No masturbation</em> automatically counts as a successful Overcome Win and adds to your Streak.
+      </div>
+    </div>
+
+    <div class="winmode-option-card ${mode === 'habit_clicks' ? 'active' : ''}" onclick="setWinMode('habit_clicks')">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--text-main);">⚡ Habit Clicks = Win</div>
+        <span class="font-mono" style="font-size:10px;color:${mode === 'habit_clicks' ? 'var(--green)' : 'var(--text-muted)'};">${mode === 'habit_clicks' ? 'ACTIVE ✓' : 'SELECT'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+        Automatically counts any day you click and complete your habits (with no relapse) as a successful Overcome Day.
+      </div>
+      <div class="click-target-pills" onclick="event.stopPropagation()">
+        ${targets.map(t => `
+          <button type="button" class="filter-chip ${String(target) === String(t.val) ? 'active' : ''}" onclick="setHabitClickTarget(${typeof t.val === 'string' ? `'${t.val}'` : t.val})">${t.label}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="winmode-option-card ${mode === 'manual' ? 'active' : ''}" onclick="setWinMode('manual')">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--text-main);">✅ Manual "Mark Today Complete" Only</div>
+        <span class="font-mono" style="font-size:10px;color:${mode === 'manual' ? 'var(--green)' : 'var(--text-muted)'};">${mode === 'manual' ? 'ACTIVE ✓' : 'SELECT'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+        Only days where you explicitly tap the <strong>Mark Today Complete</strong> button count toward Total Wins & Streak.
+      </div>
+    </div>
+  `;
+}
+
+function setWinMode(newMode) {
+  S.winMode = newMode;
+  recomputeAllWinsForMode();
+  save();
+  render();
+  renderWinModeModalBody();
+  showToast(`Win system set to: ${getWinModeLabel()} ✓`);
+}
+
+function setHabitClickTarget(val) {
+  S.habitClickTarget = val;
+  S.winMode = 'habit_clicks';
+  recomputeAllWinsForMode();
+  save();
+  render();
+  renderWinModeModalBody();
+  showToast(`Updated click target: ${getWinModeLabel()} ✓`);
+}
+
+function openCleanDaysModal() {
+  const modal = document.getElementById('cleandays-modal');
+  if (!modal) return;
+  renderCleanDaysModalBody();
+  modal.classList.add('open');
+}
+
+function closeCleanDaysModal() {
+  const modal = document.getElementById('cleandays-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function renderCleanDaysModalBody() {
+  const body = document.getElementById('cleandays-modal-body');
+  if (!body) return;
+
+  const cleanSet = new Set((S.cleanDays || []).filter(d => !hasRelapseOn(d)));
+  const cleanStreak = getCleanStreak();
+  const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  let cellsHtml = '';
+  const now = new Date();
+  for (let i = 34; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const ds = d.toISOString().slice(0, 10);
+    const isClean = cleanSet.has(ds);
+    const isSlip = hasRelapseOn(ds);
+    const isToday = ds === today;
+    const cls = isSlip ? 'relapse' : isClean ? 'clean' : '';
+    const sub = isSlip ? '✗' : isClean ? '✓' : M[d.getMonth()];
+    cellsHtml += `
+      <button type="button" class="cleanday-cell ${cls} ${isToday ? 'today-cell' : ''}" onclick="toggleCleanDay('${ds}', true)" title="${ds}">
+        <span>${d.getDate()}</span>
+        <span style="font-size:8px;opacity:0.85;">${sub}</span>
+      </button>
+    `;
+  }
+
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:12px;">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--green);letter-spacing:0.1em;">TOTAL CLEAN OVERCOME DAYS</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;color:var(--text-main);">${cleanSet.size} Days</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--amber);letter-spacing:0.1em;">PORN-FREE STREAK</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;color:var(--amber);">🔥 ${cleanStreak}</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">
+      Tap any day below you completed <strong>without going back to porn or masturbation</strong> (tap again to undo):
+    </div>
+    <div class="cleanday-grid">${cellsHtml}</div>
+
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);margin-bottom:6px;">MARK ANY OTHER PAST DATE CLEAN:</div>
+      <div class="input-row" style="margin-top:0;">
+        <input type="date" class="app-input" id="custom-clean-date" max="${today}" value="${today}"/>
+        <button type="button" class="btn-primary" onclick="markCustomCleanDate()">Mark Clean</button>
+      </div>
+    </div>
+  `;
+}
+
+function markCustomCleanDate() {
+  const inp = document.getElementById('custom-clean-date');
+  const ds = inp ? inp.value : '';
+  if (!ds) return;
+  if (ds > today) {
+    showToast('Cannot mark a future date clean.');
+    return;
+  }
+  toggleCleanDay(ds, true);
+}
+
+// ==========================================================================
 // Navigation & Routing
 // ==========================================================================
 function nav(id, tabBtn) {
@@ -669,6 +1031,7 @@ function render() {
   renderHabits();
   renderTodayProg();
   renderConsistencyRewardsCard();
+  renderCleanVictoryCard();
   renderTodayR();
   renderWeekG();
 
@@ -683,13 +1046,7 @@ function render() {
     ? '1080 / 1080 min \u00b7 Done! "Skill study" is now open for your next goal'
     : (S.totalMins || 0) + ' / 1080 min \u00b7 ' + Math.ceil(Math.max(0, 1080 - (S.totalMins || 0)) / 60) + ' hrs remaining';
 
-  const won = (S.wins || []).includes(today);
-  const btn = document.getElementById('logbtn');
-  const unlogBtn = document.getElementById('unlogbtn');
-  btn.textContent = won ? 'Today Logged As Won ✓ (Tap to Celebrate)' : 'Mark Today Complete';
-  btn.disabled = false;
-  won ? btn.classList.add('won') : btn.classList.remove('won');
-  if (unlogBtn) unlogBtn.style.display = won ? 'block' : 'none';
+  updateHeroAndWinButtons();
 }
 
 function renderTodayProg() {
@@ -813,7 +1170,11 @@ function clearHabitStateForId(id) {
 }
 
 function refreshHabitViews() {
+  syncWinForDate(today);
+  recomputeStreak();
   save();
+  updateHeroAndWinButtons();
+  renderCleanVictoryCard();
   renderHabits();
   renderTodayProg();
   renderGrowthEngine();
@@ -824,13 +1185,33 @@ function refreshHabitViews() {
 function toggleHabitFull(id) {
   if (!S.checked) S.checked = [];
   if (!S.halfChecked) S.halfChecked = [];
+  if (!Array.isArray(S.cleanDays)) S.cleanDays = [];
   const wasFull = S.checked.includes(id);
+
+  if (id === 'noporn' && !wasFull && hasRelapseOn(today)) {
+    if (!confirm('You logged a slip today. Remove today\'s slip log and mark No Porn · No Masturbation complete instead?')) {
+      return;
+    }
+    S.relapses = (S.relapses || []).filter(r => r.date !== today);
+    renderTodayR();
+  }
 
   clearHabitStateForId(id);
   if (!wasFull) {
     S.checked.push(id);
+    if (id === 'noporn' && !S.cleanDays.includes(today)) {
+      S.cleanDays.push(today);
+    }
+    syncWinForDate(today);
+    recomputeStreak();
     checkAndUnlockRewards(true);
   } else {
+    if (id === 'noporn') {
+      S.cleanDays = S.cleanDays.filter(d => d !== today);
+      if (S.winMode === 'clean_day') {
+        S.manualWins = (S.manualWins || []).filter(d => d !== today);
+      }
+    }
     showToast('Habit reverted to undone ↩');
   }
 
@@ -1542,9 +1923,15 @@ function confirmR() {
     loggedAt: new Date().toISOString()
   });
 
+  // Honest reset: a slip today removes today from cleanDays, noporn habit, and wins
+  S.checked = (S.checked || []).filter(id => id !== 'noporn');
+  S.halfChecked = (S.halfChecked || []).filter(id => id !== 'noporn');
+  syncWinForDate(today);
+  recomputeStreak();
+
   save();
   closeRM();
-  renderTodayR();
+  render();
   showToast('Logged honestly. Breathe. Arise and conquer.');
 }
 
@@ -1754,7 +2141,9 @@ function logDay() {
     return;
   }
   if (!S.wins) S.wins = [];
-  S.wins.push(today);
+  if (!S.manualWins) S.manualWins = [];
+  if (!S.wins.includes(today)) S.wins.push(today);
+  if (!S.manualWins.includes(today)) S.manualWins.push(today);
   if (!S.habitDoneByDay) S.habitDoneByDay = {};
   if (!S.habitHalfByDay) S.habitHalfByDay = {};
   S.habitDoneByDay[today] = (S.checked || []).slice();
@@ -1774,6 +2163,11 @@ function unlogDay() {
   if (!confirm("Revert today's completion? Use this if you tapped Mark Today Complete by mistake.")) return;
 
   S.wins = (S.wins || []).filter(d => d !== today);
+  S.manualWins = (S.manualWins || []).filter(d => d !== today);
+  if (S.winMode === 'clean_day') {
+    S.cleanDays = (S.cleanDays || []).filter(d => d !== today);
+    S.checked = (S.checked || []).filter(id => id !== 'noporn');
+  }
   recomputeStreak();
   save();
   render();
@@ -2028,11 +2422,17 @@ function renderStats() {
     const div = document.createElement('div');
     div.className = 'cal-day-cell';
     div.textContent = d.getDate();
+    div.style.cursor = 'pointer';
+    div.title = `${ds} — Tap to mark/unmark Clean Day`;
+    div.onclick = () => {
+      toggleCleanDay(ds, false);
+      renderStats();
+    };
 
     const hr = (S.relapses || []).some(r => r.date === ds);
     if (hr) {
       div.classList.add('relapse');
-    } else if ((S.wins || []).includes(ds)) {
+    } else if ((S.wins || []).includes(ds) || (S.cleanDays || []).includes(ds)) {
       div.classList.add('win');
       wins28++;
     } else if (ds === today) {
@@ -2614,6 +3014,8 @@ function renderReview() {
   renderSP();
   renderPV();
   renderPrograms();
+  updAutoSaveUI();
+  renderCleanVictoryCard();
   updBK();
 }
 
